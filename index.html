@@ -6615,12 +6615,13 @@ const TITLES = [
   { k: 'eff',    ico: '🏷️', name: '가성비 KING',     desc: '골드 1당 챔피언 피해량 1위', v: r => r.gold ? r.dmg / r.gold : null, f: v => v.toFixed(2) + ' 딜/골드' },
   { k: 'early',  ico: '🌅', name: '초반 캐리형',     desc: '15분 전 킬관여(킬+어시) 판당 1위', v: r => r.xg ? r.early / r.xg : null, f: v => v.toFixed(1) + '회/판' },
   { k: 'vis',    ico: '👁️', name: '천리안',          desc: '분당 시야점수 1위', rift: true, v: r => r.vis / r.mins, f: v => v.toFixed(2) + '/분' },
+  { k: 'cwbuy',  ico: '🛒', name: '제어 와드 큰손',   desc: '제어 와드 구매가 판당 가장 많음', rift: true, v: r => r.cw / r.g, f: v => v.toFixed(1) + '개/판' },
   { k: 'nocw',   ico: '🚫', name: '와드 한 개도 아까워', desc: '제어 와드 구매가 판당 가장 적음', low: true, rift: true, v: r => r.cw / r.g, f: v => v.toFixed(2) + '개/판' },
   { k: 'omw',    ico: '🏃', name: '금방 가요~',       desc: "'가는 중' 핑을 가장 많이 찍음 (판당)", v: r => r.xg ? r.omw / r.xg : null, f: v => v.toFixed(1) + '회/판' },
   { k: 'multi',  ico: '🎯', name: '최다 멀티킬',      desc: '더블킬 이상 멀티킬 총 횟수 1위', v: r => r.xg ? r.multiCnt : null, f: v => v + '회' },
   { k: 'bld',    ico: '🏚️', name: '철거반장',         desc: '건물 피해량 판당 1위', v: r => r.xg ? r.bld / r.xg : null, f: v => fmtNum(Math.round(v)) + '/판' },
   { k: 'apm',    ico: '⚡', name: '손은 눈보다 빠르지', desc: '분당 스킬 사용 횟수 1위', v: r => r.xmins ? r.casts / r.xmins : null, f: v => v.toFixed(1) + '회/분' },
-  { k: 'pot',    ico: '💊', name: '포션 중독자',      desc: '소모품 구매 판당 1위', v: r => r.xg ? r.cons / r.xg : null, f: v => v.toFixed(1) + '개/판' },
+  { k: 'pot',    ico: '💊', name: '포션 중독자',      desc: '물약 · 엘릭서 등 소모품 구매 판당 1위 (제어 와드 제외)', v: r => r.xg ? r.cons / r.xg : null, f: v => v.toFixed(1) + '개/판' },
   { k: 'roller', ico: '🎢', name: '롤러코스터',       desc: '판마다 KDA 기복이 가장 큼', v: r => stdev(r.kdas), f: v => '기복 ' + v.toFixed(2) },
   { k: 'river',  ico: '🌊', name: '흐르는 강물처럼',   desc: '판마다 KDA가 가장 꾸준함', low: true, v: r => stdev(r.kdas), f: v => '기복 ' + v.toFixed(2) },
   { k: 'carry',  ico: '💪', name: '내가 캐리한다',    desc: '팀 내 딜 비중 평균 1위', v: r => r.dshare / r.g, f: v => '딜 비중 ' + pctFmt(v) },
@@ -6632,7 +6633,7 @@ const TITLES = [
 ];
 // 칭호 계산 기준 (화면에 같이 표시)
 const TITLE_BASIS = {
-  blind: '판당 평균', nocw: '판당 평균', wardrich: '판당 평균', ej: '판당 평균', early: '판당 평균', omw: '판당 평균', bld: '판당 평균', wp: '판당 평균', pot: '판당 평균', mage: '판당 평균', die: '판당 평균',
+  blind: '판당 평균', nocw: '판당 평균', cwbuy: '판당 평균', wardrich: '판당 평균', ej: '판당 평균', early: '판당 평균', omw: '판당 평균', bld: '판당 평균', wp: '판당 평균', pot: '판당 평균', mage: '판당 평균', die: '판당 평균',
   cs: '분당 평균', gold: '분당 평균', vis: '분당 평균', apm: '분당 평균', tank: '분당 평균', rock: '분당 평균',
   eff: '골드 대비', carry: '평균 비중', bus: '평균 비중', lost: '평균 비율', duoBest: '함께한 판 승률', duoWorst: '함께한 판 승률',
   ksteal: '킬관여 비율', angel: '킬관여 비율', lucky: '누적 합계', zombie: '판당 6데스 이상', qping: '판당 평균', nag: '판당 평균', flash: '판당 평균', ccking: '판당 평균', healer: '판당 평균',
@@ -6663,7 +6664,7 @@ function titleStats() {
       if (p.x) {
         r.xg++; r.xmins += mins;
         r.ej += p.ej; r.early += p.early; r.omw += p.omw; r.multiCnt += p.dbl + p.tri + p.quad + p.penta;
-        r.bld += p.bld; r.wp += p.wp; r.casts += p.casts; r.cons += p.cons; r.mdmg += p.mdmg; r.mit += p.mit;
+        r.bld += p.bld; r.wp += p.wp; r.casts += p.casts; r.cons += Math.max(0, p.cons - (p.cw || 0));   /* 소모품에서 제어 와드는 빼고 '진짜 물약'만 */ r.mdmg += p.mdmg; r.mit += p.mit;
       }
       if (p.x3) { r.x3g++; r.x3mins += mins; r.qping += p.qping || 0; r.nag += p.nag || 0; r.flash += p.flash || 0; r.cc += p.cc || 0; r.heal += p.heal || 0; }
       const rp = retro[m.id]; if (p.win && rp && rp.side && rp.side !== p.team) r.lucky++;   // 질 거라고 예측된 팀으로 이김
