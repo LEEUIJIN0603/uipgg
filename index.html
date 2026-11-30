@@ -1347,8 +1347,8 @@
     .hc.win .hcl.two { background: linear-gradient(90deg, rgba(255,120,40,.09), transparent 75%); } .hc.lose .hcl.two { background: linear-gradient(90deg, rgba(90,130,210,.09), transparent 75%); }
     .hcl + .hcl.two { margin-top: 4px; } .hc-two-h { flex-shrink: 0; font-size: .66rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; border: 1px solid currentColor; opacity: .85; }
     .hc-list.win .hc-two-h { color: #ffb36b; } .hc-list.lose .hc-two-h { color: #8fc7ff; }
-    .hc-two { flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; }
-    .hc2 { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .hc-two { flex: 1 1 100%; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px 12px; }   /* 이름 길이만큼 차지 · 넘치면 다음 줄로 */
+    .hc2 { display: flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; }
     .hc2 .ch-box { width: 24px !important; height: 24px !important; flex-shrink: 0; border-radius: 50%; }
     .hc2 b { font-size: .74rem; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .hc-list { flex-direction: column; align-items: stretch; gap: 0; padding: 8px 12px 6px; }
