@@ -946,7 +946,7 @@
     .rk-no { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--muted); }
     .rk-no.top1 { color: var(--gold2); } .rk-no.top2 { color: #c7d1df; } .rk-no.top3 { color: #c98a5a; }
     .rk-name { text-align: left !important; }
-    .rk-table td.rk-sum { display: none; }
+    .rk-table td.rk-sum, .rk-nm-most { display: none; }
     .rk-name b { color: var(--text-bright); } .rk-name small { color: var(--muted); margin-left: 3px; }
     .wr { display: flex; align-items: center; gap: 8px; justify-content: center; }
     .wr-bar { width: 90px; height: 16px; border-radius: 4px; overflow: hidden; display: flex; font-size: .6rem; line-height: 16px; color: #fff; }
@@ -1554,6 +1554,12 @@
       .rk-table tr.rk-row:not(.open) td[data-l]:not(.sk), .rk-table tr.rk-row:not(.open) td.rk-c-most { display: none; }
       .rk-table tr.rk-row:not(.open) td.sk.rk-c-wr, .rk-table tr.rk-row:not(.open) td.sk.rk-c-kda, .rk-table tr.rk-row:not(.open) td.sk.rk-c-g { display: none; }
       .rk-table tr.rk-row.open td.rk-sum { display: none; }
+      .rk-table .rk-nm-l { display: flex; align-items: center; gap: 6px; min-width: 0; }
+      .rk-table .rk-nm-l b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+      .rk-table .rk-nm-most { display: inline-flex; gap: 3px; flex-shrink: 0; }
+      .rk-table .rk-nm-most .ch-box { width: 20px !important; height: 20px !important; border-radius: 50%; }
+      .rk-table td.rk-name { grid-column: span 4; } .rk-table td.rk-c-score { grid-column: span 1; }
+      .rk-table tr.rk-row.open .rk-nm-most { display: none; }
       /* 소환사 정보 */
       .sm-grid { grid-template-columns: 1fr; gap: 12px; }
       .sm-in { padding: 14px; }
@@ -6184,7 +6190,7 @@ function renderRank() {
       const most = Object.entries(r.champ).sort((a, b) => b[1].g - a[1].g || b[1].w - a[1].w).slice(0, 3);
       return `${outHead}<tr class="rk-row${r.out ? ' rk-out' : ''}" onclick="rkToggle(this, event)">
         <td><span class="rk-no${!r.out && r.rank <= 3 ? ' top' + r.rank : ''}">${r.out ? '–' : r.rank}</span></td>
-        <td class="rk-name"><b>${escapeHtml(r.name)}</b><small>#${escapeHtml(r.tag)}</small></td>
+        <td class="rk-name"><span class="rk-nm-l"><b>${escapeHtml(r.name)}</b><span class="rk-nm-most">${most.map(([c, v]) => champIcon(v.m, c, 'sm')).join('')}</span></span><small>#${escapeHtml(r.tag)}</small></td>
         <td class="rk-c-score"><div class="rk-score"><b>${r.score.toFixed(1)}</b><div class="bar"><i style="width:${Math.round(r.score)}%"></i></div></div></td>
         <td class="rk-c-g" data-l="판수">${r.g}</td>
         <td class="rk-c-wr" data-l="승률"><div class="wr"><div class="wr-bar"><div class="w" style="width:${wrp}%">${r.w ? r.w + '승' : ''}</div><div class="l">${r.g - r.w ? (r.g - r.w) + '패' : ''}</div></div>
