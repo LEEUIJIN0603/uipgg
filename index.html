@@ -946,6 +946,7 @@
     .rk-no { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--muted); }
     .rk-no.top1 { color: var(--gold2); } .rk-no.top2 { color: #c7d1df; } .rk-no.top3 { color: #c98a5a; }
     .rk-name { text-align: left !important; }
+    .rk-table td.rk-sum { display: none; }
     .rk-name b { color: var(--text-bright); } .rk-name small { color: var(--muted); margin-left: 3px; }
     .wr { display: flex; align-items: center; gap: 8px; justify-content: center; }
     .wr-bar { width: 90px; height: 16px; border-radius: 4px; overflow: hidden; display: flex; font-size: .6rem; line-height: 16px; color: #fff; }
@@ -1542,6 +1543,17 @@
       .rk-table .kda-r { display: block; margin: 1px 0 0; }
       .rk-table td.rk-pos img { width: 18px; height: 18px; margin-right: 4px; }
       .rk-table .rk-pos-t { display: inline; vertical-align: middle; }
+      /* 모바일: 순위 카드는 요약 한 줄(승패 · 승률 · KDA · 주 라인)만, 누르면 펼쳐요 */
+      .rk-table tr.rk-row { cursor: pointer; padding: 10px 14px; }
+      .rk-table td.rk-sum { display: flex; align-items: center; gap: 8px; grid-column: 1 / -1; order: 1; margin-top: 6px; font-size: .74rem; color: var(--muted); white-space: nowrap; }
+      .rk-table td.rk-sum b { color: var(--text-bright); font-size: .8rem; } .rk-table td.rk-sum b.hi { color: #f0c96a; } .rk-table td.rk-sum b.lo { color: #ff8a8a; }
+      .rk-table td.rk-sum .rs-wl { color: var(--text); }
+      .rk-table td.rk-sum span + span::before, .rk-table td.rk-sum b + span::before { content: '·'; margin-right: 8px; color: #3a4a62; }
+      .rk-table .rk-chev { font-style: normal; margin-left: auto; color: #5a6a80; transition: transform .2s; }
+      .rk-table tr.open .rk-chev { transform: rotate(180deg); }
+      .rk-table tr.rk-row:not(.open) td[data-l]:not(.sk), .rk-table tr.rk-row:not(.open) td.rk-c-most { display: none; }
+      .rk-table tr.rk-row:not(.open) td.sk.rk-c-wr, .rk-table tr.rk-row:not(.open) td.sk.rk-c-kda, .rk-table tr.rk-row:not(.open) td.sk.rk-c-g { display: none; }
+      .rk-table tr.rk-row.open td.rk-sum { display: none; }
       /* 소환사 정보 */
       .sm-grid { grid-template-columns: 1fr; gap: 12px; }
       .sm-in { padding: 14px; }
@@ -6109,6 +6121,8 @@ function rankRowsFor(lane) {
 
   return rows;
 }
+// 모바일 순위 카드: 기본은 요약 한 줄 · 누르면 펼침
+function rkToggle(tr, e) { if (window.innerWidth > 760 || (e && e.target.closest('a,button'))) return; tr.classList.toggle('open'); }
 function renderRank() {
   const box = document.getElementById('recRank');
   const sortBox = document.getElementById('rkSort');
@@ -6168,7 +6182,7 @@ function renderRank() {
         ? `<tr class="rk-out-h"><td colspan="${10 + (showPos ? 1 : 0) + (showVis ? 2 : 0) - 1}">순위 외 · 판수 ${RANK_MIN - 1}판 이하 <small>${RANK_MIN}판부터 순위에 들어가요</small></td></tr>` : '';
       const mainPos = Object.entries(r.pos).sort((a, b) => b[1] - a[1])[0];
       const most = Object.entries(r.champ).sort((a, b) => b[1].g - a[1].g || b[1].w - a[1].w).slice(0, 3);
-      return `${outHead}<tr${r.out ? ' class="rk-out"' : ''}>
+      return `${outHead}<tr class="rk-row${r.out ? ' rk-out' : ''}" onclick="rkToggle(this, event)">
         <td><span class="rk-no${!r.out && r.rank <= 3 ? ' top' + r.rank : ''}">${r.out ? '–' : r.rank}</span></td>
         <td class="rk-name"><b>${escapeHtml(r.name)}</b><small>#${escapeHtml(r.tag)}</small></td>
         <td class="rk-c-score"><div class="rk-score"><b>${r.score.toFixed(1)}</b><div class="bar"><i style="width:${Math.round(r.score)}%"></i></div></div></td>
@@ -6183,6 +6197,7 @@ function renderRank() {
         <td data-l="MVP·ACE">${r.mvp || '-'}</td>
         ${showPos ? `<td class="rk-pos" data-l="주 라인">${mainPos && ICONS[mainPos[0]] ? `<img src="${ICONS[mainPos[0]]}" title="${POS_KO[mainPos[0]]} ${mainPos[1]}판" alt="" onerror="this.remove()"><span class="rk-pos-t">${POS_KO[mainPos[0]]}</span>` : '-'}</td>` : ''}
         <td class="rk-c-most"><div class="rk-most">${most.map(([c, v]) => `<div>${champIcon(v.m, c, 'sm')}<span>${v.g}판 ${Math.round(v.w / v.g * 100)}%</span></div>`).join('')}</div></td>
+        <td class="rk-sum"><span class="rs-wl">${r.w}승 ${r.g - r.w}패</span><b class="${wrp >= 60 ? 'hi' : wrp < 40 ? 'lo' : ''}">${wrp}%</b><span>KDA ${r.d ? r.kda.toFixed(2) : 'P'}</span>${mainPos ? `<span>${POS_KO[mainPos[0]]}</span>` : ''}<i class="rk-chev">▾</i></td>
       </tr>`;
     }).join('')}
   </table></div>`;
