@@ -6307,7 +6307,7 @@ function njStrength(r) {
 }
 // 관리자: 순위 선정 방식 카드 (접어 두고, 누르면 펼쳐요)
 function njCardHtml(lane) {
-  const all = _njWAll, pf = n => all ? Math.round(n * (1 - NJ_WIN) * 10) / 10 : n;   // 플레이 능력 안에서(합 100) ↔ 순위 점수 전체에서(합 90 + 승률 10)
+  const all = true, pf = n => all ? Math.round(n * (1 - NJ_WIN) * 10) / 10 : n;   // 플레이 능력 안에서(합 100) ↔ 순위 점수 전체에서(합 90 + 승률 10)
   const bar = (n, c) => `<span class="njb"><i style="width:${n * 2.8}%;background:${c}"></i><em>${n}</em></span>`;
   const wrow = sty => `<tr><td class="njt-s ${sty}">${sty}</td>${NJ_AXES.map(a => `<td>${NJ_W[sty][a] ? bar(pf(NJ_W[sty][a]), NJ_COL[a]) : '<span class="njb0">-</span>'}</td>`).join('')}${all ? `<td class="njt-win">${bar(NJ_WIN * 100, '#c9d3e0')}</td>` : ''}</tr>`;
   return `<details class="nj-card"${_njOpen ? ' open' : ''} ontoggle="_njOpen=this.open">
@@ -6320,10 +6320,9 @@ function njCardHtml(lane) {
           <div class="nj-ax nj-ax8">${NJ_AXES.map(a => `<div><b style="color:${NJ_COL[a]}">${NJ_ICO[a]} ${a}</b><span>${NJ_AXD[a]}</span></div>`).join('')}</div>
           <p class="nj-ex">탱 서폿은 탱 서폿끼리, 인챈터는 인챈터끼리, 딜러는 딜러끼리 비교해서 맞추니까 어느 라인, 어느 챔피언을 해도 출발선이 같아요. 판수가 적으면 평균 쪽으로 조금 당겨서 봐요.</p>
         </div>
-        <div class="nj-panel"><div class="nj-ph">⚖️ 얼마나 반영하나요 <small>챔피언 유형마다 달라요</small>
-          <span class="nj-tg"><button class="${all ? '' : 'on'}" onclick="event.preventDefault();_njWAll=false;renderRank()">플레이 능력 안에서</button><button class="${all ? 'on' : ''}" onclick="event.preventDefault();_njWAll=true;renderRank()">순위 점수 전체에서</button></span></div>
+        <div class="nj-panel"><div class="nj-ph">⚖️ 얼마나 반영하나요 <small>순위 점수 100 중 · 챔피언 유형마다 달라요</small></div>
           <div class="nj-wt-w"><table class="nj-wt nj-wt8"><tr><th></th>${NJ_AXES.map(a => `<th>${a}</th>`).join('')}${all ? '<th class="njt-win">승률</th>' : ''}</tr>${wrow('딜러')}${wrow('탱커')}${wrow('인챈터')}</table></div>
-          <p class="nj-ex">${all ? '순위 점수 100 = 플레이 능력 90 + 승률 10 · 예) 딜러 라인전: 플레이 능력 안에서 20% × 0.9 = 전체 18%' : '플레이 능력 100 중 몇 %인지예요 (합 100) · 순위 점수 전체로 보면 여기에 0.9를 곱하고 승률 10%를 더해요'}<br>
+          <p class="nj-ex">순위 점수 100 중 몇 %인지예요 · 한 줄을 모두 더하면 100 (8가지 플레이 능력 90 + 승률 10)<br>
           🛡️ 탱커: 노틸러스 · 레오나 · 마오카이 · 말파이트 등 &nbsp; 💚 인챈터: 룰루 · 나미 · 밀리오 · 카르마 등 &nbsp; ⚔️ 딜러: 그 밖의 챔피언<br>
           🌲 <b>정글</b>은 맞라인이 없어서 라인전 몫을 오브젝트 · 영향력에 절반씩 넘기고, 유틸(시야)은 최소 ${all ? '13.5' : '15'}% · 🤝 <b>서폿</b>은 라인전 몫을 유틸 · 영향력에 절반씩 넘겨요.</p>
         </div></div></div>
