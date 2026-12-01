@@ -8082,7 +8082,7 @@ function openNewsAlert(withNews = true, withNote = noticeDue()) {
   layerOpen('newsAlert', () => closeNewsAlert(true));
 }
 // 📢 공지 (관리자 미리보기): 순위 계산 방식 변경 안내 · '확인했어요'를 누르면 다시 안 떠요
-const NOTICE_KEY = 'uipgg_notice_rank_v2';   // 공지는 모두에게 (확인했어요 누르면 그 기기에서는 다시 안 떠요)
+const NOTICE_KEY = 'uipgg_notice_rank_v3';   // 공지는 모두에게 (확인했어요 누르면 그 기기에서는 다시 안 떠요)
 function noticeDue() { if (!NJ_ON) return false; try { return localStorage.getItem(NOTICE_KEY) !== '1'; } catch (e) { return true; } }
 function noticeHtml() {
   return `<div class="nt-in"><div class="nt-tag">📢 공지 · 순위 계산 방식이 바뀌었어요</div>
