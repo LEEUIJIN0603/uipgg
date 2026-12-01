@@ -1206,6 +1206,20 @@
     .nj-sc-t b { font: 700 1.1rem 'Rajdhani', sans-serif; color: var(--text-bright); }
     .nj-sc-t small { font-size: .6rem; color: #8a97a8; }
     .nj-sc.out { opacity: .6; }
+    .nj-sc { cursor: pointer; border-radius: 8px; padding: 2px 4px; transition: background .15s; } .nj-sc:hover { background: rgba(255,255,255,.06); }
+    .nj-pop { display: none; position: fixed; inset: 0; z-index: 1590; background: rgba(2,5,10,.6); align-items: center; justify-content: center; padding: 16px; }
+    .nj-pop.open { display: flex; }
+    .nj-pop-box { position: relative; width: min(440px, 100%); max-height: 88vh; overflow-y: auto; background: #17202d; border: 1px solid #3a4658; border-radius: 16px; padding: 16px 16px 12px; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+    .njp-h { padding-right: 30px; margin-bottom: 10px; } .njp-h b { display: block; font-size: 1.05rem; color: var(--text-bright); }
+    .njp-h span { font-size: .78rem; color: #b9c3d0; } .njp-h em { font-style: normal; font-weight: 800; color: #f0c96a; } .njp-h small { display: block; font-size: .68rem; color: #8a97a8; margin-top: 2px; }
+    .njp-row { padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.03); margin-bottom: 6px; border: 1px solid transparent; }
+    .njp-row.best { border-color: rgba(240,201,106,.45); background: rgba(240,201,106,.06); }
+    .njp-t { display: flex; align-items: baseline; gap: 6px; font-size: .8rem; } .njp-t i { font-style: normal; font-size: .6rem; font-weight: 800; color: #1a1206; background: #f0c96a; border-radius: 4px; padding: 0 5px; }
+    .njp-sc { margin-left: auto; font-size: .7rem; color: #8a97a8; } .njp-sc em { font-style: normal; font-size: 1rem; font-weight: 800; color: var(--text-bright); } .njp-sc small { margin-left: 4px; }
+    .njp-bar { position: relative; height: 6px; border-radius: 3px; background: #2a3546; margin: 5px 0 4px; } .njp-bar i { display: block; height: 100%; border-radius: 3px; }
+    .njp-bar u { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: #c9d3e0; opacity: .6; }
+    .njp-row p { margin: 0; font-size: .68rem; color: #8a97a8; line-height: 1.5; }
+    .njp-f { font-size: .66rem; color: #8a97a8; text-align: center; margin-top: 4px; } .njp-f b { color: #b9c3d0; }
     .vb { display: flex; align-items: flex-end; gap: 3px; height: 30px; margin-top: 3px; }
     .vb i { display: block; width: 7px; border-radius: 2px 2px 0 0; opacity: .85; }
     .vb i.best { opacity: 1; outline: 1.5px solid #fff; outline-offset: 0; }
@@ -6296,14 +6310,6 @@ function njCardHtml(lane) {
   const all = _njWAll, pf = n => all ? Math.round(n * (1 - NJ_WIN) * 10) / 10 : n;   // 플레이 능력 안에서(합 100) ↔ 순위 점수 전체에서(합 90 + 승률 10)
   const bar = (n, c) => `<span class="njb"><i style="width:${n * 2.8}%;background:${c}"></i><em>${n}</em></span>`;
   const wrow = sty => `<tr><td class="njt-s ${sty}">${sty}</td>${NJ_AXES.map(a => `<td>${NJ_W[sty][a] ? bar(pf(NJ_W[sty][a]), NJ_COL[a]) : '<span class="njb0">-</span>'}</td>`).join('')}${all ? `<td class="njt-win">${bar(NJ_WIN * 100, '#c9d3e0')}</td>` : ''}</tr>`;
-  const AXD = { '라인전': '맞라인 상대보다 골드 · CS · KDA를 얼마나 앞섰는지',
-                '영향력': '그 판 10명 전체의 킬 · 딜 · 골드 · 철거 중 내 몫이 얼마인지 (데스는 감점)',
-                '전투': '팀 딜 비중 · 킬 관여 · KDA · 초반 교전',
-                '성장': '분당 골드 · 분당 CS · 골드 대비 딜 효율',
-                '오브젝트': '포탑 철거 · 오브젝트 피해 · 용 · 바론 · 전령 관여',
-                '유틸': '시야 · 제어 와드 · 와드 제거 · 탱커는 CC, 인챈터는 회복·보호막',
-                '탱킹': '팀 받은 피해 비중 · 피해 경감',
-                '안정성': '얼마나 덜 죽었는지 (죽어 있던 시간 비율)' };
   return `<details class="nj-card"${_njOpen ? ' open' : ''} ontoggle="_njOpen=this.open">
     <summary><span class="nj-ico">📐</span><span class="nj-sum"><b>순위는 이렇게 매겨요</b><small>순위 점수 = <em>8가지 플레이 능력</em> + <em>승률</em> · 평균 50점${lane !== 'ALL' ? ' · 이 라인으로 뛴 판만' : ''}</small></span><span class="nj-adm">관리자 미리보기</span><span class="nj-go">자세히 ▾</span></summary>
     <div class="nj-body">
@@ -6311,7 +6317,7 @@ function njCardHtml(lane) {
         <p class="nj-lead">한 판마다 <b>그 판 같은 라인을 간 모든 판</b>과 비교해서 8가지를 얼마나 잘했는지 봐요. <b>이기고 지는 것은 둘째, 내 플레이만 봐요.</b></p>
         <div class="nj-2col">
         <div class="nj-panel"><div class="nj-ph">🔍 무엇을 보나요 <small>8가지 능력</small></div>
-          <div class="nj-ax nj-ax8">${NJ_AXES.map(a => `<div><b style="color:${NJ_COL[a]}">${NJ_ICO[a]} ${a}</b><span>${AXD[a]}</span></div>`).join('')}</div>
+          <div class="nj-ax nj-ax8">${NJ_AXES.map(a => `<div><b style="color:${NJ_COL[a]}">${NJ_ICO[a]} ${a}</b><span>${NJ_AXD[a]}</span></div>`).join('')}</div>
           <p class="nj-ex">탱 서폿은 탱 서폿끼리, 인챈터는 인챈터끼리, 딜러는 딜러끼리 비교해서 맞추니까 어느 라인, 어느 챔피언을 해도 출발선이 같아요. 판수가 적으면 평균 쪽으로 조금 당겨서 봐요.</p>
         </div>
         <div class="nj-panel"><div class="nj-ph">⚖️ 얼마나 반영하나요 <small>챔피언 유형마다 달라요</small>
@@ -6322,7 +6328,7 @@ function njCardHtml(lane) {
           🌲 <b>정글</b>은 맞라인이 없어서 라인전 몫을 오브젝트 · 영향력에 절반씩 넘기고, 유틸(시야)은 최소 ${all ? '13.5' : '15'}% · 🤝 <b>서폿</b>은 라인전 몫을 유틸 · 영향력에 절반씩 넘겨요.</p>
         </div></div></div>
       <div class="nj-sec nj-wide"><h5>② 승률<small class="nj-share">순위 점수의 10%</small></h5>
-        <div class="nj-panel"><p>플레이를 잘하면 이미 이길 확률이 높아서, 승률은 <b>마무리로 조금만</b> 넣어요. 판수가 적으면 운이 크게 작용하니까 <b>50% 쪽으로 조금 당겨서</b> 봐요. 예) 3판 3승 → 69%로 계산 · 20판 15승 → 70%로 계산</p></div></div>
+        <div class="nj-panel"><p>'플레이 능력'에 이미 이기는 플레이가 반영돼 있어서, 승률은 <b>보정용으로 10%만</b> 더해요. 판수가 적으면 운이 크게 작용하니까 <b>50% 쪽으로 조금 당겨서</b> 봐요. 예) 3판 3승 → 69%로 계산 · 20판 15승 → 70%로 계산</p></div></div>
       <div class="nj-tip"><div class="nj-tip-h">💡 점수 보는 법</div>
         <ul><li><b>평균이 50점</b>이에요. 50점보다 높으면 평균보다 잘한 거고, 60점이 넘으면 꽤 잘하는 편이에요. (100점 만점이 아니에요)</li>
         <li>점수 아래 <b>막대 8개</b>는 라 · 영 · 전 · 성 · 오 · 유 · 탱 · 안 순서예요. 높을수록 같은 라인 사람들보다 잘한 거고, 테두리 있는 막대가 가장 잘하는 능력이에요.</li>
@@ -6330,12 +6336,46 @@ function njCardHtml(lane) {
     </div></details>`;
 }
 let _njOpen = false;
+const NJ_AXD = { '라인전': '맞라인 상대보다 골드 · CS · KDA를 얼마나 앞섰는지',
+                  '영향력': '그 판 10명 전체의 킬 · 딜 · 골드 · 철거 중 내 몫이 얼마인지 (데스는 감점)',
+                  '전투': '팀 딜 비중 · 킬 관여 · KDA · 초반 교전',
+                  '성장': '분당 골드 · 분당 CS · 골드 대비 딜 효율',
+                  '오브젝트': '포탑 철거 · 오브젝트 피해 · 용 · 바론 · 전령 관여',
+                  '유틸': '시야 · 제어 와드 · 와드 제거 · 탱커는 CC, 인챈터는 회복·보호막',
+                  '탱킹': '팀 받은 피해 비중 · 피해 경감',
+                  '안정성': '얼마나 덜 죽었는지 (죽어 있던 시간 비율)' };
+
 // 관리자 순위 점수 칸: 점수(평균 50) + 8가지 능력 세로 막대 (높을수록 같은 라인 사람들보다 잘함)
 const NJ_SH = { '라인전': '라', '영향력': '영', '전투': '전', '성장': '성', '오브젝트': '오', '유틸': '유', '탱킹': '탱', '안정성': '안' };
+let _njPopRows = [];
+// 관리자: 막대를 누르면 8가지 능력 항목별 점수 (같은 라인 판들 중 평균 백분위 → 50점이 평균)
+function openNjAx(i) {
+  const r = _njPopRows[i]; if (!r || !r.ax) return;
+  const val = a => (r.ax[a] != null ? r.ax[a] / ((r.axn && r.axn[a]) || 1) : null);
+  const best = NJ_AXES.map(a => [a, val(a)]).filter(x => x[1] != null).sort((x, y) => y[1] - x[1])[0];
+  const sty = Object.entries(r.sty || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}판`).join(' · ');
+  let el = document.getElementById('njAx');
+  if (!el) { el = document.createElement('div'); el.id = 'njAx'; el.className = 'nj-pop'; el.onclick = e => { if (e.target === el) closeNjAx(); }; document.body.appendChild(el); }
+  el.innerHTML = `<div class="nj-pop-box"><button class="na-x" onclick="closeNjAx()" aria-label="닫기">✕</button>
+    <div class="njp-h"><b>${escapeHtml(r.name)}</b><span>순위 점수 <em>${r.score.toFixed(1)}</em> · 평균 50</span><small>${r.g}판 · ${sty}</small></div>
+    <div class="njp-list">${NJ_AXES.map(a => { const x = val(a), sc = x == null ? null : Math.round(x * 100);
+      return `<div class="njp-row${best && a === best[0] ? ' best' : ''}"><div class="njp-t"><b style="color:${NJ_COL[a]}">${NJ_ICO[a]} ${a}</b>${best && a === best[0] ? '<i>강점</i>' : ''}
+        <span class="njp-sc">${sc == null ? '기록 없음' : `<em>${sc}</em>점 <small>상위 ${Math.max(1, 100 - sc)}%</small>`}</span></div>
+        <div class="njp-bar"><i style="width:${sc ?? 0}%;background:${NJ_COL[a]}"></i><u></u></div>
+        <p>${NJ_AXD[a]}</p></div>`; }).join('')}</div>
+    <div class="njp-f">항목 점수는 <b>같은 라인을 간 모든 판</b>과 비교한 값이에요 · 가운데 선이 평균 50점</div></div>`;
+  el.classList.add('open');
+  layerOpen('njAx', () => closeNjAx(true));
+}
+function closeNjAx(fromBack) {
+  const el = document.getElementById('njAx'); if (!el || !el.classList.contains('open')) return;
+  el.classList.remove('open'); if (!fromBack) layerClose('njAx');
+}
 function njScoreCell(r) {
+  const pi = _njPopRows.push(r) - 1;
   const val = a => (r.ax && r.ax[a] != null ? r.ax[a] / ((r.axn && r.axn[a]) || 1) : null);
   const best = NJ_AXES.map(a => [a, val(a)]).filter(x => x[1] != null).sort((x, y) => y[1] - x[1])[0];
-  return `<div class="nj-sc${r.out ? ' out' : ''}"><div class="nj-sc-t"><b>${r.score.toFixed(1)}</b><small>평균 50</small></div>
+  return `<div class="nj-sc${r.out ? ' out' : ''}" onclick="event.stopPropagation();openNjAx(${pi})" title="눌러서 항목별 점수 보기"><div class="nj-sc-t"><b>${r.score.toFixed(1)}</b><small>평균 50</small></div>
     <div class="vb">${NJ_AXES.map(a => { const x = val(a); return `<i class="${best && a === best[0] ? 'best' : ''}" title="${a} ${x == null ? '기록 없음' : '상위 ' + Math.max(1, Math.round((1 - x) * 100)) + '%'}" style="height:${x == null ? 2 : Math.max(3, Math.round(x * 30))}px;background:${NJ_COL[a]}"></i>`; }).join('')}</div>
     <div class="vbl">${NJ_AXES.map(a => `<span>${NJ_SH[a]}</span>`).join('')}</div></div>`;
 }
@@ -6359,7 +6399,7 @@ function renderRank() {
       `<button class="rk-btn rk-lane${lane === k ? ' active' : ''}" onclick="setRankLane('${k}')" title="${t} 라인 종합 점수 순위">${ICONS[k] ? `<img src="${ICONS[k]}" alt="" onerror="this.remove()">` : ''}${t}</button>`).join('') : '') + '</div>';
   if (!modeMatches().length) { box.innerHTML = recLoading() ? loadingHtml('rec-empty') : `<div class="rec-empty">아직 ${MODE_NAME[recMode]} 경기 기록이 없어요.<br>${IS_ADMIN ? '왼쪽 <b>전적</b> 메뉴에서 리플레이 파일을 올리면 순위가 나와요.' : '내전 기록이 올라오면 순위가 나와요.'}</div>`; return; }
 
-  const rows = rankRowsFor(lane, { nj: IS_ADMIN });
+  const rows = rankRowsFor(lane, { nj: IS_ADMIN }); _njPopRows = [];
   if (!rows.length) { box.innerHTML = `<div class="rec-empty">${RK_LANES.find(x => x[0] === lane)[1]} 라인으로 뛴 기록이 아직 없어요.</div>`; return; }
   const W = SCORE_W[lane] || SCORE_W.ALL;
 
