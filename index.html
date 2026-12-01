@@ -5351,7 +5351,7 @@ async function parseRofl(file) {
     // 증바람(증강 칼바람) 증강: 고른 순서대로 최대 6개
     aug: [1, 2, 3, 4, 5, 6].map(k => N(p['PLAYER_AUGMENT_' + k])).filter(Boolean),
     // 순위(의P 스코어)용 추가 기록 (x4): 10분 CS · 용/바론/전령 관여 · 오브젝트 피해 · 죽어 있던 시간 · 와드 제거 · 오브젝트 스틸
-    x4: 1, cs10: NK(p, 'Missions_CreepScoreBy10Minutes'), drg: NK(p, 'Missions_TakedownDragons'), bar: NK(p, 'Missions_TakedownBaronsElderDragons'),
+    x4: 1, cs10: NK(p, 'Missions_CreepScoreBy10Minutes') /* 10분 CS 목표 달성 여부(0·1) */, drg: NK(p, 'Missions_TakedownDragons'), bar: NK(p, 'Missions_TakedownBaronsElderDragons'),
     epic: NK(p, 'Missions_TakedownEpicMonsters'), objd: NK(p, 'TOTAL_DAMAGE_DEALT_TO_OBJECTIVES'), dead: NK(p, 'TOTAL_TIME_SPENT_DEAD'),
     wk: NK(p, 'WARD_KILLED'), stol: NK(p, 'OBJECTIVES_STOLEN') + NK(p, 'OBJECTIVES_STOLEN_ASSISTS'), xv: 4
   })).sort((x, y) => (x.team === y.team ? 0 : x.team === 'blue' ? -1 : 1) || order.indexOf(x.pos) - order.indexOf(y.pos));
@@ -6160,7 +6160,7 @@ function njGameScores() {
       const T = P.filter(x => x.team === p.team), S = f => T.reduce((a, x) => a + (f(x) || 0), 0);
       const td = S(x => x.dmg), tt = S(x => x.taken), tk = S(x => x.k), has = (c, v) => (c ? v : undefined);
       const o = p.pos ? P.find(x => x.team !== p.team && x.pos === p.pos) : null;
-      const laneParts = o ? [sh(p.gold, o.gold), sh(p.cs, o.cs), sh(kdaOf(p), kdaOf(o))].concat(p.x4 && o.x4 && (p.cs10 + o.cs10) ? [sh(p.cs10, o.cs10)] : []) : null;
+      const laneParts = o ? [sh(p.gold, o.gold), sh(p.cs, o.cs), sh(kdaOf(p), kdaOf(o))] : null;
       rows.push({ k: m.id + '|' + (p.puuid || p.name), pos: p.pos || 'ARAM', sty: njStyle(p.champ), f: {
         lane: laneParts ? laneParts.reduce((a, x) => a + x, 0) / laneParts.length : undefined,
         infl: (p.k + p.a) / Math.max(1, gk) + p.dmg / Math.max(1, gd) + p.gold / Math.max(1, gg) + (p.x ? (p.bld || 0) / Math.max(1, gb) : 0) - p.d / Math.max(1, gde),
@@ -6275,7 +6275,7 @@ function njStrength(r) {
 function njCardHtml(lane) {
   const bar = (n, c) => `<span class="njb"><i style="width:${n * 2.5}%;background:${c}"></i><em>${n}</em></span>`;
   const wrow = sty => `<tr><td class="njt-s ${sty}">${sty}</td>${NJ_AXES.map(a => `<td>${NJ_W[sty][a] ? bar(NJ_W[sty][a], NJ_COL[a]) : '<span class="njb0">-</span>'}</td>`).join('')}</tr>`;
-  const AXD = { '라인전': '맞라인 상대보다 골드 · CS · KDA를 얼마나 앞섰는지 (10분 CS 포함)',
+  const AXD = { '라인전': '맞라인 상대보다 골드 · CS · KDA를 얼마나 앞섰는지',
                 '영향력': '그 판 10명 전체의 킬 · 딜 · 골드 · 철거 중 내 몫이 얼마인지 (데스는 감점)',
                 '전투': '팀 딜 비중 · 킬 관여 · KDA · 초반 교전',
                 '성장': '분당 골드 · 분당 CS · 골드 대비 딜 효율',
