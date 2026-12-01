@@ -1206,6 +1206,7 @@
     .nj-sc-t b { font: 700 1.1rem 'Rajdhani', sans-serif; color: var(--text-bright); }
     .nj-sc-t small { font-size: .6rem; color: #8a97a8; }
     .nj-sc.out { opacity: .6; }
+    .db-avg { color: #f0c96a; font-weight: 700; font-style: normal; }
     .nj-sc { cursor: pointer; border-radius: 8px; padding: 2px 4px; transition: background .15s; } .nj-sc:hover { background: rgba(255,255,255,.06); }
     .nj-pop { display: none; position: fixed; inset: 0; z-index: 1590; background: rgba(2,5,10,.6); align-items: center; justify-content: center; padding: 16px; }
     .nj-pop.open { display: flex; }
@@ -7476,7 +7477,7 @@ function renderDashboard() {
         ${champIcon(most[1].m, most[0])}
         <div class="pd-name">${escapeHtml(r.name)}</div>
         <div class="pd-score">${r.score.toFixed(1)}<small>점</small></div>
-        ${n > 1 && rk[0] ? `<div class="pd-gap">1위와 −${(rk[0].score - r.score).toFixed(1)}점${IS_ADMIN ? ' · 평균 50' : ''}</div>` : `<div class="pd-gap lead">현재 1위${IS_ADMIN ? ' · 평균 50' : ''}</div>`}
+        ${n > 1 && rk[0] ? `<div class="pd-gap">1위와 −${(rk[0].score - r.score).toFixed(1)}점</div>` : '<div class="pd-gap lead">현재 1위</div>'}
         <div class="pd-meta">${r.g}판 · 승률 ${Math.round(r.wr * 100)}% · KDA ${r.d ? r.kda.toFixed(2) : 'P'}</div>
       </div>
       ${pdStep(n)}
@@ -7510,7 +7511,7 @@ function renderDashboard() {
   });
   const dayKing = Object.values(dayWin).sort((a, b) => b.w - a.w || b.mvp - a.mvp || b.sc - a.sc)[0];
   const row2 = `<div class="db-sec db-row">
-    <div class="db-box"><div class="db-h"><b>🏆 종합 TOP 3</b><span>개인 순위 종합 점수 기준 · ${RANK_MIN}판 이상</span></div>
+    <div class="db-box"><div class="db-h"><b>🏆 종합 TOP 3</b><span>${IS_ADMIN ? '순위 점수 기준 · <em class="db-avg">평균 50점</em>' : '개인 순위 종합 점수 기준'} · ${RANK_MIN}판 이상</span></div>
       <div class="podium">${pdCard(rk[1], 2)}${pdCard(rk[0], 1)}${pdCard(rk[2], 3)}</div></div>
     <div class="db-box"><div class="db-h"><b>🌡 지금 분위기</b><span>내전 날짜 기준</span></div>
       ${expNote}${hcRow(hot, 'win')}${hcRow(cold, 'lose')}
