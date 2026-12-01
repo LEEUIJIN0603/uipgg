@@ -1220,7 +1220,10 @@
     .nj-tip-h { font-size: .8rem; font-weight: 800; color: #f0c96a; margin-bottom: 4px; }
     .nj-tip ul { margin: 0; padding-left: 18px; } .nj-tip li { font-size: .74rem; color: #b9c3d0; line-height: 1.7; } .nj-tip li b { color: #fff; }
     .nj-lead { margin-bottom: 10px !important; }
-    .nj-2col { gap: 12px !important; align-items: start; }
+    .nj-2col { gap: 12px !important; align-items: stretch; }
+    .nj-sec h5 small.nj-share { font-size: .66rem; font-weight: 600; color: #8a97a8; margin-left: 8px; padding-left: 8px; border-left: 1px solid #3a4658; }
+    .nj-panel > p:last-child { margin-bottom: 0; }
+    .nj-wide { border-bottom: 0 !important; padding-bottom: 4px !important; }
     .nj-panel { background: rgba(255,255,255,.03); border: 1px solid #2c3a4e; border-radius: 10px; padding: 10px 12px; }
     .nj-ph { font-size: .78rem; font-weight: 800; color: var(--text-bright); margin-bottom: 8px; padding-bottom: 7px; border-bottom: 1px solid #2c3a4e; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .nj-ph small { font-weight: 500; color: #8a97a8; font-size: .66rem; }
@@ -6304,7 +6307,7 @@ function njCardHtml(lane) {
   return `<details class="nj-card"${_njOpen ? ' open' : ''} ontoggle="_njOpen=this.open">
     <summary><span class="nj-ico">📐</span><span class="nj-sum"><b>순위는 이렇게 매겨요</b><small>순위 점수 = <em>8가지 플레이 능력</em> + <em>승률</em> · 평균 50점${lane !== 'ALL' ? ' · 이 라인으로 뛴 판만' : ''}</small></span><span class="nj-adm">관리자 미리보기</span><span class="nj-go">자세히 ▾</span></summary>
     <div class="nj-body">
-      <div class="nj-sec nj-wide"><h5>① 플레이 능력</h5>
+      <div class="nj-sec nj-wide"><h5>① 플레이 능력<small class="nj-share">순위 점수의 90%</small></h5>
         <p class="nj-lead">한 판마다 <b>그 판 같은 라인을 간 모든 판</b>과 비교해서 8가지를 얼마나 잘했는지 봐요. <b>이기고 지는 것은 둘째, 내 플레이만 봐요.</b></p>
         <div class="nj-2col">
         <div class="nj-panel"><div class="nj-ph">🔍 무엇을 보나요 <small>8가지 능력</small></div>
@@ -6318,8 +6321,8 @@ function njCardHtml(lane) {
           🛡️ 탱커: 노틸러스 · 레오나 · 마오카이 · 말파이트 등 &nbsp; 💚 인챈터: 룰루 · 나미 · 밀리오 · 카르마 등 &nbsp; ⚔️ 딜러: 그 밖의 챔피언<br>
           🌲 <b>정글</b>은 맞라인이 없어서 라인전 몫을 오브젝트 · 영향력에 절반씩 넘기고, 유틸(시야)은 최소 ${all ? '13.5' : '15'}% · 🤝 <b>서폿</b>은 라인전 몫을 유틸 · 영향력에 절반씩 넘겨요.</p>
         </div></div></div>
-      <div class="nj-sec nj-wide"><h5>② 승률 <span>10%</span></h5>
-        <p>플레이를 잘하면 이미 이길 확률이 높아서, 승률은 <b>마무리로 10%</b>만 넣어요. 판수가 적으면 운이 크게 작용하니까 <b>50% 쪽으로 조금 당겨서</b> 봐요. 예) 3판 3승 → 69%로 계산 · 20판 15승 → 70%로 계산</p></div>
+      <div class="nj-sec nj-wide"><h5>② 승률<small class="nj-share">순위 점수의 10%</small></h5>
+        <div class="nj-panel"><p>플레이를 잘하면 이미 이길 확률이 높아서, 승률은 <b>마무리로 조금만</b> 넣어요. 판수가 적으면 운이 크게 작용하니까 <b>50% 쪽으로 조금 당겨서</b> 봐요. 예) 3판 3승 → 69%로 계산 · 20판 15승 → 70%로 계산</p></div></div>
       <div class="nj-tip"><div class="nj-tip-h">💡 점수 보는 법</div>
         <ul><li><b>평균이 50점</b>이에요. 50점보다 높으면 평균보다 잘한 거고, 60점이 넘으면 꽤 잘하는 편이에요. (100점 만점이 아니에요)</li>
         <li>점수 아래 <b>막대 8개</b>는 라 · 영 · 전 · 성 · 오 · 유 · 탱 · 안 순서예요. 높을수록 같은 라인 사람들보다 잘한 거고, 테두리 있는 막대가 가장 잘하는 능력이에요.</li>
