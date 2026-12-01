@@ -1199,6 +1199,7 @@
     .njt-s { font-weight: 800; white-space: nowrap; } .njt-s.딜러 { color: #ff9aa0; } .njt-s.탱커 { color: #8fc7ff; } .njt-s.인챈터 { color: #6fd3a8; }
     .njb { display: flex; align-items: center; gap: 4px; } .njb i { display: block; height: 7px; border-radius: 3px; min-width: 3px; } .njb em { font-style: normal; color: #8a97a8; font-size: .64rem; }
     .nj-ex { font-size: .68rem !important; color: #8a97a8 !important; }
+    .rk-pos-g { display: block; font-size: .62rem; color: #8a97a8; margin-top: 1px; white-space: nowrap; }
     .rk-str-b { font-weight: 800; white-space: nowrap; } .rk-str small { display: block; font-size: .62rem; color: #8a97a8; }
     .rk-play { display: block; font-size: .62rem; color: #8a97a8; margin-top: 2px; white-space: nowrap; }
     @media (max-width: 760px) { .nj-body { grid-template-columns: 1fr; } .nj-sec:nth-child(2) { grid-row: auto; } .nj-adm { display: none; } .nj-sum small { font-size: .68rem; }
@@ -6190,7 +6191,7 @@ function rankRowsFor(lane, opts) {
       s.k += p.k; s.d += p.d; s.a += p.a; s.dmg += p.dmg; s.cs += p.cs; s.vis += p.vis; s.cw += p.cw || 0; s.mins += m.len / 60;
       s.ka += p.k + p.a; s.tk += tk[p.team];
       if (badges[i]) s.mvp++;
-      if (nj) { const g = nj[m.id + '|' + key]; if (g) { (s.nj = s.nj || []).push(g.s); (s.sty = s.sty || {})[g.sty] = (s.sty[g.sty] || 0) + 1; ['전투', '성장', '오브젝트', '유틸', '탱킹'].forEach(a => { (s.ax = s.ax || {})[a] = (s.ax[a] || 0) + g.ax[a]; }); } }
+      if (nj) { const g = nj[m.id + '|' + key]; if (g) { (s.nj = s.nj || []).push(g.s); if (p.pos) ((s.njLane = s.njLane || {})[p.pos] = s.njLane[p.pos] || []).push(g.s); (s.sty = s.sty || {})[g.sty] = (s.sty[g.sty] || 0) + 1; ['전투', '성장', '오브젝트', '유틸', '탱킹'].forEach(a => { (s.ax = s.ax || {})[a] = (s.ax[a] || 0) + g.ax[a]; }); } }
       const c = s.champ[p.champ] || (s.champ[p.champ] = { g: 0, w: 0, m });
       c.g++; if (p.win) c.w++; c.m = m;
       if (p.pos) s.pos[p.pos] = (s.pos[p.pos] || 0) + 1;
@@ -6218,6 +6219,19 @@ function rankRowsFor(lane, opts) {
   });
 
   return rows;
+}
+// 주 라인: 2판 이상 뛴 라인 중 점수가 가장 높은 라인 → [라인, 판수, 점수]
+// 관리자(의P 스코어): 그 라인 판들의 플레이 점수 평균(판수가 적으면 50점 쪽으로) · 일반: 라인별 순위의 종합 점수
+function bestLaneOf(r, laneScore) {
+  const cand = Object.entries(r.pos).filter(([, n]) => n >= 2);
+  const most = Object.entries(r.pos).sort((a, b) => b[1] - a[1])[0];
+  if (!cand.length) return most ? [most[0], most[1], null] : null;
+  const sc = L => {
+    if (r.njLane && r.njLane[L]) { const a = r.njLane[L]; return (a.reduce((t, x) => t + x, 0) + 5 * 3) / (a.length + 3) * 10; }
+    const m = laneScore[r.name + '#' + r.tag]; return m && m[L] != null ? m[L] : null;
+  };
+  const best = cand.map(([L, n]) => [L, n, sc(L)]).sort((a, b) => (b[2] ?? -1) - (a[2] ?? -1) || b[1] - a[1])[0];
+  return best;
 }
 // 강점: 5가지 능력 중 같은 라인 사람들보다 가장 잘하는 것 (평균 백분위가 가장 높은 축)
 const NJ_ICO = { '전투': '⚔️', '성장': '💰', '오브젝트': '🏰', '유틸': '🛡️', '탱킹': '🧱' };
@@ -6298,6 +6312,9 @@ function renderRank() {
 
   const showPos = recMode === 'rift' && lane === 'ALL';
   const showVis = recMode === 'rift';
+  // 주 라인 = 라인별 점수가 가장 높은 라인 (2판 이상 뛴 라인 중 · 없으면 가장 많이 간 라인)
+  const laneScore = {};
+  if (showPos && !IS_ADMIN) ['TOP', 'JGL', 'MID', 'BOT', 'SPT'].forEach(L => rankRowsFor(L).forEach(x => { (laneScore[x.name + '#' + x.tag] = laneScore[x.name + '#' + x.tag] || {})[L] = x.score; }));
   const wTxt = w => Object.entries(w).map(([k, v]) => `${SCORE_LABEL[k]} ${v}%`).join(' + ');
   const LANE_WHY = { TOP: '라인전 성장(분당 CS)도 봐요', MID: '라인전 성장(분당 CS)도 봐요', BOT: '라인전 성장(분당 CS)도 봐요',
                      JGL: '갱킹·합류가 중요해서 킬관여 비중을 높였어요', SPT: '딜이 적은 역할이라 딜량 대신 분당 시야점수를 봐요' };
@@ -6317,7 +6334,7 @@ function renderRank() {
       const wrp = Math.round(r.wr * 100);
       const outHead = r.out && (ri === 0 || !rows[ri - 1].out)
         ? `<tr class="rk-out-h"><td colspan="${10 + (showPos ? 1 : 0) + (showVis ? 2 : 0) - 1}">순위 외 · 판수 ${RANK_MIN - 1}판 이하 <small>${RANK_MIN}판부터 순위에 들어가요</small></td></tr>` : '';
-      const mainPos = Object.entries(r.pos).sort((a, b) => b[1] - a[1])[0];
+      const mainPos = bestLaneOf(r, laneScore);
       const most = Object.entries(r.champ).sort((a, b) => b[1].g - a[1].g || b[1].w - a[1].w).slice(0, 3);
       return `${outHead}<tr class="rk-row${r.out ? ' rk-out' : ''}" onclick="rkToggle(this, event)">
         <td><span class="rk-no${!r.out && r.rank <= 3 ? ' top' + r.rank : ''}">${r.out ? '–' : r.rank}</span></td>
@@ -6332,7 +6349,7 @@ function renderRank() {
         ${showVis ? `<td data-l="판당 시야">${(r.vis / r.g).toFixed(1)}</td>
         ${IS_ADMIN ? `<td data-l="강점" class="rk-str">${njStrength(r)}</td>` : `<td data-l="판당 제어와드">${(r.cw / r.g).toFixed(2)}</td>`}` : ''}
         <td data-l="MVP·ACE">${r.mvp || '-'}</td>
-        ${showPos ? `<td class="rk-pos" data-l="주 라인">${mainPos && ICONS[mainPos[0]] ? `<img src="${ICONS[mainPos[0]]}" title="${POS_KO[mainPos[0]]} ${mainPos[1]}판" alt="" onerror="this.remove()"><span class="rk-pos-t">${POS_KO[mainPos[0]]}</span>` : '-'}</td>` : ''}
+        ${showPos ? `<td class="rk-pos" data-l="주 라인">${mainPos && ICONS[mainPos[0]] ? `<img src="${ICONS[mainPos[0]]}" title="${POS_KO[mainPos[0]]} ${mainPos[1]}판 · 점수가 가장 높은 라인" alt="" onerror="this.remove()"><span class="rk-pos-t">${POS_KO[mainPos[0]]}</span><small class="rk-pos-g">${mainPos[1]}판${mainPos[2] != null ? ' · ' + mainPos[2].toFixed(1) + '점' : ''}</small>` : '-'}</td>` : ''}
         <td class="rk-c-most"><div class="rk-most">${most.map(([c, v]) => `<div>${champIcon(v.m, c, 'sm')}<span>${v.g}판 ${Math.round(v.w / v.g * 100)}%</span></div>`).join('')}</div></td>
         <td class="rk-sum"><span class="rs-wl">${r.w}승 ${r.g - r.w}패</span><b class="${wrp >= 60 ? 'hi' : wrp < 40 ? 'lo' : ''}">${wrp}%</b><span>KDA ${r.d ? r.kda.toFixed(2) : 'P'}</span>${mainPos ? `<span>${POS_KO[mainPos[0]]}</span>` : ''}<i class="rk-chev">▾</i></td>
       </tr>`;
