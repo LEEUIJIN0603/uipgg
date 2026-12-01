@@ -6108,7 +6108,7 @@ const SCORE_LABEL = { wr: '승률(판수 보정)', kda: 'KDA', dpm: '분당 딜�
 // 개인 순위 계산 (종합 점수 포함)
 const RANK_MIN = 6;   // 이 판수 이상이어야 순위 · 종합 TOP 3에 들어가요 (5판 이하 = 순위 외)
 // ══════════════════ 의P 스코어 (관리자 미리보기): 같은 라인 · 같은 챔피언 유형끼리 5개 능력을 비교한 플레이 점수 ══════════════════
-// 순위 점수 = 플레이 점수 70% + 승률 30% (100점 만점 · 평균 50점)
+// 순위 점수 = 플레이 점수 75% + 승률 25% (100점 만점 · 평균 50점)
 const NJ_TANK = new Set('Malphite Ornn Chogath TahmKench Maokai Shen Sion DrMundo Zac KSante Sejuani Amumu Rammus Galio Nunu Skarner Poppy Nautilus Leona Blitzcrank Alistar Thresh Braum Taric Rell JarvanIV Trundle Gragas Zaahen'.split(' '));
 const NJ_ENCH = new Set('Karma Lulu Nami Seraphine Milio Renata Zilean Bard Janna Soraka Yuumi Sona Rakan Ivern'.split(' '));
 const njStyle = c => NJ_TANK.has(c) ? '탱커' : NJ_ENCH.has(c) ? '인챈터' : '딜러';
@@ -6168,11 +6168,11 @@ function njGameScores() {
   _njCache = { key, map };
   return map;
 }
-// 순위 점수(100점 만점): 플레이 점수(판수가 적으면 5점 쪽으로) 70% + 보정 승률 30%
+// 순위 점수(100점 만점): 플레이 점수(판수가 적으면 5점 쪽으로) 75% + 보정 승률 25%
 function njFinal(list, w, g) {
   const avg = list.length ? list.reduce((a, x) => a + x, 0) / list.length : 5;
   const play = (avg * list.length + 5 * 3) / (list.length + 3), wadj = (w + 2.5) / (g + 5);
-  return { play, wadj, score: (0.7 * play + 0.3 * wadj * 10) * 10 };
+  return { play, wadj, score: (0.75 * play + 0.25 * wadj * 10) * 10 };
 }
 function rankRowsFor(lane, opts) {
   const nj = opts && opts.nj ? njGameScores() : null;
@@ -6233,9 +6233,9 @@ function njCardHtml(lane) {
   const C = { '전투': '#ff8a7a', '성장': '#ffd77a', '오브젝트': '#b48cff', '유틸': '#6fd3a8', '탱킹': '#8fc7ff' };
   const wrow = sty => `<tr><td class="njt-s ${sty}">${sty}</td>${['전투', '성장', '오브젝트', '유틸', '탱킹'].map(a => `<td>${bar(NJ_W[sty][a], C[a])}</td>`).join('')}</tr>`;
   return `<details class="nj-card"${_njOpen ? ' open' : ''} ontoggle="_njOpen=this.open">
-    <summary><span class="nj-ico">📐</span><span class="nj-sum"><b>순위는 이렇게 매겨요</b><small>순위 점수 = <em>플레이 점수 70%</em> + <em>승률 30%</em> · 100점 만점, 평균 50점${lane !== 'ALL' ? ' · 이 라인으로 뛴 판만' : ''}</small></span><span class="nj-adm">관리자 미리보기</span><span class="nj-go">자세히 ▾</span></summary>
+    <summary><span class="nj-ico">📐</span><span class="nj-sum"><b>순위는 이렇게 매겨요</b><small>순위 점수 = <em>플레이 점수 75%</em> + <em>승률 25%</em> · 100점 만점, 평균 50점${lane !== 'ALL' ? ' · 이 라인으로 뛴 판만' : ''}</small></span><span class="nj-adm">관리자 미리보기</span><span class="nj-go">자세히 ▾</span></summary>
     <div class="nj-body">
-      <div class="nj-sec"><h5>① 플레이 점수 <span>70%</span></h5>
+      <div class="nj-sec"><h5>① 플레이 점수 <span>75%</span></h5>
         <p>한 판마다 <b>나와 같은 라인을 간 사람들</b>과 비교해서, 아래 5가지를 얼마나 잘했는지 봐요. 이기고 지는 것과 상관없이 <b>내 플레이만</b> 봐요.</p>
         <div class="nj-ax">
           <div><b style="color:${C['전투']}">⚔️ 전투</b><span>딜을 얼마나 넣고, 킬에 얼마나 끼고, 덜 죽었는지</span></div>
@@ -6250,7 +6250,7 @@ function njCardHtml(lane) {
         <p class="nj-ex">🛡️ 탱커: 노틸러스 · 레오나 · 마오카이 · 말파이트 등 &nbsp; 💚 인챈터: 룰루 · 나미 · 밀리오 · 카르마 등 &nbsp; ⚔️ 딜러: 그 밖의 챔피언<br>🌲 정글은 <b>오브젝트와 시야</b>를 더 봐요 (유틸 최소 15, 그중 시야가 3분의 2) · 딜 서폿(럭스 · 제라스 등)은 유틸을 조금 더 봐요.</p></div>
       <div class="nj-sec"><h5>③ 끼리끼리 비교해서 공정하게</h5>
         <p><b>탱 서폿은 탱 서폿끼리, 인챈터는 인챈터끼리</b> 비교해요. 그래서 어느 라인, 어느 챔피언을 해도 평균은 똑같이 50점이고, 원딜이라서 유리하거나 서폿이라서 불리하지 않아요.</p></div>
-      <div class="nj-sec"><h5>④ 승률 <span>30%</span></h5>
+      <div class="nj-sec"><h5>④ 승률 <span>25%</span></h5>
         <p>롤은 이겨야 하는 게임이니 승률도 넣어요. 다만 판수가 적으면 운이 크게 작용하니까 <b>50% 쪽으로 조금 당겨서</b> 봐요.<br>예) 3판 3승 → 69%로 계산 · 20판 15승 → 70%로 계산</p></div>
       <div class="nj-sec nj-last"><h5>⑤ 그 밖에</h5>
         <p>판수가 적으면 플레이 점수도 평균 쪽으로 당겨서 봐요 · <b>${RANK_MIN}판 이상</b>부터 순위에 들어가요 · 같은 점수면 같은 순위예요.</p></div>
