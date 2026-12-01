@@ -1181,6 +1181,27 @@
     .rk-score b { font-family: 'Rajdhani', sans-serif; font-size: 1.05rem; color: var(--text-bright); min-width: 34px; text-align: right; }
     .rk-score .bar { width: 56px; height: 5px; border-radius: 3px; background: #152134; overflow: hidden; }
     .rk-score .bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #c89b3c, #f0d070); }
+    /* 관리자: 순위 선정 방식 카드 */
+    .nj-card { margin: 0 0 12px; background: linear-gradient(135deg, rgba(240,190,80,.08), var(--panel2) 60%); border: 1px solid rgba(240,190,80,.35); border-radius: 12px; overflow: hidden; }
+    .nj-card summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; }
+    .nj-card summary::-webkit-details-marker { display: none; }
+    .nj-ico { font-size: 1.3rem; } .nj-sum { flex: 1; min-width: 0; } .nj-sum b { display: block; font-size: .88rem; color: #ffd77a; }
+    .nj-sum small { display: block; font-size: .72rem; color: #c8d0dc; margin-top: 2px; } .nj-sum em { font-style: normal; font-weight: 800; color: #fff; }
+    .nj-adm { flex-shrink: 0; font-size: .6rem; font-weight: 800; color: #1a1206; background: #f0c96a; border-radius: 999px; padding: 2px 8px; }
+    .nj-go { flex-shrink: 0; font-size: .72rem; color: #8a97a8; } .nj-card[open] .nj-go { color: #f0c96a; }
+    .nj-body { padding: 4px 14px 12px; border-top: 1px solid rgba(240,190,80,.2); display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+    .nj-sec { padding: 10px 0; border-bottom: 1px dashed #2c3a4e; } .nj-sec:nth-child(2) { grid-row: span 2; }
+    .nj-sec h5 { margin: 0 0 6px; font-size: .82rem; color: var(--text-bright); } .nj-sec h5 span { font-size: .7rem; color: #1a1206; background: #f0c96a; border-radius: 4px; padding: 0 6px; margin-left: 4px; }
+    .nj-sec p { margin: 0 0 6px; font-size: .74rem; color: #b9c3d0; line-height: 1.65; } .nj-sec p b { color: #fff; }
+    .nj-ax { display: grid; gap: 4px; } .nj-ax div { display: flex; gap: 8px; font-size: .74rem; align-items: baseline; } .nj-ax b { flex: 0 0 86px; } .nj-ax span { color: #b9c3d0; }
+    .nj-wt { width: 100%; border-collapse: collapse; font-size: .7rem; margin: 4px 0 6px; }
+    .nj-wt th { color: #8a97a8; font-weight: 600; padding: 3px 4px; text-align: left; } .nj-wt td { padding: 4px; }
+    .njt-s { font-weight: 800; white-space: nowrap; } .njt-s.딜러 { color: #ff9aa0; } .njt-s.탱커 { color: #8fc7ff; } .njt-s.인챈터 { color: #6fd3a8; }
+    .njb { display: flex; align-items: center; gap: 4px; } .njb i { display: block; height: 7px; border-radius: 3px; min-width: 3px; } .njb em { font-style: normal; color: #8a97a8; font-size: .64rem; }
+    .nj-ex { font-size: .68rem !important; color: #8a97a8 !important; }
+    .rk-play { display: block; font-size: .62rem; color: #8a97a8; margin-top: 2px; white-space: nowrap; }
+    @media (max-width: 760px) { .nj-body { grid-template-columns: 1fr; } .nj-sec:nth-child(2) { grid-row: auto; } .nj-adm { display: none; } .nj-sum small { font-size: .68rem; }
+      .rk-table tr.rk-row:not(.open) .rk-play { display: none; } }
     .rk-note { font-size: .7rem; color: #a8b3c4; margin: 0 0 12px; line-height: 1.6; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
     .stk-more { background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.18); color: #dfe5ee; font-size: .58rem; border-radius: 999px;
                 padding: 0 7px; height: 14px; line-height: 12px; cursor: pointer; margin-left: 3px; font-family: 'Noto Sans KR', sans-serif; white-space: nowrap; }
@@ -6085,7 +6106,72 @@ const SCORE_W = {
 const SCORE_LABEL = { wr: '승률(판수 보정)', kda: 'KDA', dpm: '분당 딜량', kp: '킬관여', mvp: 'MVP·ACE 비율', cspm: '분당 CS', vpm: '분당 시야점수' };
 // 개인 순위 계산 (종합 점수 포함)
 const RANK_MIN = 6;   // 이 판수 이상이어야 순위 · 종합 TOP 3에 들어가요 (5판 이하 = 순위 외)
-function rankRowsFor(lane) {
+// ══════════════════ 의P 스코어 (관리자 미리보기): 같은 라인 · 같은 챔피언 유형끼리 5개 능력을 비교한 플레이 점수 ══════════════════
+// 순위 점수 = 플레이 점수 70% + 승률 30% (100점 만점 · 평균 50점)
+const NJ_TANK = new Set('Malphite Ornn Chogath TahmKench Maokai Shen Sion DrMundo Zac KSante Sejuani Amumu Rammus Galio Nunu Skarner Poppy Nautilus Leona Blitzcrank Alistar Thresh Braum Taric Rell JarvanIV Trundle Gragas Zaahen'.split(' '));
+const NJ_ENCH = new Set('Karma Lulu Nami Seraphine Milio Renata Zilean Bard Janna Soraka Yuumi Sona Rakan Ivern'.split(' '));
+const njStyle = c => NJ_TANK.has(c) ? '탱커' : NJ_ENCH.has(c) ? '인챈터' : '딜러';
+const NJ_AX = { '전투': ['dshare', 'kp', 'kda', 'surv', 'early'], '성장': ['gpm', 'cspm', 'dpg'], '오브젝트': ['bldpm'], '탱킹': ['tshare', 'mitpm', 'surv'] };
+const NJ_UT = { '탱커': ['vpm', 'ccpm', 'cwpm'], '인챈터': ['vpm', 'healpm', 'cwpm'], '딜러': ['vpm', 'ccpm', 'cwpm'] };
+const NJ_W = { '딜러': { '전투': 45, '성장': 30, '오브젝트': 10, '유틸': 5, '탱킹': 10 },
+               '탱커': { '전투': 30, '성장': 10, '오브젝트': 10, '유틸': 20, '탱킹': 30 },
+               '인챈터': { '전투': 30, '성장': 5, '오브젝트': 5, '유틸': 50, '탱킹': 10 } };
+function njWeights(pos, sty) {
+  const w = { ...NJ_W[sty] };
+  if (pos === 'JGL') { const mv = Math.min(10, w['성장'] - 5); w['성장'] -= mv; w['오브젝트'] += mv + 5; w['전투'] -= 5; }   // 정글: 오브젝트 ↑
+  if (pos === 'SPT' && sty === '딜러') { w['성장'] -= 20; w['유틸'] += 15; w['전투'] += 5; }                                    // 딜 서폿: 성장 기대치 ↓
+  return w;
+}
+let _njCache = { key: '', map: {} };
+function njGameScores() {
+  const list = modeMatches();
+  const key = recMode + '|' + list.length + '|' + list.map(m => m.id).join(',');
+  if (_njCache.key === key) return _njCache.map;
+  const rows = [];
+  list.forEach(m => {
+    const mins = Math.max(1, m.len / 60), sum = (t, f) => m.players.filter(p => p.team === t).reduce((a, p) => a + (f(p) || 0), 0);
+    m.players.forEach(p => {
+      const td = sum(p.team, x => x.dmg), tt = sum(p.team, x => x.taken), tk = sum(p.team, x => x.k), has = v => (v == null ? undefined : v);
+      rows.push({ k: m.id + '|' + (p.puuid || p.name), pos: p.pos || 'ARAM', sty: njStyle(p.champ), f: {
+        dshare: td ? p.dmg / td : 0, kp: tk ? (p.k + p.a) / tk : 0, kda: Math.min(15, (p.k + p.a) / Math.max(1, p.d)), surv: -p.d / mins,
+        early: p.x ? has(p.early) : undefined, gpm: p.gold / mins, cspm: p.cs / mins, dpg: p.dmg / Math.max(1, p.gold),
+        bldpm: p.x ? (p.bld || 0) / mins : undefined, vpm: (p.vis || 0) / mins, ccpm: p.x3 ? (p.cc || 0) / mins : undefined,
+        healpm: p.x3 ? (p.heal || 0) / mins : undefined, cwpm: (p.cw || 0) / mins, tshare: tt ? p.taken / tt : 0, mitpm: p.x ? (p.mit || 0) / mins : undefined } });
+    });
+  });
+  // 같은 라인 전체 판 중 상위 몇 %인지 (백분위)
+  const dist = {};
+  rows.forEach(r => Object.entries(r.f).forEach(([k, v]) => { if (v != null) (dist[r.pos + '|' + k] = dist[r.pos + '|' + k] || []).push(v); }));
+  Object.values(dist).forEach(a => a.sort((x, y) => x - y));
+  const pct = (pos, k, v) => { const a = dist[pos + '|' + k]; if (!a || v == null) return null;
+    let lo = 0, hi = a.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (a[mid] < v) lo = mid + 1; else hi = mid; }
+    let lo2 = lo, hi2 = a.length; while (lo2 < hi2) { const mid = (lo2 + hi2) >> 1; if (a[mid] <= v) lo2 = mid + 1; else hi2 = mid; }
+    return (lo + lo2) / 2 / a.length; };
+  const avg = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : 0.5; };
+  rows.forEach(r => {
+    const ax = {}; Object.entries(NJ_AX).forEach(([a, ks]) => { ax[a] = avg(ks.map(k => pct(r.pos, k, r.f[k]))); });
+    ax['유틸'] = avg(NJ_UT[r.sty].map(k => pct(r.pos, k, r.f[k])));
+    const w = njWeights(r.pos, r.sty); r.ax = ax;
+    r.s = Object.keys(w).reduce((t, a) => t + w[a] * ax[a], 0) / 100 * 10;
+  });
+  // 같은 라인 · 같은 유형끼리 평균 5점, 퍼짐도 같게 (8판 미만인 유형은 라인 전체 기준)
+  const grp = {}, lane = {};
+  rows.forEach(r => { (grp[r.pos + '|' + r.sty] = grp[r.pos + '|' + r.sty] || []).push(r.s); (lane[r.pos] = lane[r.pos] || []).push(r.s); });
+  const mean = a => a.reduce((s, x) => s + x, 0) / a.length, sd = a => { const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2))) || 1; };
+  const map = {};
+  rows.forEach(r => { const G = grp[r.pos + '|' + r.sty], big = G.length >= 8, base = big ? G : lane[r.pos];
+    map[r.k] = { s: 5 + (r.s - mean(base)) / sd(base) * 1.5, ax: r.ax, sty: r.sty }; });
+  _njCache = { key, map };
+  return map;
+}
+// 순위 점수(100점 만점): 플레이 점수(판수가 적으면 5점 쪽으로) 70% + 보정 승률 30%
+function njFinal(list, w, g) {
+  const avg = list.length ? list.reduce((a, x) => a + x, 0) / list.length : 5;
+  const play = (avg * list.length + 5 * 3) / (list.length + 3), wadj = (w + 2.5) / (g + 5);
+  return { play, wadj, score: (0.7 * play + 0.3 * wadj * 10) * 10 };
+}
+function rankRowsFor(lane, opts) {
+  const nj = opts && opts.nj ? njGameScores() : null;
   const P = {};
   modeMatches().sort((a, b) => (a.date || 0) - (b.date || 0)).forEach(m => {
     const badges = matchBadges(m);
@@ -6100,6 +6186,7 @@ function rankRowsFor(lane) {
       s.k += p.k; s.d += p.d; s.a += p.a; s.dmg += p.dmg; s.cs += p.cs; s.vis += p.vis; s.cw += p.cw || 0; s.mins += m.len / 60;
       s.ka += p.k + p.a; s.tk += tk[p.team];
       if (badges[i]) s.mvp++;
+      if (nj) { const g = nj[m.id + '|' + key]; if (g) { (s.nj = s.nj || []).push(g.s); (s.sty = s.sty || {})[g.sty] = (s.sty[g.sty] || 0) + 1; ['전투', '성장', '오브젝트', '유틸', '탱킹'].forEach(a => { (s.ax = s.ax || {})[a] = (s.ax[a] || 0) + g.ax[a]; }); } }
       const c = s.champ[p.champ] || (s.champ[p.champ] = { g: 0, w: 0, m });
       c.g++; if (p.win) c.w++; c.m = m;
       if (p.pos) s.pos[p.pos] = (s.pos[p.pos] || 0) + 1;
@@ -6123,10 +6210,41 @@ function rankRowsFor(lane) {
       const [lo, hi] = rng[k];
       return t + w * (hi > lo ? (r.f[k] - lo) / (hi - lo) : 0.5);
     }, 0);
+    if (nj) { const f = njFinal(r.nj || [], r.w, r.g); r.score = f.score; r.play = f.play; r.wadj = f.wadj; }   // 관리자: 의P 스코어
   });
 
   return rows;
 }
+// 관리자: 순위 선정 방식 카드 (접어 두고, 누르면 펼쳐요)
+function njCardHtml(lane) {
+  const bar = (n, c) => `<span class="njb"><i style="width:${n * 2}%;background:${c}"></i><em>${n}</em></span>`;
+  const C = { '전투': '#ff8a7a', '성장': '#ffd77a', '오브젝트': '#b48cff', '유틸': '#6fd3a8', '탱킹': '#8fc7ff' };
+  const wrow = sty => `<tr><td class="njt-s ${sty}">${sty}</td>${['전투', '성장', '오브젝트', '유틸', '탱킹'].map(a => `<td>${bar(NJ_W[sty][a], C[a])}</td>`).join('')}</tr>`;
+  return `<details class="nj-card"${_njOpen ? ' open' : ''} ontoggle="_njOpen=this.open">
+    <summary><span class="nj-ico">📐</span><span class="nj-sum"><b>순위는 이렇게 매겨요</b><small>순위 점수 = <em>플레이 점수 70%</em> + <em>승률 30%</em> · 100점 만점, 평균 50점${lane !== 'ALL' ? ' · 이 라인으로 뛴 판만' : ''}</small></span><span class="nj-adm">관리자 미리보기</span><span class="nj-go">자세히 ▾</span></summary>
+    <div class="nj-body">
+      <div class="nj-sec"><h5>① 플레이 점수 <span>70%</span></h5>
+        <p>한 판마다 <b>나와 같은 라인을 간 사람들</b>과 비교해서, 아래 5가지를 얼마나 잘했는지 봐요. 이기고 지는 것과 상관없이 <b>내 플레이만</b> 봐요.</p>
+        <div class="nj-ax">
+          <div><b style="color:${C['전투']}">⚔️ 전투</b><span>딜을 얼마나 넣고, 킬에 얼마나 끼고, 덜 죽었는지</span></div>
+          <div><b style="color:${C['성장']}">💰 성장</b><span>골드와 CS를 얼마나 잘 모았는지</span></div>
+          <div><b style="color:${C['오브젝트']}">🏰 오브젝트</b><span>포탑 같은 건물을 얼마나 깼는지</span></div>
+          <div><b style="color:${C['유틸']}">🛡️ 유틸</b><span>시야 · 탱커는 CC, 인챈터는 아군 회복·보호막</span></div>
+          <div><b style="color:${C['탱킹']}">🧱 탱킹</b><span>얼마나 맞아 주고 버텨 줬는지</span></div>
+        </div></div>
+      <div class="nj-sec"><h5>② 챔피언 유형마다 중요한 게 달라요</h5>
+        <p>같은 서폿이라도 노틸러스와 룰루는 하는 일이 다르니까, 챔피언 유형에 따라 5가지의 비중을 다르게 둬요.</p>
+        <table class="nj-wt"><tr><th></th><th>전투</th><th>성장</th><th>오브젝트</th><th>유틸</th><th>탱킹</th></tr>${wrow('딜러')}${wrow('탱커')}${wrow('인챈터')}</table>
+        <p class="nj-ex">🛡️ 탱커: 노틸러스 · 레오나 · 마오카이 · 말파이트 등 &nbsp; 💚 인챈터: 룰루 · 나미 · 밀리오 · 카르마 등 &nbsp; ⚔️ 딜러: 그 밖의 챔피언<br>정글은 오브젝트를, 딜 서폿(럭스 · 제라스 등)은 유틸을 조금 더 봐요.</p></div>
+      <div class="nj-sec"><h5>③ 끼리끼리 비교해서 공정하게</h5>
+        <p><b>탱 서폿은 탱 서폿끼리, 인챈터는 인챈터끼리</b> 비교해요. 그래서 어느 라인, 어느 챔피언을 해도 평균은 똑같이 50점이고, 원딜이라서 유리하거나 서폿이라서 불리하지 않아요.</p></div>
+      <div class="nj-sec"><h5>④ 승률 <span>30%</span></h5>
+        <p>롤은 이겨야 하는 게임이니 승률도 넣어요. 다만 판수가 적으면 운이 크게 작용하니까 <b>50% 쪽으로 조금 당겨서</b> 봐요.<br>예) 3판 3승 → 69%로 계산 · 20판 15승 → 70%로 계산</p></div>
+      <div class="nj-sec nj-last"><h5>⑤ 그 밖에</h5>
+        <p>판수가 적으면 플레이 점수도 평균 쪽으로 당겨서 봐요 · <b>${RANK_MIN}판 이상</b>부터 순위에 들어가요 · 같은 점수면 같은 순위예요.</p></div>
+    </div></details>`;
+}
+let _njOpen = false;
 // 모바일 순위 카드: 기본은 요약 한 줄 · 누르면 펼침
 function rkToggle(tr, e) { if (window.innerWidth > 760 || (e && e.target.closest('a,button'))) return; tr.classList.toggle('open'); }
 function renderRank() {
@@ -6143,7 +6261,7 @@ function renderRank() {
       `<button class="rk-btn rk-lane${lane === k ? ' active' : ''}" onclick="setRankLane('${k}')" title="${t} 라인 종합 점수 순위">${ICONS[k] ? `<img src="${ICONS[k]}" alt="" onerror="this.remove()">` : ''}${t}</button>`).join('') : '') + '</div>';
   if (!modeMatches().length) { box.innerHTML = recLoading() ? loadingHtml('rec-empty') : `<div class="rec-empty">아직 ${MODE_NAME[recMode]} 경기 기록이 없어요.<br>${IS_ADMIN ? '왼쪽 <b>전적</b> 메뉴에서 리플레이 파일을 올리면 순위가 나와요.' : '내전 기록이 올라오면 순위가 나와요.'}</div>`; return; }
 
-  const rows = rankRowsFor(lane);
+  const rows = rankRowsFor(lane, { nj: IS_ADMIN });
   if (!rows.length) { box.innerHTML = `<div class="rec-empty">${RK_LANES.find(x => x[0] === lane)[1]} 라인으로 뛴 기록이 아직 없어요.</div>`; return; }
   const W = SCORE_W[lane] || SCORE_W.ALL;
 
@@ -6158,7 +6276,7 @@ function renderRank() {
   const kf = asc ? (r => -kf0(r)) : kf0;          // 낮은 순이면 부호만 뒤집어서 같은 방식으로 정렬 · 동점 처리
   rows.sort((a, b) => kf(b) - kf(a) || b.score - a.score || b.g - a.g || a.name.localeCompare(b.name));
   // 전체 판수 5판 이하는 '순위 외'로 맨 아래에 (라인별 탭도 그 모드 전체 판수 기준)
-  const totalG = {}; (lane === 'ALL' ? rows : rankRowsFor('ALL')).forEach(r => { totalG[r.name + '#' + r.tag] = r.g; });
+  const totalG = {}; (lane === 'ALL' ? rows : rankRowsFor('ALL', { nj: IS_ADMIN })).forEach(r => { totalG[r.name + '#' + r.tag] = r.g; });
   rows.forEach(r => { r.out = (totalG[r.name + '#' + r.tag] || 0) < RANK_MIN; });
   const inRows = rows.filter(r => !r.out), outRows = rows.filter(r => r.out);
   inRows.forEach((r, i) => { r.rank = i > 0 && kf(r) === kf(inRows[i - 1]) ? inRows[i - 1].rank : i + 1; });   // 동점 = 같은 순위, 다음은 인원만큼 건너뛰기
@@ -6172,7 +6290,7 @@ function renderRank() {
                      JGL: '갱킹·합류가 중요해서 킬관여 비중을 높였어요', SPT: '딜이 적은 역할이라 딜량 대신 분당 시야점수를 봐요' };
   const laneName = lane === 'ALL' ? '' : RK_LANES.find(x => x[0] === lane)[1];
   // 설명은 종합 / 라인을 골랐을 때만, 그 기준 것만
-  const noteHtml = lane !== 'ALL'
+  const noteHtml = IS_ADMIN ? njCardHtml(lane) : lane !== 'ALL'
     ? `<div class="rk-note">🏅 <b>${laneName} 종합 점수</b>(100점 만점) = ${wTxt(W)}<br>
         → ${LANE_WHY[lane]} · ${laneName}로 뛴 판만 모아 참가자 중 가장 낮은 사람 0 ~ 가장 높은 사람 1로 맞춰 더해요</div>`
     : recSort === 'total'
@@ -6181,7 +6299,7 @@ function renderRank() {
       : '';
   box.innerHTML = `${noteHtml}
   <div class="rk-wrap"><table class="rk-table">
-    <tr><th>#</th><th class="l">플레이어</th><th title="위 설명 참고">종합 점수</th><th>판수</th><th>승률</th><th>평균 K / D / A</th><th>${lane === 'SPT' ? '분당 시야' : '분당 CS'}</th>${showVis ? '<th>판당 시야</th><th>판당 제어와드</th>' : ''}<th>MVP·ACE</th>${showPos ? '<th>주 라인</th>' : ''}<th class="l">모스트 챔피언</th></tr>
+    <tr><th>#</th><th class="l">플레이어</th><th title="위 설명 참고">${IS_ADMIN ? '순위 점수' : '종합 점수'}</th><th>판수</th><th>승률</th><th>평균 K / D / A</th><th>${lane === 'SPT' ? '분당 시야' : '분당 CS'}</th>${showVis ? '<th>판당 시야</th><th>판당 제어와드</th>' : ''}<th>MVP·ACE</th>${showPos ? '<th>주 라인</th>' : ''}<th class="l">모스트 챔피언</th></tr>
     ${rows.map((r, ri) => {
       const wrp = Math.round(r.wr * 100);
       const outHead = r.out && (ri === 0 || !rows[ri - 1].out)
@@ -6191,7 +6309,7 @@ function renderRank() {
       return `${outHead}<tr class="rk-row${r.out ? ' rk-out' : ''}" onclick="rkToggle(this, event)">
         <td><span class="rk-no${!r.out && r.rank <= 3 ? ' top' + r.rank : ''}">${r.out ? '–' : r.rank}</span></td>
         <td class="rk-name"><span class="rk-nm-l"><b>${escapeHtml(r.name)}</b><span class="rk-nm-most">${most.map(([c, v]) => champIcon(v.m, c, 'sm')).join('')}</span></span><small>#${escapeHtml(r.tag)}</small></td>
-        <td class="rk-c-score"><div class="rk-score"><b>${r.score.toFixed(1)}</b><div class="bar"><i style="width:${Math.round(r.score)}%"></i></div></div></td>
+        <td class="rk-c-score"><div class="rk-score"><b>${r.score.toFixed(1)}</b><div class="bar"><i style="width:${Math.round(r.score)}%"></i></div></div>${r.play != null ? `<small class="rk-play">플레이 ${(r.play * 10).toFixed(1)} · 승률 ${Math.round(r.wadj * 100)}%</small>` : ''}</td>
         <td class="rk-c-g" data-l="판수">${r.g}</td>
         <td class="rk-c-wr" data-l="승률"><div class="wr"><div class="wr-bar"><div class="w" style="width:${wrp}%">${r.w ? r.w + '승' : ''}</div><div class="l">${r.g - r.w ? (r.g - r.w) + '패' : ''}</div></div>
           <span class="wr-pct${wrp >= 60 ? ' hi' : wrp < 40 ? ' lo' : ''}">${wrp}%</span><span class="wr-g">${r.g}판</span></div></td>
@@ -7201,7 +7319,7 @@ function renderDashboard() {
   </div></div>`;
 
   // ② 종합 TOP 3 + 지금 가장 뜨거운/차가운
-  const rk = rankRowsFor('ALL').filter(r => r.g >= RANK_MIN).sort((a, b) => b.score - a.score || b.g - a.g);   // 5판 이하는 순위 외
+  const rk = rankRowsFor('ALL', { nj: IS_ADMIN }).filter(r => r.g >= RANK_MIN).sort((a, b) => b.score - a.score || b.g - a.g);   // 5판 이하는 순위 외
   const pdStep = n => `<div class="pd-step"><b>${n}</b><span>${['', 'ST', 'ND', 'RD'][n]}</span></div>`;
   const pdCard = (r, n) => {
     if (!r) return `<div class="pd p${n}" style="opacity:.35"><div class="pd-top"><div class="pd-medal">${['', '🥇', '🥈', '🥉'][n]}</div><div class="pd-meta" style="margin-top:20px">-</div></div>${pdStep(n)}</div>`;
