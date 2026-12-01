@@ -1219,6 +1219,15 @@
     .nj-tip { margin: 12px 0 2px; padding: 10px 14px; border-radius: 10px; background: rgba(240,201,106,.07); border: 1px solid rgba(240,201,106,.28); }
     .nj-tip-h { font-size: .8rem; font-weight: 800; color: #f0c96a; margin-bottom: 4px; }
     .nj-tip ul { margin: 0; padding-left: 18px; } .nj-tip li { font-size: .74rem; color: #b9c3d0; line-height: 1.7; } .nj-tip li b { color: #fff; }
+    .nj-lead { margin-bottom: 10px !important; }
+    .nj-2col { gap: 12px !important; align-items: start; }
+    .nj-panel { background: rgba(255,255,255,.03); border: 1px solid #2c3a4e; border-radius: 10px; padding: 10px 12px; }
+    .nj-ph { font-size: .78rem; font-weight: 800; color: var(--text-bright); margin-bottom: 8px; padding-bottom: 7px; border-bottom: 1px solid #2c3a4e; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .nj-ph small { font-weight: 500; color: #8a97a8; font-size: .66rem; }
+    .nj-tg { margin-left: auto; display: inline-flex; border: 1px solid #3a4658; border-radius: 999px; overflow: hidden; }
+    .nj-tg button { background: none; border: 0; color: #8a97a8; font-size: .64rem; padding: 3px 9px; cursor: pointer; font-family: inherit; }
+    .nj-tg button.on { background: #f0c96a; color: #1a1206; font-weight: 700; }
+    .nj-panel .nj-ex { margin-top: 8px !important; }
     .nj-2col > div { min-width: 0; } .nj-ax span { min-width: 0; }
     @media (max-width: 760px) { .nj-2col { grid-template-columns: 1fr; } .nj-ax8 { margin-bottom: 10px; } .nj-ax b { flex-basis: 78px; } }
     .nj-wt8 th { font-size: .66rem; white-space: nowrap; }
@@ -6281,9 +6290,9 @@ function njStrength(r) {
 }
 // 관리자: 순위 선정 방식 카드 (접어 두고, 누르면 펼쳐요)
 function njCardHtml(lane) {
-  const pf = n => Math.round(n * (1 - NJ_WIN) * 10) / 10;   // 순위 점수 100 중 몇 %
+  const all = _njWAll, pf = n => all ? Math.round(n * (1 - NJ_WIN) * 10) / 10 : n;   // 플레이 능력 안에서(합 100) ↔ 순위 점수 전체에서(합 90 + 승률 10)
   const bar = (n, c) => `<span class="njb"><i style="width:${n * 2.8}%;background:${c}"></i><em>${n}</em></span>`;
-  const wrow = sty => `<tr><td class="njt-s ${sty}">${sty}</td>${NJ_AXES.map(a => `<td>${NJ_W[sty][a] ? bar(pf(NJ_W[sty][a]), NJ_COL[a]) : '<span class="njb0">-</span>'}</td>`).join('')}<td class="njt-win">${bar(NJ_WIN * 100, '#c9d3e0')}</td></tr>`;
+  const wrow = sty => `<tr><td class="njt-s ${sty}">${sty}</td>${NJ_AXES.map(a => `<td>${NJ_W[sty][a] ? bar(pf(NJ_W[sty][a]), NJ_COL[a]) : '<span class="njb0">-</span>'}</td>`).join('')}${all ? `<td class="njt-win">${bar(NJ_WIN * 100, '#c9d3e0')}</td>` : ''}</tr>`;
   const AXD = { '라인전': '맞라인 상대보다 골드 · CS · KDA를 얼마나 앞섰는지',
                 '영향력': '그 판 10명 전체의 킬 · 딜 · 골드 · 철거 중 내 몫이 얼마인지 (데스는 감점)',
                 '전투': '팀 딜 비중 · 킬 관여 · KDA · 초반 교전',
@@ -6296,15 +6305,18 @@ function njCardHtml(lane) {
     <summary><span class="nj-ico">📐</span><span class="nj-sum"><b>순위는 이렇게 매겨요</b><small>순위 점수 = <em>8가지 플레이 능력</em> + <em>승률</em> · 평균 50점${lane !== 'ALL' ? ' · 이 라인으로 뛴 판만' : ''}</small></span><span class="nj-adm">관리자 미리보기</span><span class="nj-go">자세히 ▾</span></summary>
     <div class="nj-body">
       <div class="nj-sec nj-wide"><h5>① 플레이 능력</h5>
-        <div class="nj-2col"><div>
-          <p>한 판마다 <b>그 판 같은 라인을 간 모든 판</b>과 비교해서 8가지를 얼마나 잘했는지 봐요. <b>이기고 지는 것은 둘째, 내 플레이만 봐요.</b></p>
+        <p class="nj-lead">한 판마다 <b>그 판 같은 라인을 간 모든 판</b>과 비교해서 8가지를 얼마나 잘했는지 봐요. <b>이기고 지는 것은 둘째, 내 플레이만 봐요.</b></p>
+        <div class="nj-2col">
+        <div class="nj-panel"><div class="nj-ph">🔍 무엇을 보나요 <small>8가지 능력</small></div>
           <div class="nj-ax nj-ax8">${NJ_AXES.map(a => `<div><b style="color:${NJ_COL[a]}">${NJ_ICO[a]} ${a}</b><span>${AXD[a]}</span></div>`).join('')}</div>
-        </div><div>
-          <p>챔피언 유형마다 하는 일이 다르니까, <b>순위 점수 100 중 몇 %를 차지하는지</b>가 유형별로 달라요.</p>
-          <div class="nj-wt-w"><table class="nj-wt nj-wt8"><tr><th></th>${NJ_AXES.map(a => `<th>${a}</th>`).join('')}<th class="njt-win">승률</th></tr>${wrow('딜러')}${wrow('탱커')}${wrow('인챈터')}</table></div>
-          <p class="nj-ex">🛡️ 탱커: 노틸러스 · 레오나 · 마오카이 · 말파이트 등 &nbsp; 💚 인챈터: 룰루 · 나미 · 밀리오 · 카르마 등 &nbsp; ⚔️ 딜러: 그 밖의 챔피언<br>
-          🌲 <b>정글</b>은 맞라인이 없어서 라인전 몫을 오브젝트 · 영향력에 절반씩 넘기고, 유틸(시야)은 최소 13.5% · 🤝 <b>서폿</b>은 라인전 몫을 유틸 · 영향력에 절반씩 넘겨요.</p>
-          <p><b>탱 서폿은 탱 서폿끼리, 인챈터는 인챈터끼리, 딜러는 딜러끼리</b> 비교해서 맞추니까 어느 라인, 어느 챔피언을 해도 출발선이 같아요. 판수가 적으면 평균 쪽으로 조금 당겨서 봐요.</p>
+          <p class="nj-ex">탱 서폿은 탱 서폿끼리, 인챈터는 인챈터끼리, 딜러는 딜러끼리 비교해서 맞추니까 어느 라인, 어느 챔피언을 해도 출발선이 같아요. 판수가 적으면 평균 쪽으로 조금 당겨서 봐요.</p>
+        </div>
+        <div class="nj-panel"><div class="nj-ph">⚖️ 얼마나 반영하나요 <small>챔피언 유형마다 달라요</small>
+          <span class="nj-tg"><button class="${all ? '' : 'on'}" onclick="event.preventDefault();_njWAll=false;renderRank()">플레이 능력 안에서</button><button class="${all ? 'on' : ''}" onclick="event.preventDefault();_njWAll=true;renderRank()">순위 점수 전체에서</button></span></div>
+          <div class="nj-wt-w"><table class="nj-wt nj-wt8"><tr><th></th>${NJ_AXES.map(a => `<th>${a}</th>`).join('')}${all ? '<th class="njt-win">승률</th>' : ''}</tr>${wrow('딜러')}${wrow('탱커')}${wrow('인챈터')}</table></div>
+          <p class="nj-ex">${all ? '순위 점수 100 = 플레이 능력 90 + 승률 10 · 예) 딜러 라인전: 플레이 능력 안에서 20% × 0.9 = 전체 18%' : '플레이 능력 100 중 몇 %인지예요 (합 100) · 순위 점수 전체로 보면 여기에 0.9를 곱하고 승률 10%를 더해요'}<br>
+          🛡️ 탱커: 노틸러스 · 레오나 · 마오카이 · 말파이트 등 &nbsp; 💚 인챈터: 룰루 · 나미 · 밀리오 · 카르마 등 &nbsp; ⚔️ 딜러: 그 밖의 챔피언<br>
+          🌲 <b>정글</b>은 맞라인이 없어서 라인전 몫을 오브젝트 · 영향력에 절반씩 넘기고, 유틸(시야)은 최소 ${all ? '13.5' : '15'}% · 🤝 <b>서폿</b>은 라인전 몫을 유틸 · 영향력에 절반씩 넘겨요.</p>
         </div></div></div>
       <div class="nj-sec nj-wide"><h5>② 승률 <span>10%</span></h5>
         <p>플레이를 잘하면 이미 이길 확률이 높아서, 승률은 <b>마무리로 10%</b>만 넣어요. 판수가 적으면 운이 크게 작용하니까 <b>50% 쪽으로 조금 당겨서</b> 봐요. 예) 3판 3승 → 69%로 계산 · 20판 15승 → 70%로 계산</p></div>
@@ -6325,6 +6337,7 @@ function njScoreCell(r) {
     <div class="vbl">${NJ_AXES.map(a => `<span>${NJ_SH[a]}</span>`).join('')}</div></div>`;
 }
 // 상위 몇 % (등수 ÷ 인원) · 1등도 최소 1%
+let _njWAll = false;
 const topPctOf = (rank, n) => Math.max(1, Math.round(rank / Math.max(1, n) * 100));
 // 모바일 순위 카드: 기본은 요약 한 줄 · 누르면 펼침
 function rkToggle(tr, e) { if (window.innerWidth > 760 || (e && e.target.closest('a,button'))) return; tr.classList.toggle('open'); }
