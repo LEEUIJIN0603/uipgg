@@ -8317,10 +8317,12 @@ function dcPreview(payload, label) {
 
 // ══════════════════ 승부 예측 ══════════════════
 // 소환사별 전력 = 개인 순위 종합 점수(0~100). 라인이 정해지면 그 라인 점수를 우선 사용. 기록 없는 사람은 50(보통)
+const NJ_BAL_SCALE = 3;
 function ratingTableFrom(list, mode) {
   return withMatches(list, () => {
     const T = {};
-    const add = lane => rankRowsFor(lane).forEach(r => { const k = normName(r.name); (T[k] = T[k] || { name: r.name })[lane] = r.score; });
+    // 관리자: 의P 스코어(8가지 능력 + 승률, 평균 50)를 라인별로 · 평균 50과의 차이를 3배로 늘려 예전 점수와 같은 폭으로 맞춰요
+    const add = lane => rankRowsFor(lane, { nj: IS_ADMIN }).forEach(r => { const k = normName(r.name); (T[k] = T[k] || { name: r.name })[lane] = IS_ADMIN ? 50 + (r.score - 50) * NJ_BAL_SCALE : r.score; });
     add('ALL');
     if (mode === 'rift') ['TOP', 'JGL', 'MID', 'BOT', 'SPT'].forEach(add);
     return T;
