@@ -1199,6 +1199,7 @@
     .njt-s { font-weight: 800; white-space: nowrap; } .njt-s.딜러 { color: #ff9aa0; } .njt-s.탱커 { color: #8fc7ff; } .njt-s.인챈터 { color: #6fd3a8; }
     .njb { display: flex; align-items: center; gap: 4px; } .njb i { display: block; height: 7px; border-radius: 3px; min-width: 3px; } .njb em { font-style: normal; color: #8a97a8; font-size: .64rem; }
     .nj-ex { font-size: .68rem !important; color: #8a97a8 !important; }
+    .rk-str-b { font-weight: 800; white-space: nowrap; } .rk-str small { display: block; font-size: .62rem; color: #8a97a8; }
     .rk-play { display: block; font-size: .62rem; color: #8a97a8; margin-top: 2px; white-space: nowrap; }
     @media (max-width: 760px) { .nj-body { grid-template-columns: 1fr; } .nj-sec:nth-child(2) { grid-row: auto; } .nj-adm { display: none; } .nj-sum small { font-size: .68rem; }
       .rk-table tr.rk-row:not(.open) .rk-play { display: none; } }
@@ -6218,6 +6219,14 @@ function rankRowsFor(lane, opts) {
 
   return rows;
 }
+// 강점: 5가지 능력 중 같은 라인 사람들보다 가장 잘하는 것 (평균 백분위가 가장 높은 축)
+const NJ_ICO = { '전투': '⚔️', '성장': '💰', '오브젝트': '🏰', '유틸': '🛡️', '탱킹': '🧱' };
+const NJ_COL = { '전투': '#ff8a7a', '성장': '#ffd77a', '오브젝트': '#b48cff', '유틸': '#6fd3a8', '탱킹': '#8fc7ff' };
+function njStrength(r) {
+  if (!r.ax || !r.nj || !r.nj.length) return '-';
+  const n = r.nj.length, top = Object.entries(r.ax).map(([a, v]) => [a, v / n]).sort((x, y) => y[1] - x[1])[0];
+  return `<span class="rk-str-b" style="color:${NJ_COL[top[0]]}">${NJ_ICO[top[0]]} ${top[0]}</span><small>상위 ${Math.max(1, Math.round((1 - top[1]) * 100))}%</small>`;
+}
 // 관리자: 순위 선정 방식 카드 (접어 두고, 누르면 펼쳐요)
 function njCardHtml(lane) {
   const bar = (n, c) => `<span class="njb"><i style="width:${n * 2}%;background:${c}"></i><em>${n}</em></span>`;
@@ -6256,9 +6265,10 @@ function renderRank() {
   if (!box) return;
   const lane = recMode === 'rift' ? recLane : 'ALL';
   if (lane !== 'ALL') recSort = 'total';
+  if (IS_ADMIN && recSort === 'cw') { recSort = 'total'; recSortAsc = false; }
   if (recMode !== 'rift' && RIFT_ONLY_SORT.includes(recSort)) { recSort = 'total'; recSortAsc = false; }
   sortBox.innerHTML =
-    '<div class="rk-group rk-one"><span>정렬</span>' + RK_SORTS.filter(([k]) => recMode === 'rift' || !RIFT_ONLY_SORT.includes(k)).map(([k, t]) =>
+    '<div class="rk-group rk-one"><span>정렬</span>' + RK_SORTS.filter(([k]) => (recMode === 'rift' || !RIFT_ONLY_SORT.includes(k)) && !(IS_ADMIN && k === 'cw')).map(([k, t]) =>
       `<button class="rk-btn${k === 'total' ? ' total' : ''}${lane === 'ALL' && recSort === k ? ' active' : ''}" onclick="setRankSort('${k}')" title="${k === 'total' ? '' : '한 번 더 누르면 낮은 순 ↔ 높은 순'}">${k === 'total' ? '🏅 ' : ''}${t}${lane === 'ALL' && recSort === k && k !== 'total' ? (recSortAsc ? ' ↑' : ' ↓') : ''}</button>`).join('') +
     (recMode === 'rift' ? '<span class="rk-sep" title="라인별은 그 라인으로 뛴 판만 모아 종합 점수로 순위를 매겨요"></span>' + RK_LANES.filter(([k]) => k !== 'ALL').map(([k, t]) =>
       `<button class="rk-btn rk-lane${lane === k ? ' active' : ''}" onclick="setRankLane('${k}')" title="${t} 라인 종합 점수 순위">${ICONS[k] ? `<img src="${ICONS[k]}" alt="" onerror="this.remove()">` : ''}${t}</button>`).join('') : '') + '</div>';
@@ -6302,7 +6312,7 @@ function renderRank() {
       : '';
   box.innerHTML = `${noteHtml}
   <div class="rk-wrap"><table class="rk-table">
-    <tr><th>#</th><th class="l">플레이어</th><th title="위 설명 참고">${IS_ADMIN ? '순위 점수' : '종합 점수'}</th><th>판수</th><th>승률</th><th>평균 K / D / A</th><th>${lane === 'SPT' ? '분당 시야' : '분당 CS'}</th>${showVis ? '<th>판당 시야</th><th>판당 제어와드</th>' : ''}<th>MVP·ACE</th>${showPos ? '<th>주 라인</th>' : ''}<th class="l">모스트 챔피언</th></tr>
+    <tr><th>#</th><th class="l">플레이어</th><th title="위 설명 참고">${IS_ADMIN ? '순위 점수' : '종합 점수'}</th><th>판수</th><th>승률</th><th>평균 K / D / A</th><th>${lane === 'SPT' ? '분당 시야' : '분당 CS'}</th>${showVis ? `<th>판당 시야</th><th>${IS_ADMIN ? '강점' : '판당 제어와드'}</th>` : ''}<th>MVP·ACE</th>${showPos ? '<th>주 라인</th>' : ''}<th class="l">모스트 챔피언</th></tr>
     ${rows.map((r, ri) => {
       const wrp = Math.round(r.wr * 100);
       const outHead = r.out && (ri === 0 || !rows[ri - 1].out)
@@ -6320,7 +6330,7 @@ function renderRank() {
           <span class="kda-r${r.kda >= 4 ? ' hi' : ''}">${r.d ? r.kda.toFixed(2) + ':1' : 'Perfect'}</span></td>
         <td data-l="${lane === 'SPT' ? '분당 시야' : '분당 CS'}">${lane === 'SPT' ? r.f.vpm.toFixed(2) : r.f.cspm.toFixed(1)}</td>
         ${showVis ? `<td data-l="판당 시야">${(r.vis / r.g).toFixed(1)}</td>
-        <td data-l="판당 제어와드">${(r.cw / r.g).toFixed(2)}</td>` : ''}
+        ${IS_ADMIN ? `<td data-l="강점" class="rk-str">${njStrength(r)}</td>` : `<td data-l="판당 제어와드">${(r.cw / r.g).toFixed(2)}</td>`}` : ''}
         <td data-l="MVP·ACE">${r.mvp || '-'}</td>
         ${showPos ? `<td class="rk-pos" data-l="주 라인">${mainPos && ICONS[mainPos[0]] ? `<img src="${ICONS[mainPos[0]]}" title="${POS_KO[mainPos[0]]} ${mainPos[1]}판" alt="" onerror="this.remove()"><span class="rk-pos-t">${POS_KO[mainPos[0]]}</span>` : '-'}</td>` : ''}
         <td class="rk-c-most"><div class="rk-most">${most.map(([c, v]) => `<div>${champIcon(v.m, c, 'sm')}<span>${v.g}판 ${Math.round(v.w / v.g * 100)}%</span></div>`).join('')}</div></td>
