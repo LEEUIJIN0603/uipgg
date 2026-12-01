@@ -3128,9 +3128,9 @@
     <div class="side-nav-title">MENU</div>
     <button class="nav-btn active" onclick="switchPage('dash',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1.5"/><rect width="7" height="5" x="14" y="3" rx="1.5"/><rect width="7" height="9" x="14" y="12" rx="1.5"/><rect width="7" height="5" x="3" y="16" rx="1.5"/></svg></span>대시보드</button>
     <button class="nav-btn" onclick="switchPage('record',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span>전적</button>
-    <button class="nav-btn nav-new" onclick="switchPage('rank',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>순위<i class="new-badge upd adm-show">UPDATE</i></button>
+    <button class="nav-btn nav-new" onclick="switchPage('rank',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>순위<i class="new-badge upd">UPDATE</i></button>
     <button class="nav-btn" onclick="switchPage('summoner',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span>소환사 정보</button>
-    <button class="nav-btn nav-new" onclick="switchPage('tier',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h11"/><path d="M4 18h6"/><circle cx="19" cy="15" r="2.5"/><path d="M19 17.5V21"/></svg></span>챔프 티어<i class="new-badge pub-show">NEW</i></button>
+    <button class="nav-btn nav-new" onclick="switchPage('tier',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h11"/><path d="M4 18h6"/><circle cx="19" cy="15" r="2.5"/><path d="M19 17.5V21"/></svg></span>챔프 티어</button>
     <button class="nav-btn nav-new" onclick="switchPage('cup',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h4v4H3z"/><path d="M3 15h4v4H3z"/><path d="M7 7h3v10H7"/><path d="M10 12h4"/><path d="M14 9h7v6h-7z"/></svg></span>증바람 대회<i class="new-badge soon">SOON</i></button>
     <button class="nav-btn nav-hall" onclick="switchPage('hall',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M4 18h16"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 3 3 8.5V11h18V8.5z"/></svg></span><span class="nav-hall-t">명예의 전당</span></button>
     <div class="nav-sep" aria-hidden="true"></div>
@@ -3628,6 +3628,7 @@
 <script>
 // ── 관리자 모드: 주소 뒤에 ?admin 을 붙여 들어올 때만 편집 버튼이 보여요 (예: …github.io/…/?admin) ──
 const IS_ADMIN = new URLSearchParams(location.search).has('admin');
+const NJ_ON = true;   // 의P 스코어(8가지 능력 + 승률, 평균 50) 순위 · 팀 배정 · 공지 — 모두에게 적용
 document.documentElement.classList.toggle('admin', IS_ADMIN);
 const ROLES = ['TOP','JGL','MID','BOT','SPT'];
 
@@ -6184,7 +6185,7 @@ const SCORE_W = {
 const SCORE_LABEL = { wr: '승률(판수 보정)', kda: 'KDA', dpm: '분당 딜량', kp: '킬관여', mvp: 'MVP·ACE 비율', cspm: '분당 CS', vpm: '분당 시야점수' };
 // 개인 순위 계산 (종합 점수 포함)
 const RANK_MIN = 6;   // 이 판수 이상이어야 순위 · 종합 TOP 3에 들어가요 (5판 이하 = 순위 외)
-// ══════════════════ 의P 스코어 (관리자 미리보기): 같은 라인 · 같은 챔피언 유형끼리 8가지 능력을 비교한 플레이 점수 ══════════════════
+// ══════════════════ 의P 스코어: 같은 라인 · 같은 챔피언 유형끼리 8가지 능력을 비교한 플레이 점수 ══════════════════
 // 순위 점수 = 플레이 점수 90% + 승률 10% → 화면에는 '상위 몇 %'로
 const NJ_TANK = new Set('Malphite Ornn Chogath TahmKench Maokai Shen Sion DrMundo Zac KSante Sejuani Amumu Rammus Galio Nunu Skarner Poppy Nautilus Leona Blitzcrank Alistar Thresh Braum Taric Rell JarvanIV Trundle Gragas Zaahen'.split(' '));
 const NJ_ENCH = new Set('Karma Lulu Nami Seraphine Milio Renata Zilean Bard Janna Soraka Yuumi Sona Rakan Ivern'.split(' '));
@@ -6335,7 +6336,7 @@ function njCardHtml(lane) {
   const bar = (n, c) => `<span class="njb"><i style="width:${n * 2.8}%;background:${c}"></i><em>${n}</em></span>`;
   const wrow = sty => `<tr><td class="njt-s ${sty}">${sty}</td>${NJ_AXES.map(a => `<td>${NJ_W[sty][a] ? bar(pf(NJ_W[sty][a]), NJ_COL[a]) : '<span class="njb0">-</span>'}</td>`).join('')}${all ? `<td class="njt-win">${bar(NJ_WIN * 100, '#c9d3e0')}</td>` : ''}</tr>`;
   return `<details class="nj-card"${_njOpen ? ' open' : ''} ontoggle="_njOpen=this.open">
-    <summary><span class="nj-ico">📐</span><span class="nj-sum"><b>순위는 이렇게 매겨요</b><small>순위 점수 = <em>8가지 플레이 능력</em> + <em>승률</em> · 평균 50점${lane !== 'ALL' ? ' · 이 라인으로 뛴 판만' : ''}</small></span><span class="nj-adm">관리자 미리보기</span><span class="nj-go">자세히 ▾</span></summary>
+    <summary><span class="nj-ico">📐</span><span class="nj-sum"><b>순위는 이렇게 매겨요</b><small>순위 점수 = <em>8가지 플레이 능력</em> + <em>승률</em> · 평균 50점${lane !== 'ALL' ? ' · 이 라인으로 뛴 판만' : ''}</small></span><span class="nj-go">자세히 ▾</span></summary>
     <div class="nj-body">
       <div class="nj-sec nj-wide"><h5>① 플레이 능력<small class="nj-share">순위 점수의 총 90%</small></h5>
         <p class="nj-lead">한 판마다 <b>그 판 같은 라인을 간 모든 판</b>과 비교해서 8가지를 얼마나 잘했는지 봐요. <b>이기고 지는 것은 둘째, 내 플레이만 봐요.</b></p>
@@ -6413,16 +6414,16 @@ function renderRank() {
   if (!box) return;
   const lane = recMode === 'rift' ? recLane : 'ALL';
   if (lane !== 'ALL') recSort = 'total';
-  if (IS_ADMIN && recSort === 'cw') { recSort = 'total'; recSortAsc = false; }
+  if (NJ_ON && recSort === 'cw') { recSort = 'total'; recSortAsc = false; }
   if (recMode !== 'rift' && RIFT_ONLY_SORT.includes(recSort)) { recSort = 'total'; recSortAsc = false; }
   sortBox.innerHTML =
-    '<div class="rk-group rk-one"><span>정렬</span>' + RK_SORTS.filter(([k]) => (recMode === 'rift' || !RIFT_ONLY_SORT.includes(k)) && !(IS_ADMIN && k === 'cw')).map(([k, t]) =>
+    '<div class="rk-group rk-one"><span>정렬</span>' + RK_SORTS.filter(([k]) => (recMode === 'rift' || !RIFT_ONLY_SORT.includes(k)) && !(NJ_ON && k === 'cw')).map(([k, t]) =>
       `<button class="rk-btn${k === 'total' ? ' total' : ''}${lane === 'ALL' && recSort === k ? ' active' : ''}" onclick="setRankSort('${k}')" title="${k === 'total' ? '' : '한 번 더 누르면 낮은 순 ↔ 높은 순'}">${k === 'total' ? '🏅 ' : ''}${t}${lane === 'ALL' && recSort === k && k !== 'total' ? (recSortAsc ? ' ↑' : ' ↓') : ''}</button>`).join('') +
     (recMode === 'rift' ? '<span class="rk-sep" title="라인별은 그 라인으로 뛴 판만 모아 종합 점수로 순위를 매겨요"></span>' + RK_LANES.filter(([k]) => k !== 'ALL').map(([k, t]) =>
       `<button class="rk-btn rk-lane${lane === k ? ' active' : ''}" onclick="setRankLane('${k}')" title="${t} 라인 종합 점수 순위">${ICONS[k] ? `<img src="${ICONS[k]}" alt="" onerror="this.remove()">` : ''}${t}</button>`).join('') : '') + '</div>';
   if (!modeMatches().length) { box.innerHTML = recLoading() ? loadingHtml('rec-empty') : `<div class="rec-empty">아직 ${MODE_NAME[recMode]} 경기 기록이 없어요.<br>${IS_ADMIN ? '왼쪽 <b>전적</b> 메뉴에서 리플레이 파일을 올리면 순위가 나와요.' : '내전 기록이 올라오면 순위가 나와요.'}</div>`; return; }
 
-  const rows = rankRowsFor(lane, { nj: IS_ADMIN }); _njPopRows = [];
+  const rows = rankRowsFor(lane, { nj: NJ_ON }); _njPopRows = [];
   if (!rows.length) { box.innerHTML = `<div class="rec-empty">${RK_LANES.find(x => x[0] === lane)[1]} 라인으로 뛴 기록이 아직 없어요.</div>`; return; }
   const W = SCORE_W[lane] || SCORE_W.ALL;
 
@@ -6437,7 +6438,7 @@ function renderRank() {
   const kf = asc ? (r => -kf0(r)) : kf0;          // 낮은 순이면 부호만 뒤집어서 같은 방식으로 정렬 · 동점 처리
   rows.sort((a, b) => kf(b) - kf(a) || b.score - a.score || b.g - a.g || a.name.localeCompare(b.name));
   // 전체 판수 5판 이하는 '순위 외'로 맨 아래에 (라인별 탭도 그 모드 전체 판수 기준)
-  const totalG = {}; (lane === 'ALL' ? rows : rankRowsFor('ALL', { nj: IS_ADMIN })).forEach(r => { totalG[r.name + '#' + r.tag] = r.g; });
+  const totalG = {}; (lane === 'ALL' ? rows : rankRowsFor('ALL', { nj: NJ_ON })).forEach(r => { totalG[r.name + '#' + r.tag] = r.g; });
   rows.forEach(r => { r.out = (totalG[r.name + '#' + r.tag] || 0) < RANK_MIN; });
   const inRows = rows.filter(r => !r.out), outRows = rows.filter(r => r.out);
   inRows.forEach((r, i) => { r.rank = i > 0 && kf(r) === kf(inRows[i - 1]) ? inRows[i - 1].rank : i + 1; });   // 동점 = 같은 순위, 다음은 인원만큼 건너뛰기
@@ -6448,13 +6449,13 @@ function renderRank() {
   const showVis = recMode === 'rift';
   // 주 라인 = 라인별 점수가 가장 높은 라인 (2판 이상 뛴 라인 중 · 없으면 가장 많이 간 라인)
   const laneScore = {};
-  if (showPos && !IS_ADMIN) ['TOP', 'JGL', 'MID', 'BOT', 'SPT'].forEach(L => rankRowsFor(L).forEach(x => { (laneScore[x.name + '#' + x.tag] = laneScore[x.name + '#' + x.tag] || {})[L] = x.score; }));
+  if (showPos && !NJ_ON) ['TOP', 'JGL', 'MID', 'BOT', 'SPT'].forEach(L => rankRowsFor(L).forEach(x => { (laneScore[x.name + '#' + x.tag] = laneScore[x.name + '#' + x.tag] || {})[L] = x.score; }));
   const wTxt = w => Object.entries(w).map(([k, v]) => `${SCORE_LABEL[k]} ${v}%`).join(' + ');
   const LANE_WHY = { TOP: '라인전 성장(분당 CS)도 봐요', MID: '라인전 성장(분당 CS)도 봐요', BOT: '라인전 성장(분당 CS)도 봐요',
                      JGL: '갱킹·합류가 중요해서 킬관여 비중을 높였어요', SPT: '딜이 적은 역할이라 딜량 대신 분당 시야점수를 봐요' };
   const laneName = lane === 'ALL' ? '' : RK_LANES.find(x => x[0] === lane)[1];
   // 설명은 종합 / 라인을 골랐을 때만, 그 기준 것만
-  const noteHtml = IS_ADMIN ? njCardHtml(lane) : lane !== 'ALL'
+  const noteHtml = NJ_ON ? njCardHtml(lane) : lane !== 'ALL'
     ? `<div class="rk-note">🏅 <b>${laneName} 종합 점수</b>(100점 만점) = ${wTxt(W)}<br>
         → ${LANE_WHY[lane]} · ${laneName}로 뛴 판만 모아 참가자 중 가장 낮은 사람 0 ~ 가장 높은 사람 1로 맞춰 더해요</div>`
     : recSort === 'total'
@@ -6463,7 +6464,7 @@ function renderRank() {
       : '';
   box.innerHTML = `${noteHtml}
   <div class="rk-wrap"><table class="rk-table">
-    <tr><th>#</th><th class="l">플레이어</th><th title="위 설명 참고">${IS_ADMIN ? '순위 점수' : '종합 점수'}</th><th>판수</th><th>승률</th><th>평균 K / D / A</th><th>${lane === 'SPT' ? '분당 시야' : '분당 CS'}</th>${showVis ? `<th>판당 시야</th><th>${IS_ADMIN ? '강점' : '판당 제어와드'}</th>` : ''}<th>MVP·ACE</th>${showPos ? '<th>주 라인</th>' : ''}<th class="l">모스트 챔피언</th></tr>
+    <tr><th>#</th><th class="l">플레이어</th><th title="위 설명 참고">${NJ_ON ? '순위 점수' : '종합 점수'}</th><th>판수</th><th>승률</th><th>평균 K / D / A</th><th>${lane === 'SPT' ? '분당 시야' : '분당 CS'}</th>${showVis ? `<th>판당 시야</th><th>${NJ_ON ? '강점' : '판당 제어와드'}</th>` : ''}<th>MVP·ACE</th>${showPos ? '<th>주 라인</th>' : ''}<th class="l">모스트 챔피언</th></tr>
     ${rows.map((r, ri) => {
       const wrp = Math.round(r.wr * 100);
       const outHead = r.out && (ri === 0 || !rows[ri - 1].out)
@@ -6471,9 +6472,9 @@ function renderRank() {
       const mainPos = bestLaneOf(r, laneScore);
       const most = Object.entries(r.champ).sort((a, b) => b[1].g - a[1].g || b[1].w - a[1].w).slice(0, 3);
       return `${outHead}<tr class="rk-row${r.out ? ' rk-out' : ''}" onclick="rkToggle(this, event)">
-        <td><span class="rk-no${!r.out && r.rank <= 3 ? ' top' + r.rank : ''}">${r.out ? '–' : IS_ADMIN && r.rank <= 3 ? `<i class="rk-medal" title="${r.rank}위">${['', '🥇', '🥈', '🥉'][r.rank]}</i>` : r.rank}</span></td>
+        <td><span class="rk-no${!r.out && r.rank <= 3 ? ' top' + r.rank : ''}">${r.out ? '–' : NJ_ON && r.rank <= 3 ? `<i class="rk-medal" title="${r.rank}위">${['', '🥇', '🥈', '🥉'][r.rank]}</i>` : r.rank}</span></td>
         <td class="rk-name"><span class="rk-nm-l"><b>${escapeHtml(r.name)}</b><span class="rk-nm-most">${most.map(([c, v]) => champIcon(v.m, c, 'sm')).join('')}</span></span><small>#${escapeHtml(r.tag)}</small></td>
-        <td class="rk-c-score">${IS_ADMIN ? njScoreCell(r) : `<div class="rk-score"><b>${r.score.toFixed(1)}</b><div class="bar"><i style="width:${Math.round(r.score)}%"></i></div></div>`}</td>
+        <td class="rk-c-score">${NJ_ON ? njScoreCell(r) : `<div class="rk-score"><b>${r.score.toFixed(1)}</b><div class="bar"><i style="width:${Math.round(r.score)}%"></i></div></div>`}</td>
         <td class="rk-c-g" data-l="판수">${r.g}</td>
         <td class="rk-c-wr" data-l="승률"><div class="wr"><div class="wr-bar"><div class="w" style="width:${wrp}%">${r.w ? r.w + '승' : ''}</div><div class="l">${r.g - r.w ? (r.g - r.w) + '패' : ''}</div></div>
           <span class="wr-pct${wrp >= 60 ? ' hi' : wrp < 40 ? ' lo' : ''}">${wrp}%</span><span class="wr-g">${r.g}판</span></div></td>
@@ -6481,9 +6482,9 @@ function renderRank() {
           <span class="kda-r${r.kda >= 4 ? ' hi' : ''}">${r.d ? r.kda.toFixed(2) + ':1' : 'Perfect'}</span></td>
         <td data-l="${lane === 'SPT' ? '분당 시야' : '분당 CS'}">${lane === 'SPT' ? r.f.vpm.toFixed(2) : r.f.cspm.toFixed(1)}</td>
         ${showVis ? `<td data-l="판당 시야">${(r.vis / r.g).toFixed(1)}</td>
-        ${IS_ADMIN ? `<td data-l="강점" class="rk-str">${njStrength(r)}</td>` : `<td data-l="판당 제어와드">${(r.cw / r.g).toFixed(2)}</td>`}` : ''}
+        ${NJ_ON ? `<td data-l="강점" class="rk-str">${njStrength(r)}</td>` : `<td data-l="판당 제어와드">${(r.cw / r.g).toFixed(2)}</td>`}` : ''}
         <td data-l="MVP·ACE">${r.mvp || '-'}</td>
-        ${showPos ? `<td class="rk-pos" data-l="주 라인">${mainPos && ICONS[mainPos[0]] ? `<img src="${ICONS[mainPos[0]]}" title="${POS_KO[mainPos[0]]} ${mainPos[1]}판 · ${IS_ADMIN ? '같은 라인 사람들 중 가장 잘한 라인' : '점수가 가장 높은 라인'}" alt="" onerror="this.remove()"><span class="rk-pos-t">${POS_KO[mainPos[0]]}</span><small class="rk-pos-g">${mainPos[1]}판${mainPos[2] != null ? ' · ' + mainPos[2].toFixed(1) + '점' : ''}</small>` : '-'}</td>` : ''}
+        ${showPos ? `<td class="rk-pos" data-l="주 라인">${mainPos && ICONS[mainPos[0]] ? `<img src="${ICONS[mainPos[0]]}" title="${POS_KO[mainPos[0]]} ${mainPos[1]}판 · ${NJ_ON ? '같은 라인 사람들 중 가장 잘한 라인' : '점수가 가장 높은 라인'}" alt="" onerror="this.remove()"><span class="rk-pos-t">${POS_KO[mainPos[0]]}</span><small class="rk-pos-g">${mainPos[1]}판${mainPos[2] != null ? ' · ' + mainPos[2].toFixed(1) + '점' : ''}</small>` : '-'}</td>` : ''}
         <td class="rk-c-most"><div class="rk-most">${most.map(([c, v]) => `<div>${champIcon(v.m, c, 'sm')}<span>${v.g}판 ${Math.round(v.w / v.g * 100)}%</span></div>`).join('')}</div></td>
         <td class="rk-sum"><span class="rs-wl">${r.w}승 ${r.g - r.w}패</span><b class="${wrp >= 60 ? 'hi' : wrp < 40 ? 'lo' : ''}">${wrp}%</b><span>KDA ${r.d ? r.kda.toFixed(2) : 'P'}</span>${mainPos ? `<span>${POS_KO[mainPos[0]]}</span>` : ''}<i class="rk-chev">▾</i></td>
       </tr>`;
@@ -7483,7 +7484,7 @@ function renderDashboard() {
   </div></div>`;
 
   // ② 종합 TOP 3 + 지금 가장 뜨거운/차가운
-  const rk = rankRowsFor('ALL', { nj: IS_ADMIN }).filter(r => r.g >= RANK_MIN).sort((a, b) => b.score - a.score || b.g - a.g);   // 5판 이하는 순위 외
+  const rk = rankRowsFor('ALL', { nj: NJ_ON }).filter(r => r.g >= RANK_MIN).sort((a, b) => b.score - a.score || b.g - a.g);   // 5판 이하는 순위 외
   const pdStep = n => `<div class="pd-step"><b>${n}</b><span>${['', 'ST', 'ND', 'RD'][n]}</span></div>`;
   const pdCard = (r, n) => {
     if (!r) return `<div class="pd p${n}" style="opacity:.35"><div class="pd-top"><div class="pd-medal">${['', '🥇', '🥈', '🥉'][n]}</div><div class="pd-meta" style="margin-top:20px">-</div></div>${pdStep(n)}</div>`;
@@ -7493,7 +7494,7 @@ function renderDashboard() {
       <div class="pd-top">
         ${n === 1 ? '<div class="pd-crown">👑</div>' : ''}
         ${champIcon(most[1].m, most[0])}
-        <div class="pd-name">${IS_ADMIN ? `<i class="pd-md">${['', '🥇', '🥈', '🥉'][n]}</i>` : ''}${escapeHtml(r.name)}</div>
+        <div class="pd-name">${NJ_ON ? `<i class="pd-md">${['', '🥇', '🥈', '🥉'][n]}</i>` : ''}${escapeHtml(r.name)}</div>
         <div class="pd-score">${r.score.toFixed(1)}<small>점</small></div>
         ${n > 1 && rk[0] ? `<div class="pd-gap">1위와 −${(rk[0].score - r.score).toFixed(1)}점</div>` : '<div class="pd-gap lead">현재 1위</div>'}
         <div class="pd-meta">${r.g}판 · 승률 ${Math.round(r.wr * 100)}% · KDA ${r.d ? r.kda.toFixed(2) : 'P'}</div>
@@ -7529,7 +7530,7 @@ function renderDashboard() {
   });
   const dayKing = Object.values(dayWin).sort((a, b) => b.w - a.w || b.mvp - a.mvp || b.sc - a.sc)[0];
   const row2 = `<div class="db-sec db-row">
-    <div class="db-box"><div class="db-h"><b>🏆 종합 TOP 3</b><span>${IS_ADMIN ? '순위 점수 기준 · <em class="db-avg">평균 50점</em>' : '개인 순위 종합 점수 기준'} · ${RANK_MIN}판 이상</span></div>
+    <div class="db-box"><div class="db-h"><b>🏆 종합 TOP 3</b><span>${NJ_ON ? '순위 점수 기준 · <em class="db-avg">평균 50점</em>' : '개인 순위 종합 점수 기준'} · ${RANK_MIN}판 이상</span></div>
       <div class="podium">${pdCard(rk[1], 2)}${pdCard(rk[0], 1)}${pdCard(rk[2], 3)}</div></div>
     <div class="db-box"><div class="db-h"><b>🌡 지금 분위기</b><span>내전 날짜 기준</span></div>
       ${expNote}${hcRow(hot, 'win')}${hcRow(cold, 'lose')}
@@ -8081,8 +8082,8 @@ function openNewsAlert(withNews = true, withNote = noticeDue()) {
   layerOpen('newsAlert', () => closeNewsAlert(true));
 }
 // 📢 공지 (관리자 미리보기): 순위 계산 방식 변경 안내 · '확인했어요'를 누르면 다시 안 떠요
-const NOTICE_KEY = 'uipgg_notice_rank_v2';
-function noticeDue() { if (!IS_ADMIN) return false; try { return localStorage.getItem(NOTICE_KEY) !== '1'; } catch (e) { return true; } }
+const NOTICE_KEY = 'uipgg_notice_rank_v2';   // 공지는 모두에게 (확인했어요 누르면 그 기기에서는 다시 안 떠요)
+function noticeDue() { if (!NJ_ON) return false; try { return localStorage.getItem(NOTICE_KEY) !== '1'; } catch (e) { return true; } }
 function noticeHtml() {
   return `<div class="nt-in"><div class="nt-tag">📢 공지 · 순위 계산 방식이 바뀌었어요</div>
     <div class="nt-cmp"><div class="nt-old"><small>예전</small><b>100점 만점</b><span>승률 · KDA · 딜량 · 킬관여 · MVP를 참가자 중 최저 0 ~ 최고 100으로 맞춰 더했어요</span></div>
@@ -8366,7 +8367,7 @@ function ratingTableFrom(list, mode) {
   return withMatches(list, () => {
     const T = {};
     // 관리자: 의P 스코어(8가지 능력 + 승률, 평균 50)를 라인별로 · 평균 50과의 차이를 3배로 늘려 예전 점수와 같은 폭으로 맞춰요
-    const add = lane => rankRowsFor(lane, { nj: IS_ADMIN }).forEach(r => { const k = normName(r.name); (T[k] = T[k] || { name: r.name })[lane] = IS_ADMIN ? 50 + (r.score - 50) * NJ_BAL_SCALE : r.score; });
+    const add = lane => rankRowsFor(lane, { nj: NJ_ON }).forEach(r => { const k = normName(r.name); (T[k] = T[k] || { name: r.name })[lane] = NJ_ON ? 50 + (r.score - 50) * NJ_BAL_SCALE : r.score; });
     add('ALL');
     if (mode === 'rift') ['TOP', 'JGL', 'MID', 'BOT', 'SPT'].forEach(add);
     return T;
