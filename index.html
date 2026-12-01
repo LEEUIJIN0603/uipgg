@@ -944,6 +944,7 @@
     .rk-table tr:hover td.sk { background: rgba(240,201,106,.11); }
     .rk-table tr.rk-out td.sk { background: rgba(240,201,106,.035); color: inherit; font-weight: inherit; }
     .rk-no { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--muted); }
+    .rk-medal { font-style: normal; font-size: 1.45rem; line-height: 1; display: inline-block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
     .rk-no.top1 { color: var(--gold2); } .rk-no.top2 { color: #c7d1df; } .rk-no.top3 { color: #c98a5a; }
     .rk-name { text-align: left !important; }
     .rk-table td.rk-sum, .rk-nm-most { display: none; }
@@ -1396,6 +1397,7 @@
     .pd > *:not(.pd-bg):not(.pd-sh) { position: relative; }
     .pd.p1 { padding-top: 22px; border-color: rgba(240,208,112,.6); box-shadow: 0 0 24px rgba(240,208,112,.18); }
     .pd.p2 { border-color: rgba(199,209,223,.45); } .pd.p3 { border-color: rgba(201,138,90,.5); }
+    .pd-md { font-style: normal; margin-right: 4px; }
     .pd-medal { font-size: 1.6rem; line-height: 1; }
     .pd .ch-box { width: 54px; height: 54px; border-radius: 12px; margin: 8px auto 6px; display: flex; }
     .pd.p1 .ch-box { width: 66px; height: 66px; }
@@ -2326,6 +2328,20 @@
     }
     .news-alert { display: none; position: fixed; inset: 0; z-index: 1590; background: rgba(2,5,10,.55); align-items: center; justify-content: center; padding: 16px; }
     .news-alert.open { display: flex; animation: fadeUp .2s ease; }
+    .na-row { display: flex; gap: 14px; align-items: center; justify-content: center; width: 100%; max-height: 100%; }
+    .na-box:empty, .nt-box:empty { display: none; }
+    .nt-box { position: relative; width: min(380px, 100%); border-radius: 16px; border: 1px solid rgba(240,201,106,.45); box-shadow: 0 20px 50px rgba(0,0,0,.6); background: linear-gradient(180deg, #1b2534, #121a26); animation: naDrop .7s .12s cubic-bezier(.2,.9,.3,1.25) both; }
+    .nt-in { padding: 16px 16px 14px; }
+    .nt-tag { font-size: .84rem; font-weight: 800; color: #f0c96a; margin-bottom: 10px; }
+    .nt-cmp { display: flex; align-items: stretch; gap: 6px; margin-bottom: 10px; }
+    .nt-old, .nt-new { flex: 1; border-radius: 10px; padding: 8px 9px; background: rgba(255,255,255,.03); border: 1px solid #2c3a4e; }
+    .nt-new { border-color: rgba(240,201,106,.45); background: rgba(240,201,106,.06); }
+    .nt-cmp small { display: block; font-size: .6rem; color: #8a97a8; font-weight: 700; } .nt-cmp b { display: block; font-size: .9rem; color: var(--text-bright); margin: 1px 0 3px; }
+    .nt-old b { color: #8a97a8; text-decoration: line-through; } .nt-cmp span { font-size: .66rem; color: #b9c3d0; line-height: 1.5; display: block; } .nt-cmp em { font-style: normal; color: #f0c96a; }
+    .nt-arrow { align-self: center; color: #f0c96a; font-weight: 800; }
+    .nt-in p { margin: 0 0 6px; font-size: .72rem; color: #b9c3d0; line-height: 1.6; } .nt-in p b { color: #fff; } .nt-more { color: #8a97a8 !important; }
+    .nt-in .na-btns { margin-top: 10px; }
+    @media (max-width: 760px) { .na-row { flex-direction: column; gap: 10px; overflow-y: auto; justify-content: flex-start; padding: 8px 0; } .na-row > div { flex-shrink: 0; } }
     .na-box { position: relative; width: min(360px, 100%); border-radius: 16px; overflow: hidden; border: 1px solid #3a4658; box-shadow: 0 20px 50px rgba(0,0,0,.6);
       background: radial-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 4px 4px, linear-gradient(180deg, #172131, #0f151f); animation: naDrop .7s cubic-bezier(.2,.9,.3,1.25) both; }
     @keyframes naDrop { 0% { transform: translateY(-60px) rotate(-8deg) scale(.7); opacity: 0; } 100% { transform: none; opacity: 1; } }
@@ -2730,10 +2746,12 @@
     /* 새 메뉴 NEW 표시 */
     .nav-btn.nav-new { position: relative; }
     .new-badge { display: inline-block; margin-left: 6px; padding: 1px 5px 0; border-radius: 4px; background: #e8342c; color: #fff; font: 700 .56rem/1.4 'Rajdhani', sans-serif; letter-spacing: .5px; font-style: normal; vertical-align: 2px; box-shadow: 0 0 6px rgba(232,52,44,.55); }
-    @media (max-width: 760px) { .nav-btn.nav-new { overflow: visible; } .new-badge { position: absolute; top: 2px; left: 50%; margin-left: 5px; padding: 0 3px; font-size: .48rem; line-height: 1.5; z-index: 2; } }
+    @media (max-width: 760px) { .nav-btn.nav-new { overflow: visible; } .new-badge { position: absolute; top: 2px; left: 50%; margin-left: 5px; padding: 0 3px; font-size: .48rem; line-height: 1.5; z-index: 2; } .new-badge.upd { left: auto; right: 1px; margin-left: 0; } }
     @media (max-width: 760px) {           /* 메뉴가 많아서 두 단어 메뉴는 두 줄로 (글자 겹침 방지) */
       .side-nav .nav-btn { white-space: normal; word-break: keep-all; line-height: 1.15; overflow: visible; font-size: .6rem; }
     }
+    .new-badge.upd { background: #1f9d6b; box-shadow: 0 0 6px rgba(40,190,130,.55); }
+    html:not(.admin) .adm-show, html.admin .pub-show { display: none !important; }
     .new-badge.soon { background: #6b4bd6; box-shadow: 0 0 6px rgba(120,90,230,.6); }
     /* 증바람 대회 (커밍순) */
     .cup-soon { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 18px; border: 1px solid var(--border);
@@ -3110,9 +3128,9 @@
     <div class="side-nav-title">MENU</div>
     <button class="nav-btn active" onclick="switchPage('dash',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1.5"/><rect width="7" height="5" x="14" y="3" rx="1.5"/><rect width="7" height="9" x="14" y="12" rx="1.5"/><rect width="7" height="5" x="3" y="16" rx="1.5"/></svg></span>대시보드</button>
     <button class="nav-btn" onclick="switchPage('record',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span>전적</button>
-    <button class="nav-btn" onclick="switchPage('rank',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>순위</button>
+    <button class="nav-btn nav-new" onclick="switchPage('rank',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>순위<i class="new-badge upd adm-show">UPDATE</i></button>
     <button class="nav-btn" onclick="switchPage('summoner',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span>소환사 정보</button>
-    <button class="nav-btn nav-new" onclick="switchPage('tier',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h11"/><path d="M4 18h6"/><circle cx="19" cy="15" r="2.5"/><path d="M19 17.5V21"/></svg></span>챔프 티어<i class="new-badge">NEW</i></button>
+    <button class="nav-btn nav-new" onclick="switchPage('tier',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h11"/><path d="M4 18h6"/><circle cx="19" cy="15" r="2.5"/><path d="M19 17.5V21"/></svg></span>챔프 티어<i class="new-badge pub-show">NEW</i></button>
     <button class="nav-btn nav-new" onclick="switchPage('cup',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h4v4H3z"/><path d="M3 15h4v4H3z"/><path d="M7 7h3v10H7"/><path d="M10 12h4"/><path d="M14 9h7v6h-7z"/></svg></span>증바람 대회<i class="new-badge soon">SOON</i></button>
     <button class="nav-btn nav-hall" onclick="switchPage('hall',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M4 18h16"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 3 3 8.5V11h18V8.5z"/></svg></span><span class="nav-hall-t">명예의 전당</span></button>
     <div class="nav-sep" aria-hidden="true"></div>
@@ -3419,7 +3437,7 @@
 <div class="hist-pop" id="champPop" onclick="if (event.target === this) closeChampPop()">
     <div class="hp-box cp-box"><button class="hp-close" onclick="closeChampPop()">✕</button><div id="cpBody"></div></div>
 </div>
-<div class="news-alert" id="newsAlert" onclick="if (event.target === this) closeNewsAlert()"><div class="na-box"></div></div>
+<div class="news-alert" id="newsAlert" onclick="if (event.target === this || event.target.classList.contains('na-row')) closeNewsAlert()"><div class="na-row"><div class="na-box"></div><div class="nt-box"></div></div></div>
 <!-- 📰 협곡일보 팝업 (대시보드 1면 카드 · 새 호 배달) -->
 <div class="news-pop" id="newsPop" onclick="if (event.target === this) closeNews()">
   <div class="news-pop-box"><button class="news-x" onclick="closeNews()" aria-label="닫기">✕</button><div id="newsPopBody"></div></div>
@@ -6453,7 +6471,7 @@ function renderRank() {
       const mainPos = bestLaneOf(r, laneScore);
       const most = Object.entries(r.champ).sort((a, b) => b[1].g - a[1].g || b[1].w - a[1].w).slice(0, 3);
       return `${outHead}<tr class="rk-row${r.out ? ' rk-out' : ''}" onclick="rkToggle(this, event)">
-        <td><span class="rk-no${!r.out && r.rank <= 3 ? ' top' + r.rank : ''}">${r.out ? '–' : r.rank}</span></td>
+        <td><span class="rk-no${!r.out && r.rank <= 3 ? ' top' + r.rank : ''}">${r.out ? '–' : IS_ADMIN && r.rank <= 3 ? `<i class="rk-medal" title="${r.rank}위">${['', '🥇', '🥈', '🥉'][r.rank]}</i>` : r.rank}</span></td>
         <td class="rk-name"><span class="rk-nm-l"><b>${escapeHtml(r.name)}</b><span class="rk-nm-most">${most.map(([c, v]) => champIcon(v.m, c, 'sm')).join('')}</span></span><small>#${escapeHtml(r.tag)}</small></td>
         <td class="rk-c-score">${IS_ADMIN ? njScoreCell(r) : `<div class="rk-score"><b>${r.score.toFixed(1)}</b><div class="bar"><i style="width:${Math.round(r.score)}%"></i></div></div>`}</td>
         <td class="rk-c-g" data-l="판수">${r.g}</td>
@@ -7475,7 +7493,7 @@ function renderDashboard() {
       <div class="pd-top">
         ${n === 1 ? '<div class="pd-crown">👑</div>' : ''}
         ${champIcon(most[1].m, most[0])}
-        <div class="pd-name">${escapeHtml(r.name)}</div>
+        <div class="pd-name">${IS_ADMIN ? `<i class="pd-md">${['', '🥇', '🥈', '🥉'][n]}</i>` : ''}${escapeHtml(r.name)}</div>
         <div class="pd-score">${r.score.toFixed(1)}<small>점</small></div>
         ${n > 1 && rk[0] ? `<div class="pd-gap">1위와 −${(rk[0].score - r.score).toFixed(1)}점</div>` : '<div class="pd-gap lead">현재 1위</div>'}
         <div class="pd-meta">${r.g}판 · 승률 ${Math.round(r.wr * 100)}% · KDA ${r.d ? r.kda.toFixed(2) : 'P'}</div>
@@ -8050,16 +8068,40 @@ function newsCardHtml() {
       <span class="nc-go">신문 펼치기 ›</span></button></div>`;
 }
 // 작은 알림: "새 협곡일보 도착" (관리자 링크 먼저) — 펼치기 누르면 전체 신문, ✕ · 바깥 · 뒤로가기로 닫힘
-function openNewsAlert() {
-  const B = newsBrief(); if (!B) return;
+function openNewsAlert(withNews = true, withNote = noticeDue()) {
+  const B = withNews ? newsBrief() : null; if (!B && !withNote) return;
   const el = document.getElementById('newsAlert');
-  el.querySelector('.na-box').innerHTML = `<button class="na-x" onclick="closeNewsAlert()" aria-label="닫기">✕</button>
+  el.querySelector('.nt-box').innerHTML = withNote ? noticeHtml() : '';
+  el.querySelector('.na-box').innerHTML = !B ? '' : `<button class="na-x" onclick="closeNewsAlert()" aria-label="닫기">✕</button>
     <div class="na-ph">${B.img ? `<img src="${B.img}" alt="" onerror="this.remove()">` : ''}<span class="na-new">NEW</span></div>
     <div class="na-in"><small>📰 협곡일보 제 ${B.no}호 도착 · ${B.when}</small>${B.kick ? `<i>${B.kick}</i>` : ''}<b>${B.head}</b>
       <div class="na-btns"><button class="na-go" onclick="newsAlertToPaper()">신문 펼치기 ›</button><button class="na-later" onclick="closeNewsAlert()">나중에 볼게요</button></div></div>`;
   el.classList.add('open');
-  try { localStorage.setItem(NEWS_SEEN_KEY, B.key); } catch (e) {}
+  if (B) try { localStorage.setItem(NEWS_SEEN_KEY, B.key); } catch (e) {}
   layerOpen('newsAlert', () => closeNewsAlert(true));
+}
+// 📢 공지 (관리자 미리보기): 순위 계산 방식 변경 안내 · '확인했어요'를 누르면 다시 안 떠요
+const NOTICE_KEY = 'uipgg_notice_rank_v2';
+function noticeDue() { if (!IS_ADMIN) return false; try { return localStorage.getItem(NOTICE_KEY) !== '1'; } catch (e) { return true; } }
+function noticeHtml() {
+  return `<div class="nt-in"><div class="nt-tag">📢 공지 · 순위 계산 방식이 바뀌었어요</div>
+    <div class="nt-cmp"><div class="nt-old"><small>예전</small><b>100점 만점</b><span>승률 · KDA · 딜량 · 킬관여 · MVP를 참가자 중 최저 0 ~ 최고 100으로 맞춰 더했어요</span></div>
+    <div class="nt-arrow">→</div>
+    <div class="nt-new"><small>지금</small><b>평균 50점</b><span><em>같은 라인 · 같은 챔피언 유형끼리</em> 비교한 8가지 플레이 능력 90% + 승률 10%</span></div></div>
+    <p>원딜이라 유리하고 서폿이라 불리한 일 없이, 내 역할을 얼마나 잘했는지로 매겨요. 팀 배정 밸런스도 새 라인별 점수로 맞춰요.</p>
+    <p class="nt-more">자세한 내용은 <b>순위</b> 메뉴의 <b>'순위는 이렇게 매겨요'</b>에서 확인해 주세요.</p>
+    <div class="na-btns"><button class="na-go" onclick="noticeToRank()">순위 보러 가기 ›</button><button class="na-later" onclick="noticeDone()">확인했어요</button></div></div>`;
+}
+function noticeSeen() { try { localStorage.setItem(NOTICE_KEY, '1'); } catch (e) {} }
+function noticeDone() {
+  noticeSeen(); const el = document.getElementById('newsAlert');
+  el.querySelector('.nt-box').innerHTML = '';
+  if (!el.querySelector('.na-box').innerHTML) closeNewsAlert();
+}
+function noticeToRank() {
+  noticeSeen(); closeNewsAlert();
+  switchPage('rank', [...document.querySelectorAll('.nav-btn')].find(b => b.textContent.includes('순위')));
+  _njOpen = true; if (typeof renderRank === 'function') renderRank();
 }
 function newsAlertToPaper() {          // 알림 → 전체 신문: 뒤로가기 기록은 하나만 유지 (뒤로가기 한 번이면 신문 닫힘)
   document.getElementById('newsAlert').classList.remove('open');
@@ -8088,10 +8130,11 @@ let _newsDelivered = false;
 function maybeDeliverNews() {
   if (_newsDelivered || recLoading() || navigator.webdriver) return;            // 자동 테스트 브라우저에서는 배달 안 함
   if (!document.getElementById('view-dash').classList.contains('active') || document.getElementById('newsPop').classList.contains('open') || document.getElementById('newsAlert').classList.contains('open')) return;
-  const L = latestNews(); if (!L) return;
+  const L = latestNews();
   let seen = ''; try { seen = localStorage.getItem(NEWS_SEEN_KEY) || ''; } catch (e) {}
-  if (seen === L.key) return;
-  _newsDelivered = true; openNewsAlert();
+  const newsDue = !!L && seen !== L.key, noteDue = noticeDue();
+  if (!newsDue && !noteDue) return;
+  _newsDelivered = true; openNewsAlert(newsDue, noteDue);
 }
 // 사이트 주소 (관리자 표시 없이 · 전적 화면으로 바로)
 const siteRecordUrl = () => location.origin + location.pathname + '#record' + (recMode === 'aram' ? '-aram' : '');
