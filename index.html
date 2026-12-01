@@ -947,7 +947,7 @@
     .rk-no.top1 { color: var(--gold2); } .rk-no.top2 { color: #c7d1df; } .rk-no.top3 { color: #c98a5a; }
     .rk-name { text-align: left !important; }
     .rk-table td.rk-sum, .rk-nm-most { display: none; }
-    .rk-name b { color: var(--text-bright); } .rk-name small { color: var(--muted); margin-left: 3px; }
+    .rk-name b { color: var(--text-bright); font-size: 1rem; } .rk-name small { color: var(--muted); margin-left: 3px; }
     .wr { display: flex; align-items: center; gap: 8px; justify-content: center; }
     .wr-bar { width: 90px; height: 16px; border-radius: 4px; overflow: hidden; display: flex; font-size: .6rem; line-height: 16px; color: #fff; }
     .wr-bar .w { background: #3a6fd8; text-align: left; padding-left: 4px; }
@@ -1631,6 +1631,11 @@
       .rk-table .rk-nm-most .ch-box { width: 20px !important; height: 20px !important; border-radius: 50%; }
       .rk-table td.rk-name { grid-column: span 4; } .rk-table td.rk-c-score { grid-column: span 1; }
       .rk-table tr.rk-row.open .rk-nm-most { display: none; }
+      .rk-table td.rk-name { display: flex; flex-flow: row wrap; align-items: baseline; align-content: center; column-gap: 4px; }
+      .rk-table td.rk-name .rk-nm-l { display: contents; }
+      .rk-table td.rk-name b { order: 1; font-size: 1.08rem; max-width: calc(100% - 50px); }
+      .rk-table td.rk-name small { order: 2; display: inline; white-space: nowrap; }
+      .rk-table td.rk-name .rk-nm-most { order: 3; flex-basis: 100%; margin-top: 4px; }
       /* 소환사 정보 */
       .sm-grid { grid-template-columns: 1fr; gap: 12px; }
       .sm-in { padding: 14px; }
