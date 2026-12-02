@@ -1437,6 +1437,20 @@
     @keyframes dhMedal { 0%, 100% { box-shadow: 0 4px 12px rgba(240,201,106,.45); } 50% { box-shadow: 0 4px 22px rgba(255,225,140,.95); } }
     .dh-shine { background: linear-gradient(105deg, transparent 40%, rgba(255,240,190,.32) 50%, transparent 60%) !important; animation-duration: 3.6s !important; }
     @media (prefers-reduced-motion: reduce) { .dh-fr, .dh-star, .dh-medal { animation: none; } .dh-star { opacity: .8; } }
+    /* 자동으로 천천히 흐르기 (손으로 넘기지 않음) */
+    .dh-car { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+    .dh-track { overflow: visible !important; scroll-snap-type: none !important; width: max-content; animation: dhFlow calc(var(--n) * 5s) linear infinite; }
+    .dh-car:hover .dh-track { animation-play-state: paused; }
+    @keyframes dhFlow { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 7px)); } }
+    .dh-s { animation: none !important; }
+    @media (max-width: 760px) { .dh-s { flex-basis: 240px !important; } }
+    @media (prefers-reduced-motion: reduce) { .dh-track { animation-duration: calc(var(--n) * 12s); } }
+    .dh-sash.cum { background: linear-gradient(180deg, #f6d77d, #c9932f); } .dh-sash.cum span { color: #2a1a06; text-shadow: none; }
+    /* 명예의 전당 메뉴 명패도 같은 장식 (관리자 미리보기) */
+    .hx-pl.fx { background-size: 300% 300%; animation: tcDeal .7s cubic-bezier(.2,.9,.3,1.2) both, dhBorder 6s linear infinite; box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 22px rgba(240,201,106,.25); }
+    .hx-pl.fx .hx-pl-in { padding-top: 40px; }
+    .hx-pl.fx .hx-pl-lab.dh-rib { display: inline-block; align-self: center; letter-spacing: 0; margin-bottom: 6px; }
+    .hx-pl.fx .hx-medal { animation: dhMedal 2.8s ease-in-out infinite; }
     .db-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
     .db-box { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; min-width: 0; }
     /* 종합 TOP 3 시상대 */
@@ -7170,7 +7184,7 @@ function hofStripHtml(ms) {
   if (!ms.length) return '';
   const S = [];
   // 한 판 기록 (경신 이력까지)
-  ['k', 'a', 'kda', 'vis'].forEach(k => {
+  HALL_RECORDS.map(r => r.k).forEach(k => {
     const r = HALL_RECORDS.find(x => x.k === k); if (!r) return;
     const hist = [];
     ms.forEach(m => { let b = null; m.players.forEach(p => { const v = r.v(p); if (v > 0 && (!b || v > b.v)) b = { v, p, m }; }); if (b && (!hist.length || b.v > hist[hist.length - 1].v)) hist.push(b); });
@@ -7190,35 +7204,25 @@ function hofStripHtml(ms) {
   if (ma && ma.n >= 3) S.push({ ico: '🛠️', kind: '누적', lab: '장인왕', val: ma.n, unit: '판', who: ma.x.name, champ: ma.c, m: ma.m, sub: `${champInfo(ma.c).name} · ${ma.w}승 ${ma.n - ma.w}패`, foot: '한 챔피언으로 가장 많이 뛴 소환사' });
   const pent = []; ms.forEach(m => m.players.forEach(p => { if ((p.penta || 0) > 0 || (p.multi || 0) >= 5) pent.push({ m, p }); }));
   if (pent.length) { const l = pent[pent.length - 1]; S.push({ ico: '🖐️', kind: '순간', lab: '펜타킬', val: pent.length, unit: '번', who: l.p.name, champ: l.p.champ, m: l.m, sub: `최근 · ${champInfo(l.p.champ).name} · ${hallWhen(l.m)}`, foot: '지금까지 나온 펜타킬' }); }
-  const lo = ms.reduce((a, m) => m.len > a.len ? m : a), sh = ms.reduce((a, m) => m.len < a.len ? m : a);
-  const mvpOf = m => { const bd = matchBadges(m), i = Object.keys(bd).find(k => bd[k] === 'mvp'); return i != null ? m.players[+i] : m.players[0]; };
-  [[lo, '⏳', '최장 경기', '끝까지 버틴 가장 긴 판'], [sh, '⚡', '최단 경기', '가장 빨리 끝난 판']].forEach(([m, ico, lab, foot]) => {
-    const p = mvpOf(m); S.push({ ico, kind: '경기', lab, val: fmtLen(m.len), unit: '', who: `${winnerOf(m) === 'blue' ? '🔵 블루' : '🔴 레드'} 승`, plain: true, champ: p.champ, m, sub: `${hallWhen(m)} · MVP ${p.name}`, foot });
-  });
   if (!S.length) return '';
   const hallSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M2 10l10-6 10 6"/></svg>';
   const go = `switchPage('hall', document.querySelector('.nav-hall'))`;
-  return `<div class="db-sec dhof"><div class="db-h dh-h"><span class="dh-ic">🏛️</span><b>명예의 전당</b><span>깨지지 않은 기록 · ${S.length}개 · 옆으로 넘겨 보세요</span>
+  return `<div class="db-sec dhof"><div class="db-h dh-h"><span class="dh-ic">🏛️</span><b>명예의 전당</b><span>깨지지 않은 기록 · ${S.length}개</span>
       <button class="dh-more" onclick="${go}">${hallSvg}<span>명예의 전당 더 보기</span>›</button></div>
-    <div class="dh-car"><button class="dh-nav prev" onclick="hofMove(-1)" aria-label="이전">‹</button>
-      <div class="dh-track" id="hofTrack">${S.map((x, i) => `<div class="dh-s" style="--d:${(i * .06).toFixed(2)}s"><div class="dh-fr"><div class="dh-card">
+    <div class="dh-car"><div class="dh-track" id="hofTrack" style="--n:${S.length}">${S.map((x, i) => `<div class="dh-s" style="--d:${(i * .06).toFixed(2)}s"><div class="dh-fr"><div class="dh-card">
         <div class="dh-bg" style="background-image:url('${x.champ ? splashOf(x.champ) : ''}')"></div><div class="dh-shine"></div>
-        <div class="dh-sash"><span>${x.kind}</span></div>${[[12,30,0],[84,22,.8],[18,62,1.6],[88,58,.4],[50,14,2.2],[30,84,1.2],[74,80,2.8]].map(([l, t, d]) => `<i class="dh-star" style="left:${l}%;top:${t}%;animation-delay:${d + i * .3}s"></i>`).join('')}
+        <div class="dh-sash${x.kind === '누적' ? ' cum' : ''}"><span>${x.kind}</span></div>${dhStars(i)}
         <div class="dh-medal"><span>${x.ico}</span></div>
         <div class="dh-rib"><span>${x.lab}</span></div>
         <div class="dh-val">${x.val}${x.unit ? `<small>${x.unit}</small>` : ''}${x.extra ? `<em>${x.extra}</em>` : ''}</div>
         <div class="dh-who">${x.plain ? '' : champIcon(x.m, x.champ)}<b>${escapeHtml(x.who)}</b></div>
         <div class="dh-sub">${escapeHtml(x.sub)}</div>
         <div class="dh-foot">${x.foot}</div>
-      </div></div></div>`).join('')}</div>
-      <button class="dh-nav next" onclick="hofMove(1)" aria-label="다음">›</button></div></div>`;
+      </div></div></div>`).join('').repeat(2)}</div></div></div>`;
 }
+const dhStars = i => [[12, 30, 0], [84, 22, .8], [18, 62, 1.6], [88, 58, .4], [50, 14, 2.2], [30, 84, 1.2], [74, 80, 2.8]].map(([l, t, d]) => `<i class="dh-star" style="left:${l}%;top:${t}%;animation-delay:${(d + i * .3).toFixed(1)}s"></i>`).join('');
 function hofMove(d) { const t = document.getElementById('hofTrack'); if (!t) return; const s = t.querySelector('.dh-s'); t.scrollBy({ left: d * ((s ? s.offsetWidth : 280) + 14), behavior: 'smooth' }); }
-function hofInit() {
-  const t = document.getElementById('hofTrack'); if (!t) return;
-  const upd = () => { const car = t.parentElement; car.classList.toggle('at-start', t.scrollLeft < 8); car.classList.toggle('at-end', t.scrollLeft + t.clientWidth > t.scrollWidth - 8); };
-  t.addEventListener('scroll', upd, { passive: true }); upd();
-}
+function hofInit() {}
 const hallWhen = m => `${fmtDate(m.date).slice(5, 10).replace('.', '/')} · ${gameNo(m)}번째 판`;
 function renderHall() {
   const box = document.getElementById('hallBody');
@@ -7230,7 +7234,7 @@ function renderHall() {
 function _renderHall(box) {
   const ms = modeMatches().sort((a, b) => (a.date || 0) - (b.date || 0));
   if (!ms.length) { box.innerHTML = recLoading() ? loadingHtml('db-empty') : `<div class="db-empty">아직 ${MODE_NAME[recMode]} 경기 기록이 없어요.</div>`; return; }
-  const HALL_HIDE = ['dmg', 'cs', 'gold', 'taken'];                                  // 명예의 전당에서는 빼는 항목 (기록 경신 알림에는 그대로)
+  const HALL_HIDE = IS_ADMIN ? [] : ['dmg', 'cs', 'gold', 'taken'];                                  // 명예의 전당에서는 빼는 항목 (기록 경신 알림에는 그대로)
   const recs = HALL_RECORDS.filter(r => !HALL_HIDE.includes(r.k)).map(r => {
     const hist = [];
     ms.forEach(m => {
@@ -7253,9 +7257,9 @@ function _renderHall(box) {
   const prevTxt = (r, hist) => { const prev = hist[hist.length - 2]; return prev ? `<s>${escapeHtml(prev.p.name)} ${r.f(prev.v, prev.p)}</s> <em>${hist.length - 1}번 경신</em>` : '<span class="hx-first">👑 최초 기록 · 아직 깨진 적 없음</span>'; };
   const plaque = ({ r, hist }, i) => {
     const cur = hist[hist.length - 1];
-    return `<div class="hx-pl" style="animation-delay:${(i * .07).toFixed(2)}s"><div class="hx-pl-in">
-      <div class="hx-medal"><span>${r.ico}</span></div><span class="hx-kind">한 판</span>
-      <div class="hx-pl-lab">${r.name}</div>
+    return `<div class="hx-pl${IS_ADMIN ? ' fx' : ''}" style="animation-delay:${(i * .07).toFixed(2)}s"><div class="hx-pl-in">
+      <div class="hx-medal"><span>${r.ico}</span></div>${IS_ADMIN ? `<div class="dh-sash"><span>한 판</span></div>${dhStars(i)}<div class="hx-pl-lab dh-rib"><span>${r.name}</span></div>` : `<span class="hx-kind">한 판</span>
+      <div class="hx-pl-lab">${r.name}</div>`}
       <div class="hx-pl-val">${hallNum(r.f(cur.v, cur.p))}${r.sub ? `<small>${r.sub(cur.p)}</small>` : ''}</div>
       <div class="hx-pl-who">${champIcon(cur.m, cur.p.champ)}<b>${escapeHtml(cur.p.name)}</b></div>
       <div class="hx-pl-when">${escapeHtml(champInfo(cur.p.champ).name)} · ${hallWhen(cur.m)}</div>
@@ -7288,9 +7292,9 @@ function _renderHall(box) {
     const mx = w[0][key], nx = Object.values(G).filter(x => x[key] > 0 && x[key] < mx).sort((a, b) => b[key] - a[key]);
     const r2 = nx.length ? nx.filter(x => x[key] === nx[0][key]) : [];
     const note = (cond ? `${cond} · ` : '') + (r2.length ? `${w.length > 1 ? '다음' : '2위'} ${r2.slice(0, 2).map(x => escapeHtml(x.name)).join(', ')}${r2.length > 2 ? ` 외 ${r2.length - 2}명` : ''} <b>${fmt(nx[0][key]).replace(/<[^>]+>/g, '')}</b>` : '아직 따라오는 사람이 없어요');
-    return `<div class="hx-pl cum" style="animation-delay:${(i * .07).toFixed(2)}s"><div class="hx-pl-in">
-      <div class="hx-medal"><span>${ico}</span></div><span class="hx-kind cum">누적</span>
-      <div class="hx-pl-lab">${name}</div>
+    return `<div class="hx-pl cum${IS_ADMIN ? ' fx' : ''}" style="animation-delay:${(i * .07).toFixed(2)}s"><div class="hx-pl-in">
+      <div class="hx-medal"><span>${ico}</span></div>${IS_ADMIN ? `<div class="dh-sash cum"><span>누적</span></div>${dhStars(i + 3)}<div class="hx-pl-lab dh-rib"><span>${name}</span></div>` : `<span class="hx-kind cum">누적</span>
+      <div class="hx-pl-lab">${name}</div>`}
       <div class="hx-pl-val">${fmt(w[0][key])}${w.length > 1 ? `<small>${w.length}명 공동 1위</small>` : ''}${(() => {
         const tb = { mainK: ['mainN', '판', '승률'], mvpK: ['mvp', '회', '승률'], aceK: ['ace', '회', '패배 수'] }[key]; if (!tb) return '';
         const same = Object.values(G).filter(x => x[tb[0]] === w[0][tb[0]]).length;
