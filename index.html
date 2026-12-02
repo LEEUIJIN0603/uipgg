@@ -112,9 +112,9 @@
     .nav-btn .nav-ico { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; opacity: .75; transition: opacity .2s, filter .2s; }
     .nav-btn .nav-ico svg { width: 19px; height: 19px; display: block; }
     .nav-btn:hover .nav-ico { opacity: 1; }
-    .nav-btn.active .nav-ico { opacity: 1; color: #8cc4ff; filter: drop-shadow(0 0 6px rgba(110,170,255,.6)); }
+    .nav-btn.active .nav-ico { opacity: 1; filter: drop-shadow(0 0 6px rgba(240,208,112,.55)); }
     .nav-btn:hover:not(.active):not(:disabled) { color: var(--text); background: var(--panel2); }
-    .nav-btn.active { color: #eaf3ff; background: linear-gradient(90deg, rgba(100,160,255,.18), rgba(100,160,255,.04)); border-left-color: #6aa8ff; }
+    .nav-btn.active { color: var(--gold2); background: var(--gold-dim); border-left-color: var(--gold); }
     .nav-btn:disabled { opacity: 0.35; cursor: default; }
     /* 전적 집계 메뉴와 팀 배정(도구) 사이 구분선 */
     .nav-sep { height: 1px; background: var(--border); margin: 10px 14px; flex-shrink: 0; }
@@ -148,7 +148,7 @@
       .side-nav { position: static; flex-direction: row; overflow-x: auto; padding: 8px 10px; }
       .side-nav-title { display: none; }
       .nav-btn { width: auto; border-left: none; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0; }
-      .nav-btn.active { border-bottom-color: #6aa8ff; }
+      .nav-btn.active { border-bottom-color: var(--gold); }
       .nav-sep { width: 1px; height: auto; margin: 8px 6px; }
     }
 
@@ -1584,7 +1584,7 @@
                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
       .nav-btn .nav-ico { width: 22px; height: 22px; }
       .nav-btn .nav-ico svg { width: 21px; height: 21px; }
-      .nav-btn.active { border-top-color: #6aa8ff; color: #eaf3ff; font-weight: 700; }
+      .nav-btn.active { border-top-color: var(--gold); color: var(--gold2); font-weight: 700; }
       .nav-sep { width: 1px; height: auto; margin: 10px 2px; align-self: stretch; }
       .adm-bar { gap: 6px; padding: 5px 8px; } .adm-bar span { font-size: .64rem; line-height: 1.3; text-align: left; word-break: keep-all; }
       .rec-drop { display: none; }
@@ -2826,13 +2826,6 @@
     }
 
     /* 명예의 전당 메뉴: 은은한 금빛 (다른 메뉴와 너무 차이 나지 않게) */
-    .nav-btn.nav-hall { position: relative; color: #cdb57a; }
-    .nav-btn.nav-hall .nav-ico { color: #d9bd72; animation: navHallIco 3.6s ease-in-out infinite; }
-    @keyframes navHallIco { 0%, 100% { filter: drop-shadow(0 0 0 rgba(255,200,80,0)); } 50% { filter: drop-shadow(0 0 4px rgba(255,205,110,.55)); } }
-    .nav-btn.nav-hall .nav-hall-t { background: linear-gradient(100deg, #bfa468 0%, #bfa468 35%, #f1dfae 45%, #bfa468 55%, #bfa468 100%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: navHallTxt 5s linear infinite; }
-    @keyframes navHallTxt { from { background-position: 100% 0; } to { background-position: -150% 0; } }
-    .nav-btn.nav-hall.active .nav-ico { color: #ffd76a; }
-    @media (prefers-reduced-motion: reduce) { .nav-btn.nav-hall .nav-ico, .nav-btn.nav-hall .nav-hall-t { animation: none !important; } }
     /* 새 메뉴 NEW 표시 */
     .nav-btn.nav-new { position: relative; }
     .new-badge { display: inline-block; margin-left: 6px; padding: 1px 5px 0; border-radius: 4px; background: #e8342c; color: #fff; font: 700 .56rem/1.4 'Rajdhani', sans-serif; letter-spacing: .5px; font-style: normal; vertical-align: 2px; box-shadow: 0 0 6px rgba(232,52,44,.55); }
@@ -3057,9 +3050,14 @@
     .hof.iron .orn { color: #b8404a; } .hof.iron .orn i { background: linear-gradient(90deg, transparent, #8a2a34); }
     .hof-tt p { margin: 10px 0 0; font-size: .74rem; letter-spacing: .5px; } .hof.gold .hof-tt p { color: #a8957a; } .hof.iron .hof-tt p { color: #8a7a7c; }
     .hof-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 26px 22px; }
-    .dmem .hof-row { align-items: center; flex-wrap: nowrap; }
-    .dmem .hof-fx.later { width: 26%; opacity: .75; } .dmem .hof-fx.next { width: 40%; max-width: 460px; }
-    @media (max-width: 760px) { .dmem .hof-row { gap: 6px; } .dmem .hof-fx.later { width: 25%; } .dmem .hof-fx.next { width: 50%; }
+    @media (max-width: 760px) { .hof-top.stack .hof-fx .hof-eng .g { font-size: .55rem; letter-spacing: 1px; white-space: nowrap; } .hof-top.stack .hof-fx.later .hof-eng small { display: none; }
+      .hof-top.stack .hof-fx.later .hof-eng b { font-size: .62rem !important; letter-spacing: 2px; white-space: nowrap; }
+      .hof-top.stack .hof-fx.next .hof-eng b { font-size: .9rem !important; letter-spacing: 4px; white-space: nowrap; } .hof-top.stack .hof-fx.next .hof-eng small { font-size: .55rem; white-space: nowrap; } }
+    .hof-top.stack { display: flex !important; flex-direction: column; gap: 18px; grid-template-columns: none !important; }
+    .dmem .hof-row, .hof-top.stack .hof-row { align-items: center; flex-wrap: nowrap; }
+    .dmem .hof-fx.later, .hof-top.stack .hof-fx.later { width: 24%; max-width: 300px; opacity: .75; } .dmem .hof-fx.next, .hof-top.stack .hof-fx.next { width: 34%; max-width: 400px; }
+    .dmem .hof { padding-top: 18px; padding-bottom: 18px; } .dmem .hof-tt { margin-bottom: 8px; } .dmem .hof-tt h3 { font-size: 1.6rem; }
+    @media (max-width: 760px) { .dmem .hof-row, .hof-top.stack .hof-row { gap: 6px; } .dmem .hof-fx.later, .hof-top.stack .hof-fx.later { width: 25%; } .dmem .hof-fx.next, .hof-top.stack .hof-fx.next { width: 50%; }
       .dmem .hof-fx .hof-eng .g { font-size: .55rem; letter-spacing: 1px; white-space: nowrap; } .dmem .hof-fx.later .hof-eng small { display: none; }
       .dmem .hof-fx.later .hof-eng b { font-size: .62rem !important; letter-spacing: 2px; white-space: nowrap; }
       .dmem .hof-fx.next .hof-eng b { font-size: .9rem !important; letter-spacing: 4px; white-space: nowrap; } .dmem .hof-fx.next .hof-eng small { font-size: .55rem; white-space: nowrap; } }
@@ -7062,11 +7060,11 @@ const TITLES = [
   { k: 'attend', ico: '😎', name: '프로참석러',       desc: '내전에 가장 많은 날 참석', any: true, v: r => r.days.size, f: v => v + '일', txt: (r, v) => `${v}일 · 총 ${r.g}판 참가` },
   { k: 'kpg',   ico: '🔪', name: '평균 킬왕',         desc: '판당 평균 킬 1위', v: r => r.k / r.g, f: v => v.toFixed(1) + '킬/판', txt: (r, v) => `${v.toFixed(1)}킬/판 · ${r.g}판 동안 총 ${r.k}킬` },
   { k: 'main',  ico: '🛠️', name: '장인왕',            desc: '한 챔피언으로 가장 많이 뛴 소환사', any: true, v: r => r.champCnt[r.mainChamp] + (r.mainW || 0) / 1000, f: v => Math.floor(v) + '판', tk: v => v.toFixed(4), txt: (r, v) => `${champInfo(r.mainChamp).name}로 ${Math.floor(v)}판 · ${r.mainW}승 ${Math.floor(v) - r.mainW}패` },
-  { k: 'pool',  ico: '🦎', name: '카멜레온',          desc: '가장 많은 챔피언을 플레이 (매판 변신)', any: true, v: r => r.champs.size, f: v => v + '챔프', txt: (r, v) => `${v}챔프 · ${r.g}판 동안` },
+  { k: 'pool',  ico: '📚', name: '챔프 도감 수집가',   desc: '가장 많은 챔피언을 플레이', any: true, v: r => r.champs.size, f: v => v + '챔프', txt: (r, v) => `${v}챔프 · ${r.g}판 동안` },
   { k: 'mvpc',  ico: '👑', name: '누적 MVP',          desc: 'MVP를 가장 많이 받은 소환사 (같으면 승률 높은 쪽)', any: true, v: r => r.mvp ? r.mvp + r.w / r.g / 10 : null, f: v => Math.floor(v) + '회', tk: v => v.toFixed(6), txt: (r, v) => `${Math.floor(v)}회 · ${r.g}판 ${r.w}승 · 승률 ${Math.round(r.w / r.g * 100)}%` },
   { k: 'acec',  ico: '🛡️', name: '누적 ACE',          desc: '진 팀에서 가장 잘한 ACE를 가장 많이 받은 소환사', any: true, v: r => r.ace ? r.ace + (r.g - r.w) / 1000 : null, f: v => Math.floor(v) + '회', tk: v => v.toFixed(4), txt: (r, v) => `${Math.floor(v)}회 · ${r.g - r.w}패 중 ACE` },
   // ── 불명예의 전당에서 옮겨 온 기록 ──
-  { k: 'hd',    ico: '💀', name: '부활 대기실 VIP',   desc: '한 판에 가장 많이 죽음', any: true, v: r => r.best.d ? r.best.d.v : null, f: v => v + '데스', txt: (r, v) => { const b = r.best.d; return `${v}데스 (${b.p.k}/${b.p.d}/${b.p.a}) · ${champInfo(b.p.champ).name} · ${hallWhen(b.m)}`; } },
+  { k: 'hd',    ico: '☕', name: '우물 단골손님',   desc: '한 판에 가장 많이 죽음', any: true, v: r => r.best.d ? r.best.d.v : null, f: v => v + '데스', txt: (r, v) => { const b = r.best.d; return `${v}데스 (${b.p.k}/${b.p.d}/${b.p.a}) · ${champInfo(b.p.champ).name} · ${hallWhen(b.m)}`; } },
   { k: 'gg',    ico: '🏳️', name: '칼퇴 요정',          desc: '항복한 팀에 가장 많이 있었음 (빨리 퇴근)', any: true, v: r => r.gg ? r.gg + r.gg / r.g / 10 : null, f: v => Math.floor(v) + '번', tk: v => v.toFixed(6), txt: (r, v) => `항복 ${Math.floor(v)}번 · ${r.g}판 중 ${Math.round(Math.floor(v) / r.g * 100)}%` },
 ];
 // 칭호 계산 기준 (화면에 같이 표시)
@@ -7359,17 +7357,7 @@ function _renderHall(box) {
     + careerPlaque('🌈', '챔프 부자', 'nch', v => `${v}<span class="u">챔프</span>`, x => `${x.g}판 동안`, n0 + 3)
     + careerPlaque('👑', '누적 MVP', 'mvpK', v => `${Math.floor(v / 1e6)}<span class="u">회</span>`, x => `${x.g}판 ${x.w}승 · 승률 ${Math.round(x.w / x.g * 100)}%`, n0 + 4)
     + careerPlaque('🛡️', '누적 ACE', 'aceK', v => `${Math.floor(v / 1e6)}<span class="u">회</span>`, x => `${x.g}판 ${x.g - x.w}패 중 ACE`, n0 + 5);
-  box.innerHTML = `<div class="hof-top">${memberBoard('w')}${memberBoard('l')}</div>
-  <div class="gx" id="hxMoments">
-    <div class="gx-hero"><span>✦ MATCH MOMENTS ✦</span><b>경기 업적</b><small>한 판 한 판에서 나온 빛나는 순간</small></div>
-    <div class="gx-sub good">🌟 빛나는 순간</div>
-    <div class="hx-lens">${lenMedal(byLen[0], '최단 경기', '⚡')}${lenMedal(byLen[byLen.length - 1], '최장 경기', '⏳')}</div>
-    <div class="hx-mos">
-      ${moment('fire', '🔥', '펜타킬 달성자', '전설의 다섯 킬', pentas.slice().reverse().map(x => mrow(x.m, x.p, `${x.p.k}/${x.p.d}/${x.p.a}`)), '아직 펜타킬이 없어요<br>첫 번째 전설은 누구?')}
-      ${moment('shield', '🛡️', '노데스 게임', '0데스로 끝낸 판', nodeath.slice().reverse().sort((a, b) => (b.p.k + b.p.a) - (a.p.k + a.p.a)).map(x => mrow(x.m, x.p, `${x.p.k}/0/${x.p.a}`)), '아직 노데스 게임이 없어요')}
-      ${moment('upset', '😱', '대역전승', '예측 25% 이하 팀의 승리', upsets.slice().reverse().map(u => `<div class="hx-mr"><div class="hx-pct ${u.w}">${u.pct}%</div><div class="hx-mn"><b>${u.w === 'blue' ? '🔵 블루팀' : '🔴 레드팀'} 역전승</b><span>${hallWhen(u.m)} · ${u.m.players.filter(p => p.team === u.w).map(p => escapeHtml(p.name)).join(', ')}</span></div></div>`), '아직 대역전승이 없어요')}
-    </div>
-  </div>`;
+  box.innerHTML = `<div class="hof-top stack">${memberBoard('w', 3)}${memberBoard('l', 3)}</div>`;
 }
 
 
@@ -7422,7 +7410,7 @@ function memberBoard(kind, slots = 0) {   // slots: 빈 자리까지 몇 대 액
   };
   const frames = members.map(frame);
   for (let i = members.length; i < Math.max(slots, 1); i++) frames.push(frame(null, i).replace('hof-fx empty', `hof-fx empty${i === members.length ? ' next' : ' later'}`));   // 다음 차례 액자는 크게
-  if (slots >= 3 && frames.length === 3) frames.splice(0, 2, frames[1], frames[0]);   // 시상대처럼 다음 차례(큰 액자)를 가운데
+  if (slots >= 3 && !members.length) frames.splice(0, 2, frames[1], frames[0]);   // 시상대처럼 다음 차례(큰 액자)를 가운데
   const list = frames.join('');
   const glow = '<div class="hof-glow" aria-hidden="true"><div class="hof-rays"></div><div class="hx-spark">' + Array.from({ length: 18 }, (_, i) => `<i style="left:${(i * 37 + 11) % 100}%;animation-delay:${((i * .61) % 4).toFixed(2)}s;animation-duration:${(4 + (i % 4)).toFixed(1)}s"></i>`).join('') + '</div>'
     + Array.from({ length: 10 }, (_, i) => `<b class="hof-tw" style="left:${(i * 41 + 7) % 96}%;top:${(i * 23 + 9) % 88}%;animation-delay:${((i * .7) % 3.5).toFixed(2)}s"></b>`).join('') + '</div>';
