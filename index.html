@@ -3053,6 +3053,25 @@
     @media (max-width: 760px) { .hof-top.stack .hof-fx .hof-eng .g { font-size: .55rem; letter-spacing: 1px; white-space: nowrap; } .hof-top.stack .hof-fx.later .hof-eng small { display: none; }
       .hof-top.stack .hof-fx.later .hof-eng b { font-size: .62rem !important; letter-spacing: 2px; white-space: nowrap; }
       .hof-top.stack .hof-fx.next .hof-eng b { font-size: .9rem !important; letter-spacing: 4px; white-space: nowrap; } .hof-top.stack .hof-fx.next .hof-eng small { font-size: .55rem; white-space: nowrap; } }
+    /* ── 명예의 전당 메뉴: 히어로 + 도전 중 ── */
+    .hx-top { margin: 0 0 18px; padding: 30px 20px 24px; }
+    .hx-top .dh-star { width: 12px; height: 12px; }
+    .hof-top.single .hof-fx { width: 46% !important; max-width: 460px; }
+    .hch { position: relative; z-index: 1; margin: 22px auto 4px; max-width: 640px; border-radius: 14px; padding: 12px 14px; }
+    .hch.w { background: linear-gradient(180deg, rgba(255,200,90,.10), rgba(255,200,90,.03)); border: 1px solid rgba(240,201,106,.4); }
+    .hch.l { background: linear-gradient(180deg, rgba(200,60,80,.12), rgba(200,60,80,.03)); border: 1px solid rgba(200,80,100,.4); }
+    .hch-h { font-weight: 800; font-size: .86rem; margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+    .hch.w .hch-h { color: #f6d77d; } .hch.l .hch-h { color: #e88a98; } .hch-h small { font-size: .64rem; font-weight: 500; color: #9a8f7a; }
+    .hch-r { display: grid; grid-template-columns: minmax(0, 1fr) auto 92px; align-items: center; gap: 12px; padding: 7px 4px; border-top: 1px dashed rgba(255,255,255,.08); }
+    .hch-who { display: flex; align-items: center; gap: 8px; min-width: 0; } .hch-who b { color: #fff; font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hch-who .ch-box { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+    .hch-pips { display: flex; gap: 4px; } .hch-pips i { width: 16px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); }
+    .hch.w .hch-pips i.on { background: linear-gradient(90deg, #f6d77d, #e0a23a); box-shadow: 0 0 6px rgba(240,190,80,.6); }
+    .hch.l .hch-pips i.on { background: linear-gradient(90deg, #e06a7c, #a8283c); box-shadow: 0 0 6px rgba(220,80,100,.5); }
+    .hch-n { text-align: right; font-size: .7rem; color: #b9b0a0; } .hch-n em { font-style: normal; font-family: 'Rajdhani', sans-serif; font-size: 1.15rem; font-weight: 800; color: #fff; margin-right: 2px; }
+    .hch-n small { display: block; font-size: .6rem; color: #8a8270; }
+    .hch-e { font-size: .74rem; color: #9a8f7a; padding: 8px 4px 2px; }
+    @media (max-width: 760px) { .hof-top.single .hof-fx { width: 78% !important; } .hch-r { grid-template-columns: minmax(0, 1fr) 70px; } .hch-pips { grid-column: 1 / -1; order: 3; } .hch-pips i { flex: 1; } }
     .hof-top.stack { display: flex !important; flex-direction: column; gap: 18px; grid-template-columns: none !important; }
     .dmem .hof-row, .hof-top.stack .hof-row { align-items: center; flex-wrap: nowrap; }
     .dmem .hof-fx.later, .hof-top.stack .hof-fx.later { width: 24%; max-width: 300px; opacity: .75; } .dmem .hof-fx.next, .hof-top.stack .hof-fx.next { width: 34%; max-width: 400px; }
@@ -7357,7 +7376,27 @@ function _renderHall(box) {
     + careerPlaque('🌈', '챔프 부자', 'nch', v => `${v}<span class="u">챔프</span>`, x => `${x.g}판 동안`, n0 + 3)
     + careerPlaque('👑', '누적 MVP', 'mvpK', v => `${Math.floor(v / 1e6)}<span class="u">회</span>`, x => `${x.g}판 ${x.w}승 · 승률 ${Math.round(x.w / x.g * 100)}%`, n0 + 4)
     + careerPlaque('🛡️', '누적 ACE', 'aceK', v => `${Math.floor(v / 1e6)}<span class="u">회</span>`, x => `${x.g}판 ${x.g - x.w}패 중 ACE`, n0 + 5);
-  box.innerHTML = `<div class="hof-top stack">${memberBoard('w', 3)}${memberBoard('l', 3)}</div>`;
+  // ── 지금 도전 중 (현재 연승 · 연패) ──
+  const st = calcStreaks();
+  const chal = kind => {
+    const win = kind === 'w', L = st.filter(x => x.kind === (win ? 'win' : 'lose') && x.n >= 2).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 6);
+    const M = MEMBER_MIN;
+    const row = x => `<div class="hch-r"><div class="hch-who">${x.last ? champIcon(x.last.m, x.last.p.champ) : ''}<b>${escapeHtml(x.name)}</b></div>
+      <div class="hch-pips">${Array.from({ length: M }, (_, i) => `<i class="${i < x.n ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="hch-n"><em>${x.n}</em>${win ? '연승' : '연패'}<small>${x.n >= M ? '달성!' : `${M - x.n}일 남음`}</small></div></div>`;
+    return `<div class="hch ${win ? 'w' : 'l'}"><div class="hch-h">${win ? '🔥 명예회원 도전 중' : '🧊 불명예회원 위기'}<small>내전 날짜 기준 · ${M}${win ? '연승' : '연패'}이면 액자에 이름이 새겨져요</small></div>
+      ${L.length ? L.map(row).join('') : `<div class="hch-e">${win ? '지금 2연승 이상인 사람이 없어요. 오늘 이기면 도전 시작!' : '지금 2연패 이상인 사람이 없어요. 다행히도…'}</div>`}</div>`;
+  };
+  // ── 역대 최장 기록 (모든 길이) ──
+  const longest = kind => { let b = null; st.forEach(s => { let n = 0; s.days.forEach(d => { if (d.res === kind) { n++; if (!b || n > b.n) b = { n, name: s.name }; } else if (d.res !== 'd') n = 0; }); }); return b; };
+  const lw = longest('w'), ll = longest('l'), nw = new Set(streakRuns('w').map(r => r.key)).size, nl = new Set(streakRuns('l').map(r => r.key)).size;
+  const sparkH = n => '<div class="hx-spark">' + Array.from({ length: n }, (_, i) => `<i style="left:${(i * 37 + 11) % 100}%;animation-delay:${((i * .61) % 4).toFixed(2)}s;animation-duration:${(4 + (i % 5) * .7).toFixed(1)}s"></i>`).join('') + '</div>';
+  box.innerHTML = `<div class="hx hx-top"><div class="hx-rays"></div>${sparkH(26)}${dhStars(0)}${dhStars(3)}
+      <div class="hx-hero"><div class="hx-laurel">🏆</div><div class="hx-title">HALL OF FAME</div>
+        <div class="hx-sub">${MEMBER_MIN}연승의 영광도, ${MEMBER_MIN}연패의 굴욕도 영원히 새겨지는 곳</div>
+        <div class="hx-chips"><span>👑 명예회원 <b>${nw}</b>명</span><span>💀 불명예회원 <b>${nl}</b>명</span>
+          ${lw ? `<span>🔥 역대 최장 연승 <b>${lw.n}</b>일 · ${escapeHtml(lw.name)}</span>` : ''}${ll ? `<span>🧊 역대 최장 연패 <b>${ll.n}</b>일 · ${escapeHtml(ll.name)}</span>` : ''}</div></div></div>
+    <div class="hof-top stack single">${memberBoard('w', 1, chal('w'))}${memberBoard('l', 1, chal('l'))}</div>`;
 }
 
 
@@ -7391,7 +7430,7 @@ function streakRuns(kind) {                                     // kind: 'w' 연
 //   한 사람은 한 자리 (처음 달성한 기록) · 지금은 1대 액자부터, 다음 사람이 생기면 옆에 이어 붙어요
 const nameW = t => [...String(t)].reduce((w, c) => w + (/[\u3131-\uD79D]/.test(c) ? 1 : .6), 0);   // 한글 1칸 · 영문/숫자 0.6칸
 const ROMAN = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ'];
-function memberBoard(kind, slots = 0) {   // slots: 빈 자리까지 몇 대 액자를 걸지 (대시보드 3대)
+function memberBoard(kind, slots = 0, extra = '') {   // slots: 빈 자리까지 몇 대 액자를 걸지 (대시보드 3대)
   const win = kind === 'w', unit = win ? '연승' : '연패', M = MEMBER_MIN;
   const all = streakRuns(kind);
   const seen = new Set(), members = all.slice().sort((a, b) => (a.reached > b.reached ? 1 : a.reached < b.reached ? -1 : a.name.localeCompare(b.name)))
@@ -7418,7 +7457,7 @@ function memberBoard(kind, slots = 0) {   // slots: 빈 자리까지 몇 대 액
     <div class="hof-tt"><div class="lat">${win ? 'MEMBRA · HONORARIA' : 'MEMBRA · INFAMIAE'}</div><h3>${win ? '명예회원' : '불명예회원'}</h3>
       <div class="orn"><i></i><b>${win ? '✦' : '✟'}</b><i></i></div>
 </div>
-    <div class="hof-row">${list}</div></div>`;
+    <div class="hof-row">${list}</div>${extra}</div>`;
 }
 
 
