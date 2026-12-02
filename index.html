@@ -1380,6 +1380,42 @@
     .kpi-v small { font-family: 'Noto Sans KR', sans-serif; font-size: .74rem; color: var(--muted); font-weight: 500; margin-left: 2px; }
     .kpi-s { font-size: .66rem; color: #8d99ae; }
     .db-row { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+    /* 🏛️ 대시보드 명예의 전당 · 칭호보다 화려하게 (금테 + 빛 + 스플래시) */
+    .dh-h { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+    .dh-h > b { background: linear-gradient(90deg, #fff1c2, #f0c96a 45%, #b9862c); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+    .dh-ic { font-size: 1.3rem; margin-right: -4px; }
+    .dh-more { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: .76rem; font-weight: 800; color: #1a1206; border: 0; border-radius: 999px; padding: 6px 14px 6px 11px; cursor: pointer;
+      background: linear-gradient(135deg, #fff1c2, #f0c96a 50%, #c9932f); box-shadow: 0 4px 14px rgba(240,201,106,.35); }
+    .dh-more svg { width: 16px; height: 16px; }
+    .dh-more:hover { filter: brightness(1.08); }
+    .dh-car { position: relative; }
+    .dh-track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 14px 2px 10px; scrollbar-width: none; }
+    .dh-track::-webkit-scrollbar { display: none; }
+    .dh-s { flex: 0 0 272px; display: flex; scroll-snap-align: start; animation: tcDeal .7s cubic-bezier(.2,.9,.3,1.2) both; animation-delay: var(--d); }
+    .dh-fr { flex: 1; display: flex; padding: 2px; border-radius: 18px; box-sizing: border-box;
+      background: linear-gradient(160deg, #fff3c4, #c9932f 28%, #5a3d12 50%, #e8bb5a 72%, #fff1c2); box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 22px rgba(240,201,106,.22); }
+    .dh-card { flex: 1; position: relative; overflow: hidden; border-radius: 16px; box-sizing: border-box; padding: 34px 16px 14px; text-align: center;
+      background: radial-gradient(120% 80% at 50% 0%, #3a2c10 0%, #1a1610 45%, #100e0b 100%); }
+    .dh-bg { position: absolute; inset: 0; background-size: cover; background-position: center 20%; opacity: .2; filter: saturate(.7); mask-image: linear-gradient(180deg, #000 0%, transparent 75%); -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 75%); }
+    .dh-shine { position: absolute; inset: -40% -60%; background: linear-gradient(105deg, transparent 42%, rgba(255,236,170,.22) 50%, transparent 58%); animation: hofShine 4.5s ease-in-out infinite; pointer-events: none; }
+    @keyframes hofShine { 0%, 55% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+    .dh-kind { position: absolute; top: 10px; right: 10px; font-size: .58rem; font-weight: 800; letter-spacing: .08em; color: #f0c96a; border: 1px solid rgba(240,201,106,.45); border-radius: 999px; padding: 1px 7px; background: rgba(0,0,0,.35); }
+    .dh-medal { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 54px; height: 34px; border-radius: 0 0 28px 28px; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(180deg, #fff1c2, #d9a441 60%, #8a5a16); box-shadow: 0 4px 12px rgba(240,201,106,.45); }
+    .dh-medal span { font-size: 1.15rem; margin-top: -2px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+    .dh-lab { position: relative; font-size: .74rem; font-weight: 800; letter-spacing: .14em; color: #e8cf8a; margin-top: 6px; }
+    .dh-val { position: relative; font-size: 2.2rem; font-weight: 900; line-height: 1.1; margin: 4px 0 8px; background: linear-gradient(180deg, #fffbe8, #f6d77d 55%, #c9932f); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 6px rgba(240,201,106,.35)); }
+    .dh-val small { font-size: .9rem; margin-left: 3px; } .dh-val em { display: block; font-style: normal; font-size: .72rem; letter-spacing: .04em; }
+    .dh-who { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: .92rem; color: #fff; }
+    .dh-who .ch-box { width: 30px; height: 30px; border: 1.5px solid #e8bb5a; border-radius: 50%; overflow: hidden; }
+    .dh-sub { position: relative; font-size: .68rem; color: #b9a77a; margin-top: 4px; }
+    .dh-foot { position: relative; margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(240,201,106,.25); font-size: .64rem; color: #8f826a; } .dh-foot s { color: #7f7462; }
+    .dh-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(240,201,106,.6); cursor: pointer; font-size: 1.3rem; line-height: 1;
+      color: #1a1206; background: linear-gradient(135deg, #fff1c2, #f0c96a 55%, #c9932f); box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+    .dh-nav.prev { left: -8px; } .dh-nav.next { right: -8px; }
+    .dh-car.at-start .dh-nav.prev, .dh-car.at-end .dh-nav.next { opacity: 0; pointer-events: none; }
+    @media (max-width: 760px) { .dh-s { flex-basis: 76%; } .dh-nav { display: none; } .dh-more span { display: none; } .dh-more { padding: 6px 10px; } }
+    @media (prefers-reduced-motion: reduce) { .dh-shine { animation: none; display: none; } }
     .db-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
     .db-box { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; min-width: 0; }
     /* 종합 TOP 3 시상대 */
@@ -7107,6 +7143,61 @@ const HALL_RECORDS = [
   { k: 'vis',  ico: '👁️', name: '최고 시야점수', v: p => p.vis, f: v => v + '점', rift: true },
   { k: 'taken',ico: '🛡️', name: '최다 받은 피해', v: p => p.taken, f: v => fmtNum(v) }
 ];
+// 🏛️ 대시보드 명예의 전당 (관리자 미리보기): 옆으로 넘겨 보는 금빛 명패
+function hofStripHtml(ms) {
+  ms = ms.slice().sort((a, b) => (a.date || 0) - (b.date || 0));
+  if (!ms.length) return '';
+  const S = [];
+  // 한 판 기록 (경신 이력까지)
+  ['k', 'a', 'kda', 'vis'].forEach(k => {
+    const r = HALL_RECORDS.find(x => x.k === k); if (!r) return;
+    const hist = [];
+    ms.forEach(m => { let b = null; m.players.forEach(p => { const v = r.v(p); if (v > 0 && (!b || v > b.v)) b = { v, p, m }; }); if (b && (!hist.length || b.v > hist[hist.length - 1].v)) hist.push(b); });
+    if (!hist.length) return;
+    const cur = hist[hist.length - 1], prev = hist[hist.length - 2];
+    const f = r.f(cur.v, cur.p), mm = String(f).match(/^([\d.,]+)\s*(.*)$/);
+    S.push({ ico: r.ico, kind: '한 판', lab: r.name, val: mm ? mm[1] : f, unit: mm ? mm[2] : '', extra: r.sub ? r.sub(cur.p) : '', who: cur.p.name, champ: cur.p.champ, m: cur.m,
+      sub: `${champInfo(cur.p.champ).name} · ${hallWhen(cur.m)}`, foot: prev ? `<s>${escapeHtml(prev.p.name)} ${r.f(prev.v, prev.p)}</s> · ${hist.length - 1}번 경신` : '👑 최초 기록 · 아직 아무도 못 깼어요' });
+  });
+  // 누적 기록
+  const G = {};
+  ms.forEach(m => { const bd = matchBadges(m); m.players.forEach((p, i) => { const k = p.puuid || p.name; const x = G[k] || (G[k] = { name: p.name, g: 0, w: 0, mvp: 0, ch: {}, p, m }); x.name = p.name; x.g++; if (p.win) x.w++; if (bd[i] === 'mvp') x.mvp++; const c = x.ch[p.champ] || (x.ch[p.champ] = { n: 0, w: 0, m }); c.n++; if (p.win) c.w++; c.m = m; x.p = p; x.m = m; }); });
+  const all = Object.values(G);
+  const mv = all.filter(x => x.mvp).sort((a, b) => b.mvp - a.mvp || b.w / b.g - a.w / a.g)[0];
+  if (mv) S.push({ ico: '👑', kind: '누적', lab: 'MVP 최다', val: mv.mvp, unit: '회', who: mv.name, champ: mv.p.champ, m: mv.m, sub: `${mv.g}판 · 승률 ${Math.round(mv.w / mv.g * 100)}%`, foot: '가장 많이 MVP를 받은 소환사' });
+  const ma = all.map(x => { const t = Object.entries(x.ch).sort((a, b) => b[1].n - a[1].n || b[1].w - a[1].w)[0]; return { x, c: t[0], n: t[1].n, w: t[1].w, m: t[1].m }; }).sort((a, b) => b.n - a.n || b.w - a.w)[0];
+  if (ma && ma.n >= 3) S.push({ ico: '🛠️', kind: '누적', lab: '장인왕', val: ma.n, unit: '판', who: ma.x.name, champ: ma.c, m: ma.m, sub: `${champInfo(ma.c).name} · ${ma.w}승 ${ma.n - ma.w}패`, foot: '한 챔피언으로 가장 많이 뛴 소환사' });
+  const pent = []; ms.forEach(m => m.players.forEach(p => { if ((p.penta || 0) > 0 || (p.multi || 0) >= 5) pent.push({ m, p }); }));
+  if (pent.length) { const l = pent[pent.length - 1]; S.push({ ico: '🖐️', kind: '순간', lab: '펜타킬', val: pent.length, unit: '번', who: l.p.name, champ: l.p.champ, m: l.m, sub: `최근 · ${champInfo(l.p.champ).name} · ${hallWhen(l.m)}`, foot: '지금까지 나온 펜타킬' }); }
+  const lo = ms.reduce((a, m) => m.len > a.len ? m : a), sh = ms.reduce((a, m) => m.len < a.len ? m : a);
+  const mvpOf = m => { const bd = matchBadges(m), i = Object.keys(bd).find(k => bd[k] === 'mvp'); return i != null ? m.players[+i] : m.players[0]; };
+  [[lo, '⏳', '최장 경기', '끝까지 버틴 가장 긴 판'], [sh, '⚡', '최단 경기', '가장 빨리 끝난 판']].forEach(([m, ico, lab, foot]) => {
+    const p = mvpOf(m); S.push({ ico, kind: '경기', lab, val: fmtLen(m.len), unit: '', who: `${winnerOf(m) === 'blue' ? '🔵 블루' : '🔴 레드'} 승`, plain: true, champ: p.champ, m, sub: `${hallWhen(m)} · MVP ${p.name}`, foot });
+  });
+  if (!S.length) return '';
+  const hallSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M2 10l10-6 10 6"/></svg>';
+  const go = `switchPage('hall', document.querySelector('.nav-hall'))`;
+  return `<div class="db-sec dhof"><div class="db-h dh-h"><span class="dh-ic">🏛️</span><b>명예의 전당</b><span>깨지지 않은 기록 · ${S.length}개 · 옆으로 넘겨 보세요</span>
+      <button class="dh-more" onclick="${go}">${hallSvg}<span>명예의 전당 더 보기</span>›</button></div>
+    <div class="dh-car"><button class="dh-nav prev" onclick="hofMove(-1)" aria-label="이전">‹</button>
+      <div class="dh-track" id="hofTrack">${S.map((x, i) => `<div class="dh-s" style="--d:${(i * .06).toFixed(2)}s"><div class="dh-fr"><div class="dh-card">
+        <div class="dh-bg" style="background-image:url('${x.champ ? splashOf(x.champ) : ''}')"></div><div class="dh-shine"></div>
+        <span class="dh-kind">${x.kind}</span>
+        <div class="dh-medal"><span>${x.ico}</span></div>
+        <div class="dh-lab">${x.lab}</div>
+        <div class="dh-val">${x.val}${x.unit ? `<small>${x.unit}</small>` : ''}${x.extra ? `<em>${x.extra}</em>` : ''}</div>
+        <div class="dh-who">${x.plain ? '' : champIcon(x.m, x.champ)}<b>${escapeHtml(x.who)}</b></div>
+        <div class="dh-sub">${escapeHtml(x.sub)}</div>
+        <div class="dh-foot">${x.foot}</div>
+      </div></div></div>`).join('')}</div>
+      <button class="dh-nav next" onclick="hofMove(1)" aria-label="다음">›</button></div></div>`;
+}
+function hofMove(d) { const t = document.getElementById('hofTrack'); if (!t) return; const s = t.querySelector('.dh-s'); t.scrollBy({ left: d * ((s ? s.offsetWidth : 280) + 14), behavior: 'smooth' }); }
+function hofInit() {
+  const t = document.getElementById('hofTrack'); if (!t) return;
+  const upd = () => { const car = t.parentElement; car.classList.toggle('at-start', t.scrollLeft < 8); car.classList.toggle('at-end', t.scrollLeft + t.clientWidth > t.scrollWidth - 8); };
+  t.addEventListener('scroll', upd, { passive: true }); upd();
+}
 const hallWhen = m => `${fmtDate(m.date).slice(5, 10).replace('.', '/')} · ${gameNo(m)}번째 판`;
 function renderHall() {
   const box = document.getElementById('hallBody');
@@ -7673,7 +7764,8 @@ function renderDashboard() {
   const augTop = Object.entries(AU).sort((a, b) => b[1].g - a[1].g || b[1].w - a[1].w).slice(0, 10);
   const row5 = augTop.length ? `<div class="db-sec"><div class="db-box"><div class="db-h"><b>✨ 인기 증강</b><span>많이 고른 순 · 고른 사람 기준 승률</span></div>
     <div class="aug-grid">${augTop.map(([a, v], i) => `<div class="dl"><span class="dl-n">${i + 1}</span>${augIcon(a, 'big')}<div class="dl-main"><b>${escapeHtml(augInfo(a).name)}</b><small>${v.w}승 ${v.g - v.w}패</small></div><div class="dl-v">${v.g}회<small>승률 ${Math.round(v.w / v.g * 100)}%</small></div></div>`).join('')}</div></div></div>` : '';
-  box.innerHTML = newsCardHtml() + kpi + row2 + row3 + row4 + row5;
+  box.innerHTML = newsCardHtml() + kpi + row2 + (IS_ADMIN && recMode === 'rift' ? hofStripHtml(ms) : '') + row3 + row4 + row5;
+  hofInit();
   initCarousel();
   setTimeout(maybeDeliverNews, 700);
 }
