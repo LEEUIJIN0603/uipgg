@@ -6282,7 +6282,7 @@ const NJ_ENCH = new Set('Karma Lulu Nami Seraphine Milio Renata Zilean Bard Jann
 const njStyle = c => NJ_TANK.has(c) ? '탱커' : NJ_ENCH.has(c) ? '인챈터' : '딜러';
 const NJ_AXES = ['라인전', '영향력', '전투', '성장', '오브젝트', '유틸', '탱킹', '안정성'];
 const NJ_AX = { '라인전': ['lane'], '영향력': ['infl'], '전투': ['dshare', 'kp', 'kda', 'early'], '성장': ['gpm', 'cspm', 'dpg'],
-                '오브젝트': ['bldpm', 'objdpm', 'epic'], '탱킹': ['tshare', 'mitpm'], '안정성': ['stab'] };
+                '오브젝트': ['bldpm', 'objdpm', 'epic'], '탱킹': ['tshare', 'mitpm'], '안정성': ['stab', 'tpd'] };
 const NJ_UT = { '탱커': ['vpm', 'ccpm', 'cwpm', 'wkpm'], '인챈터': ['vpm', 'healpm', 'cwpm', 'wkpm'], '딜러': ['vpm', 'ccpm', 'cwpm', 'wkpm'] };
 const NJ_W = { '딜러':   { '라인전': 20, '영향력': 20, '전투': 15, '성장': 15, '오브젝트': 10, '유틸': 5,  '탱킹': 0,  '안정성': 15 },
                '탱커':   { '라인전': 15, '영향력': 15, '전투': 10, '성장': 5,  '오브젝트': 10, '유틸': 15, '탱킹': 15, '안정성': 15 },
@@ -6318,7 +6318,8 @@ function njGameScores() {
         bldpm: has(p.x, (p.bld || 0) / mins), objdpm: has(p.x4, (p.objd || 0) / mins), epic: has(p.x4, (p.epic || ((p.drg || 0) + (p.bar || 0)))),
         vpm: (p.vis || 0) / mins, ccpm: has(p.x3, (p.cc || 0) / mins), healpm: has(p.x3, (p.heal || 0) / mins), cwpm: (p.cw || 0) / mins, wkpm: has(p.x4, (p.wk || 0) / mins),
         tshare: tt ? p.taken / tt : 0, mitpm: has(p.x, (p.mit || 0) / mins),
-        stab: p.x4 && p.dead != null ? -(p.dead / 60) / mins : -p.d / mins } });       // 안정성: 죽어 있던 시간 비율 (없으면 분당 데스)
+        stab: p.x4 && p.dead != null ? -(p.dead / 60) / mins : -p.d / mins,   // 죽어 있던 시간 비율 (없으면 분당 데스)
+        tpd: (p.taken || 0) / Math.max(1, p.d) } });                           // 데스당 버틴 피해: 맞으면서도 안 죽고 버텼는지       // 안정성: 죽어 있던 시간 비율 (없으면 분당 데스)
     });
   });
   // 같은 라인 전체 판 중 상위 몇 %인지 (백분위)
@@ -6458,7 +6459,7 @@ const NJ_AXD = { '라인전': '맞라인 상대보다 골드 · CS · KDA를 얼
                   '오브젝트': '포탑 철거 · 오브젝트 피해 · 용 · 바론 · 전령 관여',
                   '유틸': '시야 · 제어 와드 · 와드 제거 · 탱커는 CC, 인챈터는 회복·보호막',
                   '탱킹': '팀 받은 피해 비중 · 피해 경감',
-                  '안정성': '얼마나 덜 죽었는지 (죽어 있던 시간 비율)' };
+                  '안정성': '죽어 있던 시간이 짧을수록(후반 데스는 부활이 길어 더 크게 감점) + 맞으면서도 안 죽고 오래 버틸수록 (데스당 버틴 피해)' };
 
 // 관리자 순위 점수 칸: 점수(평균 50) + 8가지 능력 세로 막대 (높을수록 같은 라인 사람들보다 잘함)
 const NJ_SH = { '라인전': '라', '영향력': '영', '전투': '전', '성장': '성', '오브젝트': '오', '유틸': '유', '탱킹': '탱', '안정성': '안' };
