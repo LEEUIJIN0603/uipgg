@@ -1219,7 +1219,8 @@
     @media (prefers-reduced-motion: reduce) { .rk-hint-i, .th-tap { animation: none; } }
     @media (max-width: 760px) { .rk-hint { font-size: .8rem; padding: 10px 12px; } }
     .rk-pos-btn { cursor: pointer; border-radius: 8px; transition: background .15s; } .rk-pos-btn:hover { background: rgba(255,255,255,.06); }
-    .njp-row.ln .njp-t { align-items: center; } .ln-ico { width: 20px; height: 20px; } .njp-row.few { opacity: .65; } .njp-row.none { opacity: .5; border-style: dashed; border-color: #2c3a4e; }
+    .njp-row.ln .njp-t { align-items: center; } .ln-ico { width: 20px; height: 20px; } .njp-row.few { opacity: .65; } .ln-calc { margin-top: 2px !important; font-size: .64rem !important; color: #7f8ea3 !important; } .ln-calc b { color: #c9d3e0; font-weight: 700; }
+    .njp-row.none { opacity: .5; border-style: dashed; border-color: #2c3a4e; }
     .db-avg { color: #f0c96a; font-weight: 700; font-style: normal; }
     .nj-sc { cursor: pointer; border-radius: 8px; padding: 2px 4px; transition: background .15s; } .nj-sc:hover { background: rgba(255,255,255,.06); }
     .nj-pop { display: none; position: fixed; inset: 0; z-index: 1590; background: rgba(2,5,10,.6); align-items: center; justify-content: center; padding: 16px; }
@@ -6329,8 +6330,9 @@ function bestLaneOf(r, laneScore) {
   const most = Object.entries(r.pos).sort((a, b) => b[1] - a[1])[0];
   if (!cand.length) return most ? [most[0], most[1], null] : null;
   const sc = L => {
+    const m = laneScore[r.name + '#' + r.tag]; if (m && m[L] != null) return m[L];   // 라인 점수 = 그 라인 플레이 90% + 그 라인 승률 10%
     if (r.njLane && r.njLane[L]) { const a = r.njLane[L]; return (a.reduce((t, x) => t + x, 0) + 5 * 3) / (a.length + 3) * 10; }
-    const m = laneScore[r.name + '#' + r.tag]; return m && m[L] != null ? m[L] : null;
+    return null;
   };
   const best = cand.map(([L, n]) => [L, n, sc(L)]).sort((a, b) => (b[2] ?? -1) - (a[2] ?? -1) || b[1] - a[1])[0];
   return best;
@@ -6384,14 +6386,15 @@ const NJ_AXD = { '라인전': '맞라인 상대보다 골드 · CS · KDA를 얼
 
 // 관리자 순위 점수 칸: 점수(평균 50) + 8가지 능력 세로 막대 (높을수록 같은 라인 사람들보다 잘함)
 const NJ_SH = { '라인전': '라', '영향력': '영', '전투': '전', '성장': '성', '오브젝트': '오', '유틸': '유', '탱킹': '탱', '안정성': '안' };
-let _njPopRows = [], _lnRec = {};
+let _njPopRows = [], _lnRec = {}, _lnNj = {};
 // 주 라인을 누르면: 라인별 판수 · 전적 · 점수 (같은 라인끼리 비교한 플레이 점수, 평균 50)
 function openLaneScores(i) {
   const r = _njPopRows[i]; if (!r) return;
-  const key = r.name + '#' + r.tag, rec = _lnRec[key] || {}, main = bestLaneOf(r, {});
+  const key = r.name + '#' + r.tag, rec = _lnRec[key] || {}, nj = _lnNj[key] || {}, main = bestLaneOf(r, { [key]: Object.fromEntries(Object.entries(nj).map(([L, v]) => [L, v.score])) });
   const lanes = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'].map(L => {
-    const a = r.njLane && r.njLane[L], sc = a && a.length ? (a.reduce((t, x) => t + x, 0) + 5 * 3) / (a.length + 3) * 10 : null;
-    return { L, n: (r.pos && r.pos[L]) || 0, sc, rec: rec[L] };
+    const a = r.njLane && r.njLane[L], raw = a && a.length ? a.reduce((t, x) => t + x, 0) / a.length * 10 : null;
+    const v = nj[L], sc = v ? v.score : null;
+    return { L, n: (r.pos && r.pos[L]) || 0, sc, raw, play: v ? v.play * 10 : null, rec: rec[L] || (v ? { w: v.w, g: v.g } : null) };
   });   // 탑 → 정글 → 미드 → 원딜 → 서폿 순서
   let el = document.getElementById('njLn');
   if (!el) { el = document.createElement('div'); el.id = 'njLn'; el.className = 'nj-pop'; el.onclick = e => { if (e.target === el) closeLaneScores(); }; document.body.appendChild(el); }
@@ -6402,8 +6405,9 @@ function openLaneScores(i) {
       return `<div class="njp-row ln${isMain ? ' best' : ''}${few ? ' few' : ''}"><div class="njp-t">${ICONS[x.L] ? `<img class="ln-ico" src="${ICONS[x.L]}" alt="" onerror="this.remove()">` : ''}<b>${POS_KO[x.L]}</b>${isMain ? '<i>주 라인</i>' : ''}
         <span class="njp-sc">${x.sc == null ? '기록 없음' : `<em>${x.sc.toFixed(1)}</em>점`}</span></div>
         <div class="njp-bar"><i style="width:${Math.max(0, Math.min(100, x.sc ?? 0))}%;background:${isMain ? '#f0c96a' : '#7f8ea3'}"></i><u></u></div>
-        <p>${x.n}판${x.rec ? ` · ${x.rec.w}승 ${x.rec.g - x.rec.w}패 (승률 ${Math.round(x.rec.w / x.rec.g * 100)}%)` : ''}${few ? ' · 1판이라 주 라인 후보에서 빠져요' : ''}</p></div>`; }).join('')}</div>
-    <div class="njp-f">주 라인은 <b>2판 이상</b> 뛴 라인 중 점수가 가장 높은 라인이에요 · 판수가 적으면 평균 쪽으로 당겨서 봐요 · 가운데 선이 평균 50점</div></div>`;
+        <p>${x.n}판${x.rec ? ` · ${x.rec.w}승 ${x.rec.g - x.rec.w}패 (승률 ${Math.round(x.rec.w / x.rec.g * 100)}%)` : ''}${few ? ' · 1판이라 주 라인 후보에서 빠져요' : ''}</p>
+        ${x.raw != null && x.play != null ? `<p class="ln-calc">플레이 실제 평균 <b>${x.raw.toFixed(1)}</b>${Math.abs(x.play - x.raw) >= 0.05 ? ` → 판수가 적어서 <b>${x.play.toFixed(1)}</b>으로 계산` : ''} · 여기에 이 라인 승률 10% 반영 → <b>${x.sc.toFixed(1)}</b></p>` : ''}</div>`; }).join('')}</div>
+    <div class="njp-f">라인 점수 = <b>그 라인 플레이 90% + 그 라인 승률 10%</b> · 판수가 적으면 평균 쪽으로 당겨서 봐요<br>주 라인은 <b>2판 이상</b> 뛴 라인 중 점수가 가장 높은 라인이에요 · 가운데 선이 평균 50점</div></div>`;
   el.classList.add('open');
   layerOpen('njLn', () => closeLaneScores(true));
 }
@@ -6488,10 +6492,11 @@ function renderRank() {
   const showVis = recMode === 'rift';
   // 주 라인 = 라인별 점수가 가장 높은 라인 (2판 이상 뛴 라인 중 · 없으면 가장 많이 간 라인)
   const laneScore = {};
+  _lnNj = {};
   const laneRec = {};   // 라인별 전적 (주 라인 눌렀을 때)
   if (showPos) ['TOP', 'JGL', 'MID', 'BOT', 'SPT'].forEach(L => rankRowsFor(L).forEach(x => { (laneRec[x.name + '#' + x.tag] = laneRec[x.name + '#' + x.tag] || {})[L] = { w: x.w, g: x.g }; }));
   _lnRec = laneRec;
-  if (showPos && !NJ_ON) ['TOP', 'JGL', 'MID', 'BOT', 'SPT'].forEach(L => rankRowsFor(L).forEach(x => { (laneScore[x.name + '#' + x.tag] = laneScore[x.name + '#' + x.tag] || {})[L] = x.score; }));
+  if (showPos) ['TOP', 'JGL', 'MID', 'BOT', 'SPT'].forEach(L => rankRowsFor(L, { nj: NJ_ON }).forEach(x => { (laneScore[x.name + '#' + x.tag] = laneScore[x.name + '#' + x.tag] || {})[L] = x.score; if (NJ_ON) ((_lnNj[x.name + '#' + x.tag] = _lnNj[x.name + '#' + x.tag] || {})[L] = { score: x.score, play: x.play, w: x.w, g: x.g }); }));
   const wTxt = w => Object.entries(w).map(([k, v]) => `${SCORE_LABEL[k]} ${v}%`).join(' + ');
   const LANE_WHY = { TOP: '라인전 성장(분당 CS)도 봐요', MID: '라인전 성장(분당 CS)도 봐요', BOT: '라인전 성장(분당 CS)도 봐요',
                      JGL: '갱킹·합류가 중요해서 킬관여 비중을 높였어요', SPT: '딜이 적은 역할이라 딜량 대신 분당 시야점수를 봐요' };
