@@ -1447,7 +1447,7 @@
     .dh-s { animation: none !important; }
     @media (max-width: 760px) { .dh-s { flex-basis: 240px !important; } }
     .dh-sash.cum { background: linear-gradient(180deg, #f6d77d, #c9932f); } .dh-sash.cum span { color: #2a1a06; text-shadow: none; }
-    /* 명예의 전당 메뉴 명패도 같은 장식 (관리자 미리보기) */
+    /* 명예의 전당 메뉴 명패도 같은 장식 */
     .hx-pl.fx { background-size: 300% 300%; animation: tcDeal .7s cubic-bezier(.2,.9,.3,1.2) both, dhBorder 6s linear infinite; box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 22px rgba(240,201,106,.25); }
     .hx-pl.fx .hx-pl-in { padding-top: 40px; }
     .hx-pl.fx .hx-pl-lab.dh-rib { display: flex; align-self: center; letter-spacing: 0; margin: 4px auto 8px; }
@@ -7180,7 +7180,7 @@ const HALL_RECORDS = [
   { k: 'vis',  ico: '👁️', name: '최고 시야점수', v: p => p.vis, f: v => v + '점', rift: true },
   { k: 'taken',ico: '🛡️', name: '최다 받은 피해', v: p => p.taken, f: v => fmtNum(v) }
 ];
-// 🏛️ 대시보드 명예의 전당 (관리자 미리보기): 옆으로 넘겨 보는 금빛 명패
+// 🏛️ 대시보드 명예의 전당: 옆으로 넘겨 보는 금빛 명패
 function hofStripHtml(ms) {
   ms = ms.slice().sort((a, b) => (a.date || 0) - (b.date || 0));
   if (!ms.length) return '';
@@ -7295,9 +7295,8 @@ function _renderHall(box) {
   const prevTxt = (r, hist) => { const prev = hist[hist.length - 2]; return prev ? `<s>${escapeHtml(prev.p.name)} ${r.f(prev.v, prev.p)}</s> <em>${hist.length - 1}번 경신</em>` : '<span class="hx-first">👑 최초 기록 · 아직 깨진 적 없음</span>'; };
   const plaque = ({ r, hist }, i) => {
     const cur = hist[hist.length - 1];
-    return `<div class="hx-pl${IS_ADMIN ? ' fx' : ''}" style="animation-delay:${(i * .07).toFixed(2)}s"><div class="hx-pl-in">
-      <div class="hx-medal"><span>${r.ico}</span></div>${IS_ADMIN ? `<div class="dh-sash"><span>한 판</span></div>${dhStars(i)}<div class="hx-pl-lab dh-rib"><span>${r.name}</span></div>` : `<span class="hx-kind">한 판</span>
-      <div class="hx-pl-lab">${r.name}</div>`}
+    return `<div class="hx-pl fx" style="animation-delay:${(i * .07).toFixed(2)}s"><div class="hx-pl-in">
+      <div class="hx-medal"><span>${r.ico}</span></div><div class="dh-sash"><span>한 판</span></div>${dhStars(i)}<div class="hx-pl-lab dh-rib"><span>${r.name}</span></div>
       <div class="hx-pl-val">${hallNum(r.f(cur.v, cur.p))}${r.sub ? `<small>${r.sub(cur.p)}</small>` : ''}</div>
       <div class="hx-pl-who">${champIcon(cur.m, cur.p.champ)}<b>${escapeHtml(cur.p.name)}</b></div>
       <div class="hx-pl-when">${escapeHtml(champInfo(cur.p.champ).name)} · ${hallWhen(cur.m)}</div>
@@ -7330,9 +7329,8 @@ function _renderHall(box) {
     const mx = w[0][key], nx = Object.values(G).filter(x => x[key] > 0 && x[key] < mx).sort((a, b) => b[key] - a[key]);
     const r2 = nx.length ? nx.filter(x => x[key] === nx[0][key]) : [];
     const note = (cond ? `${cond} · ` : '') + (r2.length ? `${w.length > 1 ? '다음' : '2위'} ${r2.slice(0, 2).map(x => escapeHtml(x.name)).join(', ')}${r2.length > 2 ? ` 외 ${r2.length - 2}명` : ''} <b>${fmt(nx[0][key]).replace(/<[^>]+>/g, '')}</b>` : '아직 따라오는 사람이 없어요');
-    return `<div class="hx-pl cum${IS_ADMIN ? ' fx' : ''}" style="animation-delay:${(i * .07).toFixed(2)}s"><div class="hx-pl-in">
-      <div class="hx-medal"><span>${ico}</span></div>${IS_ADMIN ? `<div class="dh-sash cum"><span>누적</span></div>${dhStars(i + 3)}<div class="hx-pl-lab dh-rib"><span>${name}</span></div>` : `<span class="hx-kind cum">누적</span>
-      <div class="hx-pl-lab">${name}</div>`}
+    return `<div class="hx-pl cum fx" style="animation-delay:${(i * .07).toFixed(2)}s"><div class="hx-pl-in">
+      <div class="hx-medal"><span>${ico}</span></div><div class="dh-sash cum"><span>누적</span></div>${dhStars(i + 3)}<div class="hx-pl-lab dh-rib"><span>${name}</span></div>
       <div class="hx-pl-val">${fmt(w[0][key])}${w.length > 1 ? `<small>${w.length}명 공동 1위</small>` : ''}${(() => {
         const tb = { mainK: ['mainN', '판', '승률'], mvpK: ['mvp', '회', '승률'], aceK: ['ace', '회', '패배 수'] }[key]; if (!tb) return '';
         const same = Object.values(G).filter(x => x[tb[0]] === w[0][tb[0]]).length;
@@ -7827,7 +7825,7 @@ function renderDashboard() {
   const augTop = Object.entries(AU).sort((a, b) => b[1].g - a[1].g || b[1].w - a[1].w).slice(0, 10);
   const row5 = augTop.length ? `<div class="db-sec"><div class="db-box"><div class="db-h"><b>✨ 인기 증강</b><span>많이 고른 순 · 고른 사람 기준 승률</span></div>
     <div class="aug-grid">${augTop.map(([a, v], i) => `<div class="dl"><span class="dl-n">${i + 1}</span>${augIcon(a, 'big')}<div class="dl-main"><b>${escapeHtml(augInfo(a).name)}</b><small>${v.w}승 ${v.g - v.w}패</small></div><div class="dl-v">${v.g}회<small>승률 ${Math.round(v.w / v.g * 100)}%</small></div></div>`).join('')}</div></div></div>` : '';
-  box.innerHTML = (recMode === 'rift' ? newsCardHtml() : '') + kpi + row2 + (IS_ADMIN && recMode === 'rift' ? hofStripHtml(ms) : '') + row3 + row4 + row5;
+  box.innerHTML = (recMode === 'rift' ? newsCardHtml() : '') + kpi + row2 + (recMode === 'rift' ? hofStripHtml(ms) : '') + row3 + row4 + row5;
   hofInit();
   initCarousel();
   setTimeout(maybeDeliverNews, 700);
