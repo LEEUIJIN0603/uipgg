@@ -7047,34 +7047,27 @@ const TITLES = [
   { k: 'duoBest',  ico: '🤝', name: '최고의 듀오', desc: '같은 팀일 때 승률이 가장 높은 2인', duo: 'best' },
   { k: 'duoWorst', ico: '💣', name: '최악의 듀오', desc: '같은 팀일 때 승률이 가장 낮은 2인', duo: 'worst' },
   { k: 'ej',     ico: '🌲', name: '카나비 정신',     desc: '상대 정글 몬스터를 가장 많이 뺏어 먹음 (판당)', rift: true, v: r => r.xg ? r.ej / r.xg : null, f: v => v.toFixed(1) + '마리/판' },
-  { k: 'eff',    ico: '🏷️', name: '가성비 KING',     desc: '골드 1당 챔피언 피해량 1위', v: r => r.gold ? r.dmg / r.gold : null, f: v => v.toFixed(2) + ' 딜/골드' },
-  { k: 'early',  ico: '🌅', name: '초반 캐리형',     desc: '15분 전 킬관여(킬+어시) 판당 1위', v: r => r.xg ? r.early / r.xg : null, f: v => v.toFixed(1) + '회/판' },
-  { k: 'vis',    ico: '👁️', name: '천리안',          desc: '분당 시야점수 1위', rift: true, v: r => r.vis / r.mins, f: v => v.toFixed(2) + '/분' },
-  { k: 'cwbuy',  ico: '🛒', name: '제어 와드 큰손',   desc: '제어 와드 구매가 판당 가장 많음', rift: true, v: r => r.cw / r.g, f: v => v.toFixed(1) + '개/판' },
+  { k: 'vis',    ico: '👁️', name: '천리안',          desc: '분당 시야점수 1위 (제어 와드 · 와드 설치 포함)', rift: true, v: r => r.vis / r.mins, f: v => v.toFixed(2) + '/분' },
   { k: 'nocw',   ico: '🚫', name: '와드 한 개도 아까워', desc: '제어 와드 구매가 판당 가장 적음', low: true, rift: true, v: r => r.cw / r.g, f: v => v.toFixed(2) + '개/판' },
   { k: 'omw',    ico: '🏃', name: '금방 가요~',       desc: "'가는 중' 핑을 가장 많이 찍음 (판당)", v: r => r.xg ? r.omw / r.xg : null, f: v => v.toFixed(1) + '회/판' },
   { k: 'multi',  ico: '🎯', name: '최다 멀티킬',      desc: '더블킬 이상 멀티킬 총 횟수 1위', v: r => r.xg ? r.multiCnt : null, f: v => v + '회' },
-  { k: 'bld',    ico: '🏚️', name: '철거반장',         desc: '건물 피해량 판당 1위', v: r => r.xg ? r.bld / r.xg : null, f: v => fmtNum(Math.round(v)) + '/판' },
-  { k: 'apm',    ico: '⚡', name: '손은 눈보다 빠르지', desc: '분당 스킬 사용 횟수 1위', v: r => r.xmins ? r.casts / r.xmins : null, f: v => v.toFixed(1) + '회/분' },
   { k: 'pot',    ico: '💊', name: '포션 중독자',      desc: '물약 · 엘릭서 등 소모품 구매 판당 1위 (제어 와드 제외)', v: r => r.xg ? r.cons / r.xg : null, f: v => v.toFixed(1) + '개/판' },
   { k: 'roller', ico: '🎢', name: '롤러코스터',       desc: '판마다 KDA 기복이 가장 큼', v: r => stdev(r.kdas), f: v => '기복 ' + v.toFixed(2) },
-  { k: 'river',  ico: '🌊', name: '흐르는 강물처럼',   desc: '판마다 KDA가 가장 꾸준함', low: true, v: r => stdev(r.kdas), f: v => '기복 ' + v.toFixed(2) },
-  { k: 'carry',  ico: '💪', name: '내가 캐리한다',    desc: '팀 내 딜 비중 평균 1위', v: r => r.dshare / r.g, f: v => '딜 비중 ' + pctFmt(v) },
   { k: 'ksteal', ico: '🧹', name: '막타 도둑',        desc: '킬관여 중 킬 비중이 가장 높음 (어시보다 킬)', v: r => r.ka >= 10 ? r.k / r.ka : null, f: v => '킬 비중 ' + pctFmt(v) },
-  { k: 'angel',  ico: '😇', name: '남 좋은 일만',      desc: '킬관여 중 어시 비중이 가장 높음 (킬은 양보)', v: r => r.ka >= 10 ? r.a / r.ka : null, f: v => '어시 비중 ' + pctFmt(v) },
   { k: 'lucky',  ico: '🎲', name: '럭키 가이',        desc: '질 거라고 예측된 팀으로 이긴 횟수 1위', rift: true, v: r => r.lucky, f: v => v + '번' },
   { k: 'qping',  ico: '❓', name: '물음표 살인마',     desc: "'?' 핑을 가장 많이 찍음 (판당)", v: r => r.x3g ? r.qping / r.x3g : null, f: v => v.toFixed(1) + '회/판' },
-  { k: 'healer', ico: '💚', name: '팀 힐러',           desc: '아군 회복 + 보호막 양 1위 (판당)', v: r => r.x3g ? r.heal / r.x3g : null, f: v => fmtNum(Math.round(v)) + '/판' },
   // ── 명예의 전당에서 옮겨 온 기록 (한 판 최고 기록 · 누적 기록) ──
   { k: 'hk',    ico: '⚔️', name: '한 판 최다 킬',     desc: '한 판에 가장 많은 킬을 기록', any: true, v: r => r.best.k ? r.best.k.v : null, f: v => v + '킬', txt: (r, v) => `${v}킬 · ${champInfo(r.best.k.p.champ).name} · ${hallWhen(r.best.k.m)}` },
-  { k: 'ha',    ico: '🤝', name: '한 판 최다 어시스트', desc: '한 판에 가장 많은 어시스트를 기록', any: true, v: r => r.best.a ? r.best.a.v : null, f: v => v + '어시', txt: (r, v) => `${v}어시 · ${champInfo(r.best.a.p.champ).name} · ${hallWhen(r.best.a.m)}` },
   { k: 'hkda',  ico: '🎯', name: '한 판 최고 KDA',    desc: '한 판 KDA 최고 (노데스는 Perfect)', any: true, v: r => r.best.kda ? r.best.kda.v : null, f: v => v >= 1000 ? 'Perfect ' + (v - 1000) : v.toFixed(2), txt: (r, v) => { const b = r.best.kda; return `${v >= 1000 ? 'Perfect' : v.toFixed(2)} (${b.p.k}/${b.p.d}/${b.p.a}) · ${champInfo(b.p.champ).name} · ${hallWhen(b.m)}`; } },
   { k: 'attend', ico: '😎', name: '프로참석러',       desc: '내전에 가장 많은 날 참석', any: true, v: r => r.days.size, f: v => v + '일', txt: (r, v) => `${v}일 · 총 ${r.g}판 참가` },
   { k: 'kpg',   ico: '🔪', name: '평균 킬왕',         desc: '판당 평균 킬 1위', v: r => r.k / r.g, f: v => v.toFixed(1) + '킬/판', txt: (r, v) => `${v.toFixed(1)}킬/판 · ${r.g}판 동안 총 ${r.k}킬` },
   { k: 'main',  ico: '🛠️', name: '장인왕',            desc: '한 챔피언으로 가장 많이 뛴 소환사', any: true, v: r => r.champCnt[r.mainChamp] + (r.mainW || 0) / 1000, f: v => Math.floor(v) + '판', tk: v => v.toFixed(4), txt: (r, v) => `${champInfo(r.mainChamp).name}로 ${Math.floor(v)}판 · ${r.mainW}승 ${Math.floor(v) - r.mainW}패` },
-  { k: 'pool',  ico: '🌈', name: '챔프 부자',          desc: '가장 많은 챔피언을 플레이', any: true, v: r => r.champs.size, f: v => v + '챔프', txt: (r, v) => `${v}챔프 · ${r.g}판 동안` },
+  { k: 'pool',  ico: '🦎', name: '카멜레온',          desc: '가장 많은 챔피언을 플레이 (매판 변신)', any: true, v: r => r.champs.size, f: v => v + '챔프', txt: (r, v) => `${v}챔프 · ${r.g}판 동안` },
   { k: 'mvpc',  ico: '👑', name: '누적 MVP',          desc: 'MVP를 가장 많이 받은 소환사 (같으면 승률 높은 쪽)', any: true, v: r => r.mvp ? r.mvp + r.w / r.g / 10 : null, f: v => Math.floor(v) + '회', tk: v => v.toFixed(6), txt: (r, v) => `${Math.floor(v)}회 · ${r.g}판 ${r.w}승 · 승률 ${Math.round(r.w / r.g * 100)}%` },
   { k: 'acec',  ico: '🛡️', name: '누적 ACE',          desc: '진 팀에서 가장 잘한 ACE를 가장 많이 받은 소환사', any: true, v: r => r.ace ? r.ace + (r.g - r.w) / 1000 : null, f: v => Math.floor(v) + '회', tk: v => v.toFixed(4), txt: (r, v) => `${Math.floor(v)}회 · ${r.g - r.w}패 중 ACE` },
+  // ── 불명예의 전당에서 옮겨 온 기록 ──
+  { k: 'hd',    ico: '💀', name: '부활 대기실 VIP',   desc: '한 판에 가장 많이 죽음', any: true, v: r => r.best.d ? r.best.d.v : null, f: v => v + '데스', txt: (r, v) => { const b = r.best.d; return `${v}데스 (${b.p.k}/${b.p.d}/${b.p.a}) · ${champInfo(b.p.champ).name} · ${hallWhen(b.m)}`; } },
+  { k: 'gg',    ico: '🏳️', name: '칼퇴 요정',          desc: '항복한 팀에 가장 많이 있었음 (빨리 퇴근)', any: true, v: r => r.gg ? r.gg + r.gg / r.g / 10 : null, f: v => Math.floor(v) + '번', tk: v => v.toFixed(6), txt: (r, v) => `항복 ${Math.floor(v)}번 · ${r.g}판 중 ${Math.round(Math.floor(v) / r.g * 100)}%` },
 ];
 // 칭호 계산 기준 (화면에 같이 표시)
 const TITLE_BASIS = {
@@ -7082,7 +7075,7 @@ const TITLE_BASIS = {
   cs: '분당 평균', gold: '분당 평균', vis: '분당 평균', apm: '분당 평균', tank: '분당 평균', rock: '분당 평균',
   eff: '골드 대비', carry: '평균 비중', bus: '평균 비중', lost: '평균 비율', duoBest: '함께한 판 승률', duoWorst: '함께한 판 승률',
   ksteal: '킬관여 비율', angel: '킬관여 비율', lucky: '누적 합계', zombie: '판당 6데스 이상', qping: '판당 평균', nag: '판당 평균', flash: '판당 평균', ccking: '판당 평균', healer: '판당 평균',
-  multi: '누적 합계', pool: '누적 합계', attend: '누적 합계', hk: '한 판 최고', ha: '한 판 최고', hkda: '한 판 최고', kpg: '판당 평균', main: '누적 합계', mvpc: '누적 합계', acec: '누적 합계', roller: '판별 기복', river: '판별 기복'
+  multi: '누적 합계', pool: '누적 합계', attend: '누적 합계', hk: '한 판 최고', hd: '한 판 최고', gg: '누적 합계', hkda: '한 판 최고', kpg: '판당 평균', main: '누적 합계', mvpc: '누적 합계', acec: '누적 합계', roller: '판별 기복', river: '판별 기복'
 };
 const titleBasis = t => TITLE_BASIS[t.k] || '';
 function titleStats() {
@@ -7097,7 +7090,7 @@ function titleStats() {
       const r = P[key] || (P[key] = { key, g: 0, w: 0, k: 0, d: 0, a: 0, dmg: 0, gold: 0, cs: 0, vis: 0, cw: 0, taken: 0, mins: 0, ka: 0, tk: 0,
         dshare: 0, wshare: 0, kdas: [], res: [], champs: new Set(), champCnt: {},
         xg: 0, xmins: 0, ej: 0, early: 0, omw: 0, multiCnt: 0, bld: 0, wp: 0, casts: 0, cons: 0, mdmg: 0, mit: 0,
-        x3g: 0, x3mins: 0, qping: 0, nag: 0, flash: 0, cc: 0, heal: 0, lucky: 0, days: new Set(), mvp: 0, ace: 0, best: {}, champW: {} });
+        x3g: 0, x3mins: 0, qping: 0, nag: 0, flash: 0, cc: 0, heal: 0, lucky: 0, days: new Set(), mvp: 0, ace: 0, best: {}, champW: {}, gg: 0 });
       r.name = p.name; r.tag = p.tag; r.lastM = m;
       r.g++; if (p.win) r.w++;
       r.k += p.k; r.d += p.d; r.a += p.a; r.dmg += p.dmg; r.gold += p.gold; r.cs += p.cs; r.vis += p.vis; r.cw += p.cw || 0; r.taken += p.taken || 0; r.mins += mins;
@@ -7107,7 +7100,8 @@ function titleStats() {
       r.kdas.push(Math.min(15, (p.k + p.a) / Math.max(1, p.d))); r.res.push(p.win);
       r.champs.add(p.champ); r.champCnt[p.champ] = (r.champCnt[p.champ] || 0) + 1;
       r.days.add(day); if (bd[pi] === 'mvp') r.mvp++; if (bd[pi] === 'ace') r.ace++; if (p.win) r.champW[p.champ] = (r.champW[p.champ] || 0) + 1;
-      ['k', 'a', 'kda'].forEach(hk => { const R = HALL_RECORDS.find(x => x.k === hk), v = R.v(p); if (v > 0 && (!r.best[hk] || v > r.best[hk].v)) r.best[hk] = { v, p, m }; });   // 한 판 최고 (먼저 세운 기록 유지)
+      ['k', 'a', 'kda'].forEach(hk => { const R = HALL_RECORDS.find(x => x.k === hk), v = R.v(p); if (v > 0 && (!r.best[hk] || v > r.best[hk].v)) r.best[hk] = { v, p, m }; });
+      if (p.d > 0 && (!r.best.d || p.d > r.best.d.v)) r.best.d = { v: p.d, p, m }; if (m.surrender && !p.win) r.gg++;   // 한 판 최고 (먼저 세운 기록 유지)
       if (p.x) {
         r.xg++; r.xmins += mins;
         r.ej += p.ej; r.early += p.early; r.omw += p.omw; r.multiCnt += p.dbl + p.tri + p.quad + p.penta;
@@ -7366,9 +7360,6 @@ function _renderHall(box) {
     + careerPlaque('👑', '누적 MVP', 'mvpK', v => `${Math.floor(v / 1e6)}<span class="u">회</span>`, x => `${x.g}판 ${x.w}승 · 승률 ${Math.round(x.w / x.g * 100)}%`, n0 + 4)
     + careerPlaque('🛡️', '누적 ACE', 'aceK', v => `${Math.floor(v / 1e6)}<span class="u">회</span>`, x => `${x.g}판 ${x.g - x.w}패 중 ACE`, n0 + 5);
   box.innerHTML = `<div class="hof-top">${memberBoard('w')}${memberBoard('l')}</div>
-  <div class="hx-jump"><button class="sh" onclick="document.getElementById('hxShame').scrollIntoView({behavior:'smooth'})">💀 불명예의 전당</button></div>
-  <div class="hs-div"><span>⬇ 그리고… 잊고 싶은 기록들</span></div>
-  ${shameHtml(ms, retro)}
   <div class="gx" id="hxMoments">
     <div class="gx-hero"><span>✦ MATCH MOMENTS ✦</span><b>경기 업적</b><small>한 판 한 판에서 나온 빛나는 순간</small></div>
     <div class="gx-sub good">🌟 빛나는 순간</div>
