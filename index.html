@@ -1416,6 +1416,27 @@
     .dh-car.at-start .dh-nav.prev, .dh-car.at-end .dh-nav.next { opacity: 0; pointer-events: none; }
     @media (max-width: 760px) { .dh-s { flex-basis: 76%; } .dh-nav { display: none; } .dh-more span { display: none; } .dh-more { padding: 6px 10px; } }
     @media (prefers-reduced-motion: reduce) { .dh-shine { animation: none; display: none; } }
+    /* 리본 · 반짝임 */
+    .dh-fr { background-size: 300% 300% !important; animation: dhBorder 6s linear infinite; }
+    @keyframes dhBorder { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    .dh-s:hover .dh-fr { box-shadow: 0 12px 32px rgba(0,0,0,.5), 0 0 34px rgba(240,201,106,.45); }
+    .dh-sash { position: absolute; top: 14px; right: -34px; width: 120px; transform: rotate(45deg); text-align: center; z-index: 2;
+      background: linear-gradient(180deg, #e04848, #9c1f2a); border-top: 1.5px solid #f6d77d; border-bottom: 1.5px solid #f6d77d; box-shadow: 0 3px 8px rgba(0,0,0,.45); }
+    .dh-sash span { display: block; font-size: .6rem; font-weight: 900; letter-spacing: .14em; color: #fff4d0; padding: 2px 0; text-shadow: 0 1px 1px rgba(0,0,0,.4); }
+    .dh-rib { position: relative; display: inline-block; margin: 8px 0 0; padding: 0 18px; height: 24px; line-height: 24px; z-index: 1;
+      background: linear-gradient(180deg, #c62f3a, #8a1622); border-top: 1.5px solid #f6d77d; border-bottom: 1.5px solid #f6d77d; box-shadow: 0 4px 10px rgba(0,0,0,.4); }
+    .dh-rib::before, .dh-rib::after { content: ''; position: absolute; top: 5px; width: 16px; height: 24px; z-index: -1; background: #6d0f19; border-top: 1.5px solid #c9a14e; border-bottom: 1.5px solid #c9a14e; }
+    .dh-rib::before { left: -12px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 35% 50%); }
+    .dh-rib::after { right: -12px; clip-path: polygon(0 0, 100% 0, 65% 50%, 100% 100%, 0 100%); }
+    .dh-rib span { font-size: .74rem; font-weight: 900; letter-spacing: .14em; color: #fff4d0; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+    .dh-star { position: absolute; width: 10px; height: 10px; pointer-events: none; opacity: 0; z-index: 1;
+      background: radial-gradient(circle, #fff 0 1.5px, transparent 2px), conic-gradient(from 0deg, transparent 0 40deg, #ffe9a8 45deg, transparent 50deg 130deg, #ffe9a8 135deg, transparent 140deg 220deg, #ffe9a8 225deg, transparent 230deg 310deg, #ffe9a8 315deg, transparent 320deg);
+      border-radius: 50%; animation: dhTwinkle 3.2s ease-in-out infinite; filter: drop-shadow(0 0 4px rgba(255,230,160,.9)); }
+    @keyframes dhTwinkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 45% { opacity: 1; transform: scale(1.15) rotate(45deg); } 60% { opacity: .8; transform: scale(.9) rotate(60deg); } }
+    .dh-medal { animation: dhMedal 2.8s ease-in-out infinite; }
+    @keyframes dhMedal { 0%, 100% { box-shadow: 0 4px 12px rgba(240,201,106,.45); } 50% { box-shadow: 0 4px 22px rgba(255,225,140,.95); } }
+    .dh-shine { background: linear-gradient(105deg, transparent 40%, rgba(255,240,190,.32) 50%, transparent 60%) !important; animation-duration: 3.6s !important; }
+    @media (prefers-reduced-motion: reduce) { .dh-fr, .dh-star, .dh-medal { animation: none; } .dh-star { opacity: .8; } }
     .db-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
     .db-box { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; min-width: 0; }
     /* 종합 TOP 3 시상대 */
@@ -7182,9 +7203,9 @@ function hofStripHtml(ms) {
     <div class="dh-car"><button class="dh-nav prev" onclick="hofMove(-1)" aria-label="이전">‹</button>
       <div class="dh-track" id="hofTrack">${S.map((x, i) => `<div class="dh-s" style="--d:${(i * .06).toFixed(2)}s"><div class="dh-fr"><div class="dh-card">
         <div class="dh-bg" style="background-image:url('${x.champ ? splashOf(x.champ) : ''}')"></div><div class="dh-shine"></div>
-        <span class="dh-kind">${x.kind}</span>
+        <div class="dh-sash"><span>${x.kind}</span></div>${[[12,30,0],[84,22,.8],[18,62,1.6],[88,58,.4],[50,14,2.2],[30,84,1.2],[74,80,2.8]].map(([l, t, d]) => `<i class="dh-star" style="left:${l}%;top:${t}%;animation-delay:${d + i * .3}s"></i>`).join('')}
         <div class="dh-medal"><span>${x.ico}</span></div>
-        <div class="dh-lab">${x.lab}</div>
+        <div class="dh-rib"><span>${x.lab}</span></div>
         <div class="dh-val">${x.val}${x.unit ? `<small>${x.unit}</small>` : ''}${x.extra ? `<em>${x.extra}</em>` : ''}</div>
         <div class="dh-who">${x.plain ? '' : champIcon(x.m, x.champ)}<b>${escapeHtml(x.who)}</b></div>
         <div class="dh-sub">${escapeHtml(x.sub)}</div>
