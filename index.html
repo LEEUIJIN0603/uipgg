@@ -1207,6 +1207,17 @@
     .nj-sc-t b { font: 700 1.1rem 'Rajdhani', sans-serif; color: var(--text-bright); }
     .nj-sc-t small { font-size: .6rem; color: #8a97a8; }
     .nj-sc.out { opacity: .6; }
+    .rk-hint { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 11px 16px; border-radius: 12px;
+      background: linear-gradient(90deg, rgba(240,201,106,.22), rgba(240,201,106,.06)); border: 1px solid rgba(240,201,106,.55); border-left: 4px solid #f0c96a;
+      box-shadow: 0 0 18px rgba(240,201,106,.12); font-size: .86rem; color: #e6ebf2; }
+    .rk-hint b { color: #ffd77a; } .rk-hint em { font-style: normal; font-weight: 700; color: #fff; text-decoration: underline; text-decoration-color: rgba(240,201,106,.6); text-underline-offset: 3px; }
+    .rk-hint-i { font-size: 1.25rem; animation: tapHint 1.4s ease-in-out infinite; display: inline-block; }
+    @keyframes tapHint { 0%, 100% { transform: translateY(0) scale(1); } 45% { transform: translateY(3px) scale(.88); } }
+    .rs-ln { color: #ffd77a !important; font-weight: 700; border-bottom: 1px dashed rgba(240,201,106,.7); cursor: pointer; }
+    .th-tap { display: block; width: max-content; margin: 3px auto 0; font-size: .6rem; font-weight: 700; letter-spacing: 0; color: #1a1206; background: #f0c96a; border-radius: 999px; padding: 1px 7px; box-shadow: 0 0 8px rgba(240,201,106,.5); animation: thPulse 1.8s ease-in-out infinite; }
+    @keyframes thPulse { 0%, 100% { box-shadow: 0 0 4px rgba(240,201,106,.35); } 50% { box-shadow: 0 0 12px rgba(240,201,106,.8); } }
+    @media (prefers-reduced-motion: reduce) { .rk-hint-i, .th-tap { animation: none; } }
+    @media (max-width: 760px) { .rk-hint { font-size: .8rem; padding: 10px 12px; } }
     .rk-pos-btn { cursor: pointer; border-radius: 8px; transition: background .15s; } .rk-pos-btn:hover { background: rgba(255,255,255,.06); }
     .njp-row.ln .njp-t { align-items: center; } .ln-ico { width: 20px; height: 20px; } .njp-row.few { opacity: .65; }
     .db-avg { color: #f0c96a; font-weight: 700; font-style: normal; }
@@ -6493,8 +6504,9 @@ function renderRank() {
           지표마다 참가자 중 가장 낮은 사람 0 ~ 가장 높은 사람 1로 맞춰 더해요 · 승률은 판수가 적으면 50% 쪽으로 보정 · 표시된 값이 같으면 같은 순위</div>`
       : '';
   box.innerHTML = `${noteHtml}
+  ${NJ_ON ? `<div class="rk-hint"><span class="rk-hint-i">👆</span><span><b>순위 점수</b>를 누르면 <em>8가지 능력 점수</em>, <b>주 라인</b>을 누르면 <em>라인별 점수</em>를 볼 수 있어요</span></div>` : ''}
   <div class="rk-wrap"><table class="rk-table">
-    <tr><th>#</th><th class="l">플레이어</th><th title="위 설명 참고">${NJ_ON ? '순위 점수' : '종합 점수'}</th><th>판수</th><th>승률</th><th>평균 K / D / A</th><th>${lane === 'SPT' ? '분당 시야' : '분당 CS'}</th>${showVis ? `<th>판당 시야</th><th>${NJ_ON ? '강점' : '판당 제어와드'}</th>` : ''}<th>MVP·ACE</th>${showPos ? '<th>주 라인</th>' : ''}<th class="l">모스트 챔피언</th></tr>
+    <tr><th>#</th><th class="l">플레이어</th><th title="위 설명 참고">${NJ_ON ? '순위 점수<span class="th-tap">👆 클릭</span>' : '종합 점수'}</th><th>판수</th><th>승률</th><th>평균 K / D / A</th><th>${lane === 'SPT' ? '분당 시야' : '분당 CS'}</th>${showVis ? `<th>판당 시야</th><th>${NJ_ON ? '강점' : '판당 제어와드'}</th>` : ''}<th>MVP·ACE</th>${showPos ? '<th>주 라인<span class="th-tap">👆 클릭</span></th>' : ''}<th class="l">모스트 챔피언</th></tr>
     ${rows.map((r, ri) => {
       const wrp = Math.round(r.wr * 100);
       const outHead = r.out && (ri === 0 || !rows[ri - 1].out)
@@ -6516,7 +6528,7 @@ function renderRank() {
         <td data-l="MVP·ACE">${r.mvp || '-'}</td>
         ${showPos ? `<td class="rk-pos rk-pos-btn" data-l="주 라인" onclick="event.stopPropagation();openLaneScores(${_njPopRows.push(r) - 1})" title="눌러서 라인별 점수 보기">${mainPos && ICONS[mainPos[0]] ? `<img src="${ICONS[mainPos[0]]}" title="${POS_KO[mainPos[0]]} ${mainPos[1]}판 · ${NJ_ON ? '같은 라인 사람들 중 가장 잘한 라인' : '점수가 가장 높은 라인'}" alt="" onerror="this.remove()"><span class="rk-pos-t">${POS_KO[mainPos[0]]}</span><small class="rk-pos-g">${mainPos[1]}판${mainPos[2] != null ? ' · ' + mainPos[2].toFixed(1) + '점' : ''}</small>` : '-'}</td>` : ''}
         <td class="rk-c-most"><div class="rk-most">${most.map(([c, v]) => `<div>${champIcon(v.m, c, 'sm')}<span>${v.g}판 ${Math.round(v.w / v.g * 100)}%</span></div>`).join('')}</div></td>
-        <td class="rk-sum"><span class="rs-wl">${r.w}승 ${r.g - r.w}패</span><b class="${wrp >= 60 ? 'hi' : wrp < 40 ? 'lo' : ''}">${wrp}%</b><span>KDA ${r.d ? r.kda.toFixed(2) : 'P'}</span>${mainPos ? `<span>${POS_KO[mainPos[0]]}</span>` : ''}<i class="rk-chev">▾</i></td>
+        <td class="rk-sum"><span class="rs-wl">${r.w}승 ${r.g - r.w}패</span><b class="${wrp >= 60 ? 'hi' : wrp < 40 ? 'lo' : ''}">${wrp}%</b><span>KDA ${r.d ? r.kda.toFixed(2) : 'P'}</span>${mainPos ? (NJ_ON && showPos ? `<span class="rs-ln" onclick="event.stopPropagation();openLaneScores(${_njPopRows.push(r) - 1})">${POS_KO[mainPos[0]]} ›</span>` : `<span>${POS_KO[mainPos[0]]}</span>`) : ''}<i class="rk-chev">▾</i></td>
       </tr>`;
     }).join('')}
   </table></div>`;
