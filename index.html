@@ -1396,6 +1396,7 @@
       background: linear-gradient(160deg, #fff3c4, #c9932f 28%, #5a3d12 50%, #e8bb5a 72%, #fff1c2); box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 22px rgba(240,201,106,.22); }
     .dh-card { flex: 1; position: relative; overflow: hidden; border-radius: 16px; box-sizing: border-box; padding: 34px 16px 14px; text-align: center;
       background: radial-gradient(120% 80% at 50% 0%, #3a2c10 0%, #1a1610 45%, #100e0b 100%); }
+    .dh-card { padding-top: 18px !important; } .dh-foot b { color: #e8cf8c; }
     .dh-bg { position: absolute; inset: 0; background-size: cover; background-position: center 20%; opacity: .2; filter: saturate(.7); mask-image: linear-gradient(180deg, #000 0%, transparent 75%); -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 75%); }
     .dh-shine { position: absolute; inset: -40% -60%; background: linear-gradient(105deg, transparent 42%, rgba(255,236,170,.22) 50%, transparent 58%); animation: hofShine 4.5s ease-in-out infinite; pointer-events: none; }
     @keyframes hofShine { 0%, 55% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
@@ -7183,7 +7184,7 @@ function hofStripHtml(ms) {
   if (!ms.length) return '';
   const S = [];
   // 한 판 기록 (경신 이력까지)
-  HALL_RECORDS.map(r => r.k).forEach(k => {
+  HALL_RECORDS.map(r => r.k).filter(k => !['dmg', 'cs', 'gold', 'taken'].includes(k)).forEach(k => {   // 명예의 전당 메뉴와 같은 한 판 기록 4개
     const r = HALL_RECORDS.find(x => x.k === k); if (!r) return;
     const hist = [];
     ms.forEach(m => { let b = null; m.players.forEach(p => { const v = r.v(p); if (v > 0 && (!b || v > b.v)) b = { v, p, m }; }); if (b && (!hist.length || b.v > hist[hist.length - 1].v)) hist.push(b); });
@@ -7193,16 +7194,29 @@ function hofStripHtml(ms) {
     S.push({ ico: r.ico, kind: '한 판', lab: r.name, val: mm ? mm[1] : f, unit: mm ? mm[2] : '', extra: r.sub ? r.sub(cur.p) : '', who: cur.p.name, champ: cur.p.champ, m: cur.m,
       sub: `${champInfo(cur.p.champ).name} · ${hallWhen(cur.m)}`, foot: prev ? `<s>${escapeHtml(prev.p.name)} ${r.f(prev.v, prev.p)}</s> · ${hist.length - 1}번 경신` : '👑 최초 기록 · 아직 아무도 못 깼어요' });
   });
-  // 누적 기록
+  // 누적 기록 (명예의 전당 메뉴와 같은 6개)
   const G = {};
-  ms.forEach(m => { const bd = matchBadges(m); m.players.forEach((p, i) => { const k = p.puuid || p.name; const x = G[k] || (G[k] = { name: p.name, g: 0, w: 0, mvp: 0, ch: {}, p, m }); x.name = p.name; x.g++; if (p.win) x.w++; if (bd[i] === 'mvp') x.mvp++; const c = x.ch[p.champ] || (x.ch[p.champ] = { n: 0, w: 0, m }); c.n++; if (p.win) c.w++; c.m = m; x.p = p; x.m = m; }); });
+  ms.forEach(m => { const bd = matchBadges(m), day = dayKey(m); m.players.forEach((p, i) => { const k = p.puuid || p.name;
+    const x = G[k] || (G[k] = { name: p.name, g: 0, w: 0, k: 0, mvp: 0, ace: 0, days: new Set(), ch: {}, p, m });
+    x.name = p.name; x.g++; if (p.win) x.w++; x.k += p.k; if (bd[i] === 'mvp') x.mvp++; if (bd[i] === 'ace') x.ace++; x.days.add(day);
+    const c = x.ch[p.champ] || (x.ch[p.champ] = { n: 0, w: 0, m }); c.n++; if (p.win) c.w++; c.m = m; x.p = p; x.m = m; }); });
   const all = Object.values(G);
-  const mv = all.filter(x => x.mvp).sort((a, b) => b.mvp - a.mvp || b.w / b.g - a.w / a.g)[0];
-  if (mv) S.push({ ico: '👑', kind: '누적', lab: 'MVP 최다', val: mv.mvp, unit: '회', who: mv.name, champ: mv.p.champ, m: mv.m, sub: `${mv.g}판 · 승률 ${Math.round(mv.w / mv.g * 100)}%`, foot: '가장 많이 MVP를 받은 소환사' });
-  const ma = all.map(x => { const t = Object.entries(x.ch).sort((a, b) => b[1].n - a[1].n || b[1].w - a[1].w)[0]; return { x, c: t[0], n: t[1].n, w: t[1].w, m: t[1].m }; }).sort((a, b) => b.n - a.n || b.w - a.w)[0];
-  if (ma && ma.n >= 3) S.push({ ico: '🛠️', kind: '누적', lab: '장인왕', val: ma.n, unit: '판', who: ma.x.name, champ: ma.c, m: ma.m, sub: `${champInfo(ma.c).name} · ${ma.w}승 ${ma.n - ma.w}패`, foot: '한 챔피언으로 가장 많이 뛴 소환사' });
-  const pent = []; ms.forEach(m => m.players.forEach(p => { if ((p.penta || 0) > 0 || (p.multi || 0) >= 5) pent.push({ m, p }); }));
-  if (pent.length) { const l = pent[pent.length - 1]; S.push({ ico: '🖐️', kind: '순간', lab: '펜타킬', val: pent.length, unit: '번', who: l.p.name, champ: l.p.champ, m: l.m, sub: `최근 · ${champInfo(l.p.champ).name} · ${hallWhen(l.m)}`, foot: '지금까지 나온 펜타킬' }); }
+  all.forEach(x => { x.nd = x.days.size; x.kpg = x.g >= 3 ? +(x.k / x.g).toFixed(1) : 0;
+    const t = Object.entries(x.ch).sort((a, b) => b[1].n - a[1].n || b[1].w - a[1].w)[0]; x.mainC = t[0]; x.mainN = t[1].n; x.mainW = t[1].w; x.mainM = t[1].m; x.mainK = x.mainN * 1000 + x.mainW;
+    x.nch = Object.keys(x.ch).length; x.mvpK = x.mvp ? x.mvp * 1e6 + Math.round(x.w / x.g * 1e5) : 0; x.aceK = x.ace ? x.ace * 1e6 + (x.g - x.w) : 0; });
+  const career = (ico, lab, key, val, unit, sub, pic) => {
+    const mx = Math.max(0, ...all.map(x => x[key])); if (!mx) return;
+    const w = all.filter(x => x[key] === mx).sort((a, b) => a.g - b.g), top = w[0];
+    const nx = all.filter(x => x[key] > 0 && x[key] < mx).sort((a, b) => b[key] - a[key]);
+    S.push({ ico, kind: '누적', lab, val: val(mx), unit, who: top.name + (w.length > 1 ? ` 외 ${w.length - 1}명` : ''), champ: pic ? top.mainC : top.p.champ, m: pic ? top.mainM : top.m, sub: sub(top),
+      foot: nx.length ? `${w.length > 1 ? '다음' : '2위'} ${escapeHtml(nx[0].name)} <b>${val(nx[0][key])}${unit}</b>` : '혼자 기록 보유 중' });
+  };
+  career('😎', '프로참석러', 'nd', v => v, '일', x => `총 ${x.g}판 참가`);
+  career('⚔️', '평균 킬왕', 'kpg', v => v.toFixed(1), '킬/판', x => `${x.g}판 동안 총 ${x.k}킬`);
+  career('🛠️', '장인왕', 'mainK', v => Math.floor(v / 1000), '판', x => `${champInfo(x.mainC).name}로 ${x.mainW}승 ${x.mainN - x.mainW}패`, true);
+  career('🌈', '챔프 부자', 'nch', v => v, '챔프', x => `${x.g}판 동안`);
+  career('👑', '누적 MVP', 'mvpK', v => Math.floor(v / 1e6), '회', x => `${x.g}판 ${x.w}승 · 승률 ${Math.round(x.w / x.g * 100)}%`);
+  career('🛡️', '누적 ACE', 'aceK', v => Math.floor(v / 1e6), '회', x => `${x.g}판 ${x.g - x.w}패 중 ACE`);
   if (!S.length) return '';
   const hallSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M2 10l10-6 10 6"/></svg>';
   const go = `switchPage('hall', document.querySelector('.nav-hall'))`;
@@ -7211,8 +7225,7 @@ function hofStripHtml(ms) {
     <div class="dh-car"><div class="dh-track" id="hofTrack" style="--n:${S.length}">${S.map((x, i) => `<div class="dh-s" style="--d:${(i * .06).toFixed(2)}s"><div class="dh-fr"><div class="dh-card">
         <div class="dh-bg" style="background-image:url('${x.champ ? splashOf(x.champ) : ''}')"></div><div class="dh-shine"></div>
         <div class="dh-sash${x.kind === '누적' ? ' cum' : ''}"><span>${x.kind}</span></div>${dhStars(i)}
-        <div class="dh-medal"><span>${x.ico}</span></div>
-        <div class="dh-rib"><span>${x.lab}</span></div>
+        <div class="dh-rib"><span>${x.ico} ${x.lab}</span></div>
         <div class="dh-val">${x.val}${x.unit ? `<small>${x.unit}</small>` : ''}${x.extra ? `<em>${x.extra}</em>` : ''}</div>
         <div class="dh-who">${x.plain ? '' : champIcon(x.m, x.champ)}<b>${escapeHtml(x.who)}</b></div>
         <div class="dh-sub">${escapeHtml(x.sub)}</div>
