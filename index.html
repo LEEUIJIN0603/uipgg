@@ -3057,6 +3057,12 @@
     .hx-top { margin: 0 0 18px; padding: 30px 20px 24px; }
     .hx-top .dh-star { width: 12px; height: 12px; }
     .hof-top.single .hof-fx { width: 46% !important; max-width: 460px; }
+    @media (min-width: 1001px) {
+      .hof-top.stack.single { display: grid !important; grid-template-columns: 1fr 1fr !important; align-items: stretch; flex-direction: initial; }
+      .hof-top.single > .hof { margin: 0; display: flex; flex-direction: column; }
+      .hof-top.single .hof-fx { width: 72% !important; max-width: 400px; }
+      .hof-top.single .hch { width: 100%; box-sizing: border-box; flex: 1; display: flex; flex-direction: column; margin-bottom: 0; }
+    }
     .hch { position: relative; z-index: 1; margin: 22px auto 4px; max-width: 640px; border-radius: 14px; padding: 12px 14px; }
     .hch.w { background: linear-gradient(180deg, rgba(255,200,90,.10), rgba(255,200,90,.03)); border: 1px solid rgba(240,201,106,.4); }
     .hch.l { background: linear-gradient(180deg, rgba(200,60,80,.12), rgba(200,60,80,.03)); border: 1px solid rgba(200,80,100,.4); }
