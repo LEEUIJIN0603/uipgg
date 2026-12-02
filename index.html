@@ -1214,8 +1214,12 @@
     .rk-hint-i { font-size: 1.25rem; animation: tapHint 1.4s ease-in-out infinite; display: inline-block; }
     @keyframes tapHint { 0%, 100% { transform: translateY(0) scale(1); } 45% { transform: translateY(3px) scale(.88); } }
     .rs-ln { color: #ffd77a !important; font-weight: 700; border-bottom: 1px dashed rgba(240,201,106,.7); cursor: pointer; }
-    .th-tap { display: block; width: max-content; margin: 3px auto 0; font-size: .6rem; font-weight: 700; letter-spacing: 0; color: #1a1206; background: #f0c96a; border-radius: 999px; padding: 1px 7px; box-shadow: 0 0 8px rgba(240,201,106,.5); animation: thPulse 1.8s ease-in-out infinite; }
-    @keyframes thPulse { 0%, 100% { box-shadow: 0 0 4px rgba(240,201,106,.35); } 50% { box-shadow: 0 0 12px rgba(240,201,106,.8); } }
+    /* 순위 표 톤 다운: 승률 막대 채도 낮춤 · 승률%/KDA/강점 글자는 흰·회색 */
+    .rk-table .wr-bar .w { background: #4467a0; } .rk-table .wr-bar .l { background: #7c4450; }
+    .rk-table .wr-pct, .rk-table .wr-pct.hi, .rk-table .wr-pct.lo, .rk-table .rk-sum b, .rk-table .rk-sum b.hi, .rk-table .rk-sum b.lo { color: #d6dde6; }
+    .rk-table .kda .dd { color: #c7d0db; } .rk-table .kda-r, .rk-table .kda-r.hi { color: #7f8ea3; }
+    .rk-table .rk-str-b { color: #d6dde6 !important; }
+    .th-tap { display: block; width: max-content; margin: 3px auto 0; font-size: .6rem; font-weight: 600; letter-spacing: 0; color: #d9b764; border: 1px solid rgba(240,201,106,.4); border-radius: 999px; padding: 0 7px; }
     @media (prefers-reduced-motion: reduce) { .rk-hint-i, .th-tap { animation: none; } }
     @media (max-width: 760px) { .rk-hint { font-size: .8rem; padding: 10px 12px; } }
     .rk-pos-btn { cursor: pointer; border-radius: 8px; transition: background .15s; } .rk-pos-btn:hover { background: rgba(255,255,255,.06); }
@@ -1237,8 +1241,8 @@
     .njp-row p { margin: 0; font-size: .68rem; color: #8a97a8; line-height: 1.5; }
     .njp-f { font-size: .66rem; color: #8a97a8; text-align: center; margin-top: 4px; } .njp-f b { color: #b9c3d0; }
     .vb { display: flex; align-items: flex-end; gap: 3px; height: 30px; margin-top: 3px; }
-    .vb i { display: block; width: 7px; border-radius: 2px 2px 0 0; opacity: .85; }
-    .vb i.best { opacity: 1; outline: 1.5px solid #fff; outline-offset: 0; }
+    .vb i { display: block; width: 7px; border-radius: 2px 2px 0 0; background: #455163; }   /* 차분하게: 회색 + 가장 잘하는 능력만 금색 */
+    .vb i.best { background: #d9b764; }
     .vbl { display: flex; gap: 3px; font-size: .55rem; color: #8a97a8; margin-top: 2px; } .vbl span { width: 7px; text-align: center; }
     .rk-pct b small { font-size: .62em; font-weight: 600; opacity: .75; margin: 0 1px; }
     .rk-pct.out b { font-size: .8rem; color: #8a97a8; }
@@ -1634,7 +1638,7 @@
       /* 모바일: 순위 카드는 요약 한 줄(승패 · 승률 · KDA · 주 라인)만, 누르면 펼쳐요 */
       .rk-table tr.rk-row { cursor: pointer; padding: 10px 14px; }
       .rk-table td.rk-sum { display: flex; align-items: center; gap: 8px; grid-column: 1 / -1; order: 1; margin-top: 6px; font-size: .74rem; color: var(--muted); white-space: nowrap; }
-      .rk-table td.rk-sum b { color: var(--text-bright); font-size: .8rem; } .rk-table td.rk-sum b.hi { color: #f0c96a; } .rk-table td.rk-sum b.lo { color: #ff8a8a; }
+      .rk-table td.rk-sum b { color: var(--text-bright); font-size: .8rem; } .rk-table td.rk-sum b.hi, .rk-table td.rk-sum b.lo { color: var(--text-bright); }
       .rk-table td.rk-sum .rs-wl { color: var(--text); }
       .rk-table td.rk-sum span + span::before, .rk-table td.rk-sum b + span::before { content: '·'; margin-right: 8px; color: #3a4a62; }
       .rk-table .rk-chev { font-style: normal; margin-left: auto; color: #5a6a80; transition: transform .2s; }
@@ -6443,7 +6447,7 @@ function njScoreCell(r) {
   const val = a => (r.ax && r.ax[a] != null ? r.ax[a] / ((r.axn && r.axn[a]) || 1) : null);
   const best = NJ_AXES.map(a => [a, val(a)]).filter(x => x[1] != null).sort((x, y) => y[1] - x[1])[0];
   return `<div class="nj-sc${r.out ? ' out' : ''}" onclick="event.stopPropagation();openNjAx(${pi})" title="눌러서 항목별 점수 보기"><div class="nj-sc-t"><b>${r.score.toFixed(1)}</b><small>평균 50</small></div>
-    <div class="vb">${NJ_AXES.map(a => { const x = val(a); return `<i class="${best && a === best[0] ? 'best' : ''}" title="${a} ${x == null ? '기록 없음' : '상위 ' + Math.max(1, Math.round((1 - x) * 100)) + '%'}" style="height:${x == null ? 2 : Math.max(3, Math.round(x * 30))}px;background:${NJ_COL[a]}"></i>`; }).join('')}</div>
+    <div class="vb">${NJ_AXES.map(a => { const x = val(a); return `<i class="${best && a === best[0] ? 'best' : ''}" title="${a} ${x == null ? '기록 없음' : '상위 ' + Math.max(1, Math.round((1 - x) * 100)) + '%'}" style="height:${x == null ? 2 : Math.max(3, Math.round(x * 30))}px"></i>`; }).join('')}</div>
     <div class="vbl">${NJ_AXES.map(a => `<span>${NJ_SH[a]}</span>`).join('')}</div></div>`;
 }
 // 상위 몇 % (등수 ÷ 인원) · 1등도 최소 1%
