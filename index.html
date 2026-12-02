@@ -3057,6 +3057,12 @@
     .hof.iron .orn { color: #b8404a; } .hof.iron .orn i { background: linear-gradient(90deg, transparent, #8a2a34); }
     .hof-tt p { margin: 10px 0 0; font-size: .74rem; letter-spacing: .5px; } .hof.gold .hof-tt p { color: #a8957a; } .hof.iron .hof-tt p { color: #8a7a7c; }
     .hof-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 26px 22px; }
+    .dmem .hof-row { align-items: center; flex-wrap: nowrap; }
+    .dmem .hof-fx.later { width: 26%; opacity: .75; } .dmem .hof-fx.next { width: 40%; max-width: 460px; }
+    @media (max-width: 760px) { .dmem .hof-row { gap: 6px; } .dmem .hof-fx.later { width: 25%; } .dmem .hof-fx.next { width: 50%; }
+      .dmem .hof-fx .hof-eng .g { font-size: .55rem; letter-spacing: 1px; white-space: nowrap; } .dmem .hof-fx.later .hof-eng small { display: none; }
+      .dmem .hof-fx.later .hof-eng b { font-size: .62rem !important; letter-spacing: 2px; white-space: nowrap; }
+      .dmem .hof-fx.next .hof-eng b { font-size: .9rem !important; letter-spacing: 4px; white-space: nowrap; } .dmem .hof-fx.next .hof-eng small { font-size: .55rem; white-space: nowrap; } }
     .hof-fx { width: calc((100% - 44px) / 3); max-width: 380px; }
     .hof-fr { position: relative; aspect-ratio: 952 / 598; }
     .hof-art { position: absolute; left: 14.8%; top: 26.6%; width: 70.4%; height: 50.2%; overflow: hidden; background: #140d06; }
@@ -7406,7 +7412,7 @@ function streakRuns(kind) {                                     // kind: 'w' 연
 //   한 사람은 한 자리 (처음 달성한 기록) · 지금은 1대 액자부터, 다음 사람이 생기면 옆에 이어 붙어요
 const nameW = t => [...String(t)].reduce((w, c) => w + (/[\u3131-\uD79D]/.test(c) ? 1 : .6), 0);   // 한글 1칸 · 영문/숫자 0.6칸
 const ROMAN = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ'];
-function memberBoard(kind) {
+function memberBoard(kind, slots = 0) {   // slots: 빈 자리까지 몇 대 액자를 걸지 (대시보드 3대)
   const win = kind === 'w', unit = win ? '연승' : '연패', M = MEMBER_MIN;
   const all = streakRuns(kind);
   const seen = new Set(), members = all.slice().sort((a, b) => (a.reached > b.reached ? 1 : a.reached < b.reached ? -1 : a.name.localeCompare(b.name)))
@@ -7417,13 +7423,16 @@ function memberBoard(kind) {
   const frame = (r, i) => {
     const gen = `제 ${ROMAN[i] || (i + 1)} 대`;
     const shine = win ? '<i class="hof-shine"></i>' : '';
-    if (!r) return `<div class="hof-fx empty"><div class="hof-fr"><div class="hof-art"><div class="hof-eng"><span class="g">${gen}</span><b>공 석</b><small>${win ? `다음 ${M}연승의 주인공은?` : '아직 아무도… 다행히도'}</small></div></div><img class="hof-f" src="${frameSrc}" alt="">${shine}</div></div>`;
+    if (!r) return `<div class="hof-fx empty"><div class="hof-fr"><div class="hof-art"><div class="hof-eng"><span class="g">${gen}</span><b>공 석</b><small>${win ? (i ? '그다음 주인공은?' : `다음 ${M}연승의 주인공은?`) : '아직 아무도… 다행히도'}</small></div></div><img class="hof-f" src="${frameSrc}" alt="">${shine}</div></div>`;
     const ch = r.lastChamp || r.champ;
     return `<div class="hof-fx"><div class="hof-fr"><div class="hof-art">${ch ? `<img src="${splashOf(ch)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
         <div class="hof-eng"><span class="g">${gen}</span><b class="${nameW(r.name) > 9 ? 'xl' : nameW(r.name) > 6 ? 'l' : ''}">${escapeHtml(r.name)}</b><small>${r.n}${unit} · ${d8(r.start)} – ${r.end.slice(5)}${best[r.key] > r.n ? ` · 최고 ${best[r.key]}${unit}` : ''}</small></div></div>
       <img class="hof-f" src="${frameSrc}" alt="">${shine}</div></div>`;
   };
-  const list = members.length ? members.map(frame).join('') : frame(null, 0);
+  const frames = members.map(frame);
+  for (let i = members.length; i < Math.max(slots, 1); i++) frames.push(frame(null, i).replace('hof-fx empty', `hof-fx empty${i === members.length ? ' next' : ' later'}`));   // 다음 차례 액자는 크게
+  if (slots >= 3 && frames.length === 3) frames.splice(0, 2, frames[1], frames[0]);   // 시상대처럼 다음 차례(큰 액자)를 가운데
+  const list = frames.join('');
   const glow = '<div class="hof-glow" aria-hidden="true"><div class="hof-rays"></div><div class="hx-spark">' + Array.from({ length: 18 }, (_, i) => `<i style="left:${(i * 37 + 11) % 100}%;animation-delay:${((i * .61) % 4).toFixed(2)}s;animation-duration:${(4 + (i % 4)).toFixed(1)}s"></i>`).join('') + '</div>'
     + Array.from({ length: 10 }, (_, i) => `<b class="hof-tw" style="left:${(i * 41 + 7) % 96}%;top:${(i * 23 + 9) % 88}%;animation-delay:${((i * .7) % 3.5).toFixed(2)}s"></b>`).join('') + '</div>';
   return `<div class="hof ${win ? 'gold' : 'iron'}">${win ? glow : shameWebs([['88%', 110, 8, 1, .8]])}
@@ -7826,7 +7835,7 @@ function renderDashboard() {
   const augTop = Object.entries(AU).sort((a, b) => b[1].g - a[1].g || b[1].w - a[1].w).slice(0, 10);
   const row5 = augTop.length ? `<div class="db-sec"><div class="db-box"><div class="db-h"><b>✨ 인기 증강</b><span>많이 고른 순 · 고른 사람 기준 승률</span></div>
     <div class="aug-grid">${augTop.map(([a, v], i) => `<div class="dl"><span class="dl-n">${i + 1}</span>${augIcon(a, 'big')}<div class="dl-main"><b>${escapeHtml(augInfo(a).name)}</b><small>${v.w}승 ${v.g - v.w}패</small></div><div class="dl-v">${v.g}회<small>승률 ${Math.round(v.w / v.g * 100)}%</small></div></div>`).join('')}</div></div></div>` : '';
-  box.innerHTML = (recMode === 'rift' ? newsCardHtml() : '') + kpi + row2 + (recMode === 'rift' ? `<div class="db-sec dmem">${memberBoard('w')}</div>` : '') + row3 + row4 + row5;
+  box.innerHTML = (recMode === 'rift' ? newsCardHtml() : '') + kpi + row2 + (recMode === 'rift' ? `<div class="db-sec dmem">${memberBoard('w', 3)}</div>` : '') + row3 + row4 + row5;
   hofInit();
   initCarousel();
   setTimeout(maybeDeliverNews, 700);
