@@ -6381,7 +6381,7 @@ function openLaneScores(i) {
   const lanes = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'].filter(L => r.pos && r.pos[L]).map(L => {
     const a = r.njLane && r.njLane[L], sc = a && a.length ? (a.reduce((t, x) => t + x, 0) + 5 * 3) / (a.length + 3) * 10 : null;
     return { L, n: r.pos[L], sc, rec: rec[L] };
-  }).sort((a, b) => (b.sc ?? -1) - (a.sc ?? -1) || b.n - a.n);
+  });   // 탑 → 정글 → 미드 → 원딜 → 서폿 순서
   let el = document.getElementById('njLn');
   if (!el) { el = document.createElement('div'); el.id = 'njLn'; el.className = 'nj-pop'; el.onclick = e => { if (e.target === el) closeLaneScores(); }; document.body.appendChild(el); }
   el.innerHTML = `<div class="nj-pop-box"><button class="na-x" onclick="closeLaneScores()" aria-label="닫기">✕</button>
