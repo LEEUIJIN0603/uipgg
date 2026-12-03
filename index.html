@@ -8444,7 +8444,7 @@ function newsHtml(day, issueNo, opts = {}) {
   </div>`;
 }
 
-const NEWS_V2 = IS_ADMIN;
+const NEWS_V2 = true;   // 새 협곡일보 — 모두에게
 // ── 📰 마지막 내전 신문: 대시보드 1면 카드 + 새 호가 나오면 한 번 배달 팝업 (다음 내전 전까지 그대로, 새 내전이면 자동으로 다음 호) ──
 const NEWS_SEEN_KEY = 'uipNewsSeen';
 function latestNews() {
