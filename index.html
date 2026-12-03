@@ -2500,6 +2500,19 @@
     .nw-cb { font-size: .72rem; line-height: 1.6; color: #b9c3d0; margin: 6px 0 0; }
 
     .nw-rl { margin: 6px 0 0; padding: 0; list-style: none; font-size: .7rem; color: #b9c3d0; line-height: 1.5; } .nw-rl li { padding: 3px 0; border-top: 1px dotted #3a4658; } .nw-rl b { color: #ffd77a; }
+    /* 새 신문 코너 */
+    .nw-quote { margin-top: 16px; padding: 14px 18px; border-top: 2px solid #4a5a70; border-bottom: 1px solid #4a5a70; text-align: center; }
+    .nw-quote .np-cat { display: inline-block; border: 0; }
+    .nw-quote blockquote { margin: 6px 0 4px; font-family: var(--serif); font-weight: 900; font-size: 1.35rem; color: #eef2f7; line-height: 1.4; word-break: keep-all; }
+    .nw-quote cite { font-style: normal; font-size: .7rem; color: #8a97a8; }
+    .nw-corner .nw-by { text-align: right; font-size: .7rem; color: #8a97a8; margin: 4px 0 0; }
+    .nw-corner { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 22px; margin-top: 16px; padding-top: 14px; border-top: 2px solid #4a5a70; }
+    .nw-colm { font-family: var(--serif); font-size: .8rem; line-height: 1.8; color: #b9c3d0; margin: 6px 0 0; text-align: justify; word-break: keep-all; }
+    .nw-pts, .nw-fort { list-style: none; margin: 6px 0 0; padding: 0; }
+    .nw-pts li { font-size: .76rem; color: #c9d3e0; line-height: 1.55; padding: 5px 0; border-top: 1px dotted #3a4658; } .nw-pts li:first-child { border-top: 0; } .nw-pts b { color: #ffd77a; }
+    .nw-fort li { padding: 5px 0; border-top: 1px dotted #3a4658; } .nw-fort li:first-child { border-top: 0; }
+    .nw-fort b { display: block; font-size: .78rem; color: #e6ebf2; } .nw-fort span { display: block; font-size: .74rem; color: #b9c3d0; line-height: 1.5; } .nw-fort small { font-size: .64rem; color: #8a97a8; }
+    @media (max-width: 760px) { .nw-corner { grid-template-columns: 1fr; gap: 14px; } .nw-quote blockquote { font-size: 1.1rem; } }
     .nw-low { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; margin-top: 16px; padding-top: 14px; border-top: 2px solid #4a5a70; }
     .nw-tb { width: 100%; border-collapse: collapse; font-size: .78rem; margin-top: 6px; }
     .nw-tb th { font-size: .66rem; color: #8a97a8; font-weight: 600; text-align: left; padding: 4px 6px; border-bottom: 1px solid #3a4658; }
@@ -8106,7 +8119,8 @@ function renderNews(pickDay) {
     box.innerHTML = newsHtml(day, days.indexOf(day) + 1);
   } finally { recMode = keep; }
 }
-function newsHtml(day, issueNo) {
+function newsHtml(day, issueNo, opts = {}) {
+  const V2 = NEWS_V2;                               // 새 신문(기사 종류 · 문장 다양화 · 코너) — 관리자 미리보기
   const g = dayDigest(day), ms = g.dayMs.slice().sort((a, b) => (a.date || 0) - (b.date || 0));
   const E = escapeHtml, cn = c => champInfo(c).name;
   const tk = (m, t) => m.players.filter(p => p.team === t).reduce((x, p) => x + p.k, 0);
@@ -8116,12 +8130,12 @@ function newsHtml(day, issueNo) {
   // ① 멀티킬
   all.filter(x => (x.p.penta || 0) > 0 || (x.p.multi || 0) >= 4).forEach(({ m, p }) => {
     const pen = (p.penta || 0) > 0 || p.multi >= 5;
-    add({ sc: pen ? 100 : 80, cat: pen ? '호외 · 펜타킬' : '속보 · 쿼드라킬', h: `${E(p.name)}, ${E(cn(p.champ))}${josaOf(cn(p.champ), '으로', '로')} ${pen ? '펜타킬' : '쿼드라킬'} 작렬`, q: pen ? '“다섯 명이 동시에 사라졌다”' : '“한 명만 더 있었어도…”',
+    add({ sc: pen ? 100 : 80, cat: pen ? '호외 · 펜타킬' : '속보 · 쿼드라킬', h: NEWS_V2 ? [`${E(p.name)}, ${E(cn(p.champ))}${josaOf(cn(p.champ), '으로', '로')} ${pen ? '펜타킬' : '쿼드라킬'} 작렬`, `${pen ? '다섯' : '넷'}을 한 번에 … ${E(p.name)}의 ${E(cn(p.champ))}`, `${E(p.name)}, 순식간에 ${pen ? '5' : '4'}명 지웠다`, `${pen ? '펜타' : '쿼드라'}킬 ${E(p.name)} … 협곡이 멈췄다`][(p.k + p.a + gameNo(m)) % 4] : `${E(p.name)}, ${E(cn(p.champ))}${josaOf(cn(p.champ), '으로', '로')} ${pen ? '펜타킬' : '쿼드라킬'} 작렬`, q: pen ? '“다섯 명이 동시에 사라졌다”' : '“한 명만 더 있었어도…”',
       num: pen ? 'PENTA' : 'QUADRA', unit: '', who: p.name, champ: p.champ, m, body: `${gameNo(m)}번째 판, ${E(p.name)} 씨가 ${p.k}/${p.d}/${p.a}로 ${pen ? '전설의 펜타킬' : '쿼드라킬'}을 기록했다.`, pv: `${gameNo(m)}번째 판 · ${p.k}/${p.d}/${p.a}` });
   });
   // ② 역대 기록 경신
   if (g.records.length) { const R = g.records.map(t => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')), names = [...new Set(g.records.map(t => (t.split(' · ').pop() || '').replace(/\s*\(.*\)$/, '')))];
-    add({ sc: 70, cat: '역대 기록 경신', h: `명예의 전당 ${g.records.length}개 기록 새로 썼다`, q: names.length <= 3 ? `“${names.map(E).join(', ')}”` : '', num: g.records.length, unit: '개 경신', who: names[0] || '',
+    add({ sc: 70, cat: '역대 기록 경신', h: NEWS_V2 ? [`한 판 최고 기록 ${g.records.length}개 새로 썼다`, `역대 기록표가 바뀌었다 … ${g.records.length}개 경신`, `“기록은 깨라고 있는 것” … ${g.records.length}개 경신`][[...day].reduce((h, c) => h + c.charCodeAt(0), 0) % 3] : `명예의 전당 ${g.records.length}개 기록 새로 썼다`, q: names.length <= 3 ? `“${names.map(E).join(', ')}”` : '', num: g.records.length, unit: '개 경신', who: names[0] || '',
       body: R.join('<br>'), pv: names.map(E).join(', '), list: R }); }
   // ③ 대이변
   g.upsets.forEach(u => add({ sc: 65 + (35 - u.pct), cat: '대이변', h: `예측 ${u.pct}%의 반란 … ${u.w === 'blue' ? '블루' : '레드'}팀 역전승`, q: '“승부 예측은 참고만 하세요”', num: u.pct, unit: '%', m: u.m,
@@ -8151,6 +8165,62 @@ function newsHtml(day, issueNo) {
   // ⑧ 칭호 주인 변동
   g.titles.slice(0, 3).forEach(t => add({ sc: 32, cat: '칭호 변동', h: `‘${E(t.t.name)}’ 칭호, ${E(t.to)}에게`, q: t.from ? `${E(t.from)} → ${E(t.to)}` : '새 주인 등장', num: t.t.ico || '🏷️', unit: '', who: t.to, body: E(t.text || ''), pv: '대시보드 칭호' }));
 
+  // ── (새 신문) 날짜로 고정되는 문장 고르기 ──
+  const seed0 = [...day].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const hsh = t => [...String(t)].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5);
+  const roX = w => josaOf(w, '으로', '로');
+  const pk = (arr, key) => arr[(seed0 + hsh(key)) % arr.length];
+  const allBefore = modeMatches().filter(m => dayKey(m) < day);
+  if (V2) {
+    // ⑨ 오늘의 듀오: 같은 팀으로 가장 많이 이긴 2인
+    const D = {};
+    ms.forEach(m => ['blue', 'red'].forEach(t => { const T = m.players.filter(p => p.team === t);
+      for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) { const [a, b] = [T[i], T[j]].sort((x, y) => normName(x.name) < normName(y.name) ? -1 : 1);
+        const k = normName(a.name) + '|' + normName(b.name), d = D[k] || (D[k] = { a: a.name, b: b.name, g: 0, w: 0, k: 0, ch: [] }); d.g++; if (T[0].win) d.w++; d.k += a.k + b.k; d.ch.push([m, a.champ]); } }));
+    const duo = Object.values(D).filter(d => d.w >= 2).sort((x, y) => y.w - x.w || (y.w / y.g) - (x.w / x.g) || y.k - x.k)[0];
+    if (duo) add({ sc: 30 + duo.w * 3 + (duo.w === duo.g ? 4 : 0), cat: '오늘의 듀오', h: pk([`${E(duo.a)} · ${E(duo.b)}, 같이 나서면 이긴다`, `${E(duo.a)}와 ${E(duo.b)}, 오늘의 찰떡 콤비`, `“둘이 붙으면 못 막는다” … ${E(duo.a)} · ${E(duo.b)}`], 'duo'),
+      q: duo.w === duo.g ? `“${duo.g}전 전승 듀오”` : '', num: `${duo.w}승`, unit: `/${duo.g}판`, who: `${duo.a} & ${duo.b}`, m: duo.ch[0][0], champ: duo.ch[0][1],
+      body: `이날 ${E(duo.a)} 씨와 ${E(duo.b)} 씨는 같은 팀으로 ${duo.g}판에 나서 ${duo.w}번 이겼다. 두 사람이 합작한 킬만 ${duo.k}개.`, pv: '같은 팀 승리 최다' });
+    // ⑩ 서폿의 반란: 서폿인데 팀 딜량 1위로 승리
+    if (recMode === 'rift') { const sp = all.filter(({ m, p }) => p.pos === 'SPT' && p.win && m.players.filter(x => x.team === p.team).every(x => x === p || x.dmg <= p.dmg)).sort((a, b) => b.p.dmg - a.p.dmg)[0];
+      if (sp) add({ sc: 33, cat: '서폿의 반란', h: pk([`서폿 ${E(sp.p.name)}, 팀 딜량 1위 … “원딜 비켜”`, `${E(cn(sp.p.champ))} 서폿이 딜을 제일 많이 넣었다`, `${E(sp.p.name)}, 서폿 맞아? 팀 딜 1위로 승리`], 'spt'),
+        q: '“서폿은 거들 뿐… 이 아니었다”', num: fmtNum(sp.p.dmg), unit: '딜', who: sp.p.name, champ: sp.p.champ, m: sp.m, body: `${gameNo(sp.m)}번째 판, 서폿으로 나선 ${E(sp.p.name)} 씨가 ${E(cn(sp.p.champ))}${roX(cn(sp.p.champ))} 팀에서 가장 많은 피해를 넣으며 승리를 이끌었다.`, pv: `${gameNo(sp.m)}번째 판 · ${sp.p.k}/${sp.p.d}/${sp.p.a}` }); }
+    // ⑪ 첫 챔피언으로 승리
+    const played = new Set(allBefore.flatMap(m => m.players.map(p => normName(p.name) + '|' + p.champ)));
+    const fc = all.filter(({ p }) => p.win && !played.has(normName(p.name) + '|' + p.champ) && (p.k + p.a) / Math.max(1, p.d) >= 3).sort((a, b) => (b.p.k + b.p.a) / Math.max(1, b.p.d) - (a.p.k + a.p.a) / Math.max(1, a.p.d))[0];
+    if (fc && allBefore.length) add({ sc: 31, cat: '첫 도전 성공', h: pk([`${E(fc.p.name)}, 처음 잡은 ${E(cn(fc.p.champ))}${roX(cn(fc.p.champ))} 승리`, `“이 챔프 처음인데요?” … ${E(fc.p.name)}의 ${E(cn(fc.p.champ))}`, `${E(fc.p.name)}, 내전 첫 ${E(cn(fc.p.champ))} 데뷔전 승리`], 'fc'),
+      q: '“연습은 실전처럼, 실전은 처음처럼”', num: `${fc.p.k}/${fc.p.d}/${fc.p.a}`, unit: '', who: fc.p.name, champ: fc.p.champ, m: fc.m, body: `${E(fc.p.name)} 씨가 내전에서 처음 꺼낸 ${E(cn(fc.p.champ))}${roX(cn(fc.p.champ))} ${fc.p.k}/${fc.p.d}/${fc.p.a}를 기록하며 이겼다.`, pv: `${gameNo(fc.m)}번째 판 · 첫 플레이` });
+    // ⑫ 순위 급상승 · 급하락 (협곡)
+    if (recMode === 'rift' && allBefore.length) {
+      const rk = list => { const R = withMatches(list, () => rankRowsFor('ALL', { nj: true })).filter(r => r.g >= RANK_MIN).sort((a, b) => b.score - a.score); const o = {}; R.forEach((r, i) => { o[normName(r.name)] = { i: i + 1, r }; }); return o; };
+      const b0 = rk(allBefore), a0 = rk(modeMatches().filter(m => dayKey(m) <= day));
+      const mv = Object.keys(a0).filter(k => b0[k]).map(k => ({ k, d: b0[k].i - a0[k].i, from: b0[k].i, to: a0[k].i, name: a0[k].r.name })).filter(x => Math.abs(x.d) >= 3);
+      const up = mv.filter(x => x.d > 0).sort((a, b) => b.d - a.d)[0], dn = mv.filter(x => x.d < 0).sort((a, b) => a.d - b.d)[0];
+      if (up) add({ sc: 34 + up.d, cat: '순위 급상승', h: pk([`${E(up.name)}, 순위 ${up.d}계단 수직 상승`, `${E(up.name)}, 하루 만에 ${up.from}위 → ${up.to}위`, `‘엘리베이터’ 탄 ${E(up.name)} … ${up.d}계단 점프`], 'up'),
+        q: '', num: `▲${up.d}`, unit: '계단', who: up.name, body: `${E(up.name)} 씨의 순위가 이날 ${up.from}위에서 ${up.to}위로 올랐다.`, pv: `순위 ${up.from}위 → ${up.to}위` });
+      if (dn) add({ sc: 28 + -dn.d, cat: '순위 급하락', h: pk([`${E(dn.name)}, 순위 ${-dn.d}계단 미끄러져`, `${E(dn.name)}, ${dn.from}위 → ${dn.to}위 … “잠깐 쉬어 가는 것”`], 'dn'),
+        q: '', num: `▼${-dn.d}`, unit: '계단', who: dn.name, body: `${E(dn.name)} 씨의 순위가 이날 ${dn.from}위에서 ${dn.to}위로 내려갔다.`, pv: `순위 ${dn.from}위 → ${dn.to}위` });
+    }
+    // ⑬ 오늘의 어시왕 · 딜 폭격기
+    const aa = all.slice().sort((a, b) => b.p.a - a.p.a)[0];
+    if (aa && aa.p.a >= 20) add({ sc: 23 + aa.p.a / 3, cat: '오늘의 도우미', h: pk([`${E(aa.p.name)}, 어시스트 ${aa.p.a}개 … 킬은 양보한다`, `‘천사’ ${E(aa.p.name)}, 한 판 어시 ${aa.p.a}`], 'ast'), q: '', num: aa.p.a, unit: '어시', who: aa.p.name, champ: aa.p.champ, m: aa.m, body: `${gameNo(aa.m)}번째 판, ${aa.p.k}/${aa.p.d}/${aa.p.a}.`, pv: `${gameNo(aa.m)}번째 판` });
+    const dm = all.slice().sort((a, b) => b.p.dmg - a.p.dmg)[0];
+    if (dm && dm.p.dmg >= 40000) add({ sc: 24, cat: '딜 폭격기', h: pk([`${E(dm.p.name)}, 한 판 딜 ${fmtNum(dm.p.dmg)}`, `${E(cn(dm.p.champ))}의 폭격 … ${E(dm.p.name)} 딜량 ${fmtNum(dm.p.dmg)}`], 'dmg'), q: '', num: Math.round(dm.p.dmg / 1000), unit: 'K 딜', who: dm.p.name, champ: dm.p.champ, m: dm.m, body: `${gameNo(dm.m)}번째 판, 챔피언에게 넣은 피해만 ${fmtNum(dm.p.dmg)}.`, pv: `${gameNo(dm.m)}번째 판` });
+    // ── 기존 기사 제목도 여러 가지 중에서 (날짜마다 다르게) ──
+    const H = {
+      '오늘의 MVP': a => [`${E(a.who)}, ${a.num}${a.unit} … 오늘의 주인공`, `오늘 협곡의 왕은 ${E(a.who)}`, `${E(a.who)}, “오늘은 내 날” 증명`, `모두가 ${E(a.who)}${josaOf(a.who, '을', '를')} 이야기했다`],
+      '오늘의 학살자': a => [`${E(a.who)}, ${E(cn(a.champ))}${roX(cn(a.champ))} ${a.num}킬`, `${a.num}킬 … ${E(a.who)}의 ${E(cn(a.champ))}, 협곡을 쓸었다`, `“킬은 내가 다 먹는다” ${E(a.who)} ${a.num}킬`, `${E(a.who)} 앞에선 다 쓰러졌다 … ${a.num}킬 학살`],
+      '부활 대기실': a => [`${E(a.who)}, 한 판에 ${a.num}번 쓰러져`, `${E(a.who)}, 우물에서 커피 ${a.num}잔`, `“회색 화면이 익숙하다” … ${E(a.who)} ${a.num}데스`],
+      '연승 행진': a => [`${E(a.who)}, ${a.num}연승 질주 … 막을 자 누구`, `${E(a.who)}의 질주는 계속된다 … ${a.num}연승`, `${a.num}연승 ${E(a.who)}, 명예회원까지 ${Math.max(0, MEMBER_MIN - a.num)}일`],
+      '연패 수렁': a => [`${E(a.who)}, ${a.num}연패 … 다음 내전엔 혜택 받는다`, `${E(a.who)}, 끝이 안 보이는 ${a.num}연패`, `“다음엔 이긴다” ${E(a.who)}, ${a.num}연패의 늪`],
+      '연패 탈출': a => [`${E(a.who)}, 지긋지긋한 ${a.num}연패 끊었다`, `${E(a.who)}, ${a.num}연패 사슬 끊고 활짝`, `드디어 웃었다 … ${E(a.who)} ${a.num}연패 탈출`],
+      '연승 마감': a => [`${E(a.who)}의 ${a.num}연승, 여기서 멈췄다`, `${a.num}연승 ${E(a.who)}, 마침내 멈춰 서다`, `무적은 없었다 … ${E(a.who)} ${a.num}연승 마감`],
+      '무패 행진': a => [`${E(a.who)}, ${a.num} … 오늘은 지지 않았다`, `${E(a.who)}, 오늘 하루 무패`, `지는 법을 잊은 ${E(a.who)}`],
+      '눈물의 날': a => [`${E(a.who)}, ${a.num} … “오늘은 아니었다”`, `${E(a.who)}에게 잔인했던 하루`, `${E(a.who)}, 이기는 법을 잠시 잊다`],
+      '시야 장인': a => [`${E(a.who)}, 시야점수 ${a.num} … 협곡의 등대`, `${E(a.who)} 앞에선 숨을 곳이 없었다 … 시야 ${a.num}`, `와드 장인 ${E(a.who)}, 시야점수 ${a.num}`],
+    };
+    A.forEach(a => { if (H[a.cat] && a.who) { const v = H[a.cat](a); a.h = pk(v, a.cat + a.who); } });
+  }
   // ── 톱기사 본문: 그날 기록으로 재미있게 길게 써요 (문장 고르는 건 날짜로 고정 → 다시 열어도 같은 기사) ──
   const seed = [...day].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
   const pick = (arr, salt = 0) => arr[(seed + salt * 7919) % arr.length];
@@ -8172,6 +8242,13 @@ function newsHtml(day, issueNo) {
   const quoteMate = ['같은 팀 관계자는 “옆에서 보는데 소름이 돋았다”고 전했다.', '같은 팀의 한 소환사는 “나는 그냥 따라다녔을 뿐”이라며 웃었다.', '팀원들은 경기가 끝난 뒤 한동안 말을 잇지 못했다.'];
   const quoteFoe = ['상대 팀의 한 소환사는 익명을 요구하며 “리플레이는 다시 보고 싶지 않다”고 말했다.', '상대 팀 관계자는 “밴을 했어야 했다”며 아쉬움을 감추지 못했다.', '패배한 팀에서는 “다음 판에 두고 보자”는 말이 나왔다.'];
   const findP = (name, m) => m && m.players.find(p => normName(p.name) === normName(name));
+  if (V2) {   // 문장 더 다양하게
+    quoteWin.push('“오늘따라 마우스가 가벼웠다”', '“팀운도 실력이다”', '“밥 먹고 와서 그런지 잘 풀렸다”', '“이 맛에 내전 한다”');
+    quoteMate.push('같은 팀 동료는 “버스 기사님 감사합니다”라는 말을 남겼다.', '팀 채팅창에는 한동안 “ㄷㄷ”만 올라왔다는 후문이다.', '한 동료는 “이 판은 리플레이로 소장각”이라고 말했다.', '동료들은 경기가 끝나자마자 박수 이모티콘을 쏟아냈다.');
+    quoteFoe.push('상대 팀 정글러는 “갱 갈 곳이 없었다”고 하소연했다.', '패배한 팀은 경기가 끝나자 조용히 다음 판 준비에 들어갔다.', '상대 팀 한 소환사는 “다음엔 저 챔프부터 밴”이라고 다짐했다.', '“오늘 운이 없었을 뿐”이라는 짧은 반응도 나왔다.');
+  }
+  const OPEN = ['협곡에 또 하나의 이야기가 쓰였다.', '이날 내전에서 가장 눈길을 끈 장면이다.', '모두의 시선이 한곳에 모였다.', '경기 기록을 다시 들여다볼 수밖에 없는 장면이었다.', '이날의 화제는 단연 이것이었다.', '기자석이 술렁였다.'];
+  const CLOSE = ['다음 내전에서도 이 흐름이 이어질지 지켜볼 일이다.', '협곡일보는 이 이야기를 계속 추적할 예정이다.', '기록은 남고, 변명은 사라진다.', '리플레이는 이미 단톡방을 한 바퀴 돌았다는 후문이다.', '이날의 승부는 끝났지만, 이야기는 이제 시작이다.', '협곡의 시계는 오늘도 쉬지 않고 돌아갔다.', '다음 판 밴픽 회의가 벌써부터 뜨겁다.'];
   function storyOf(a) {
     const P = [];
     const p = a.who && a.m ? findP(a.who, a.m) : null, m = a.m;
@@ -8182,7 +8259,7 @@ function newsHtml(day, issueNo) {
       P.push(pen ? pick(quoteMate, 2) : `한 명만 더 있었다면 펜타킬이었다. ${pick(['마지막 한 명은 끝내 도망쳤다.', '마지막 한 명은 우물로 귀환했다는 후문이다.', '현장에서는 “아깝다”는 탄식이 쏟아졌다.'], 2)}`);
       P.push(`${pick(quoteFoe, 5)} ${streakLine(p.name)}`.trim());
     } else if (a.cat === '역대 기록 경신') {
-      P.push(`${g.records.length > 1 ? `의P 내전 명예의 전당이 하루 만에 ${g.records.length}줄이나 바뀌었다.` : '의P 내전 명예의 전당에 새 이름이 새겨졌다.'} ${pick(['기록 담당자는 이날 밤 잠을 이루지 못했다.', '명예의 전당 관리인은 “분필이 모자랄 지경”이라고 털어놨다.', '오래 버티던 기록들이 한꺼번에 무너졌다.'], 1)}`);
+      P.push(`${g.records.length > 1 ? `의P 내전 ${V2 ? '역대 기록표' : '명예의 전당'}이 하루 만에 ${g.records.length}줄이나 바뀌었다.` : `의P 내전 ${V2 ? '역대 기록표' : '명예의 전당'}에 새 이름이 새겨졌다.`} ${pick(['기록 담당자는 이날 밤 잠을 이루지 못했다.', '명예의 전당 관리인은 “분필이 모자랄 지경”이라고 털어놨다.', '오래 버티던 기록들이 한꺼번에 무너졌다.'], 1)}`);
       P.push(`새로 쓰인 기록은 다음과 같다. ${a.list.map(x => x.replace(/ · /, ' — ')).join(', ')}.`);
       const nm = [...new Set(g.records.map(t => (t.split(' · ').pop() || '').replace(/\s*\(.*\)$/, '')))];
       if (nm.length) { const top = nm.map(n => ({ n, c: g.records.filter(t => t.includes(n)).length })).sort((x, y) => y.c - x.c)[0];
@@ -8205,22 +8282,41 @@ function newsHtml(day, issueNo) {
       const open = { '연패 탈출': `길고 긴 터널이 끝났다. ${E(nm)} 씨가 ${a.num}연패의 사슬을 끊어냈다.`, '연승 마감': `질주가 멈췄다. ${a.num}연승을 달리던 ${E(nm)} 씨가 이날 패배를 맛봤다.`,
         '연승 행진': `${E(nm)} 씨의 질주가 멈추지 않는다. 벌써 ${a.num}연승째다.`, '연패 수렁': `${E(nm)} 씨에게 잔인한 하루였다. 연패가 ${a.num}까지 늘었다.`,
         '무패 행진': `이날 ${E(nm)} 씨는 지는 법을 잊었다. ${d.g}판 전승.`, '눈물의 날': `${E(nm)} 씨에게는 잊고 싶은 하루였다. ${d.g}판 전패.` }[a.cat];
-      P.push(open); P.push(dayLine(nm));
+      const open2 = { '연패 탈출': [`마침내 웃었다. ${E(nm)} 씨가 ${a.num}연패를 끝냈다.`, `“이 맛이야.” ${a.num}연패의 끝에서 ${E(nm)} 씨가 승리를 맛봤다.`], '연승 마감': [`영원한 연승은 없었다. ${E(nm)} 씨의 ${a.num}연승이 멈췄다.`, `${a.num}연승의 질주에 브레이크가 걸렸다. 주인공은 ${E(nm)} 씨.`],
+        '연승 행진': [`멈출 줄 모른다. ${E(nm)} 씨가 ${a.num}연승을 찍었다.`, `${E(nm)} 씨의 연승 카운터가 ${a.num}을 가리킨다.`], '연패 수렁': [`${E(nm)} 씨의 연패가 ${a.num}까지 늘었다.`, `${a.num}연패. ${E(nm)} 씨에게 협곡은 아직 차갑다.`],
+        '무패 행진': [`${E(nm)} 씨는 오늘 한 번도 지지 않았다. ${d.g}전 ${d.g}승.`, `오늘 ${E(nm)} 씨와 같은 팀이면 이겼다. ${d.g}판 전승.`], '눈물의 날': [`${E(nm)} 씨에게 오늘은 길었다. ${d.g}판을 모두 졌다.`, `${d.g}전 ${d.g}패. ${E(nm)} 씨는 오늘 승리와 인연이 없었다.`] }[a.cat];
+      P.push(V2 && open2 ? pk([open, ...open2], 's' + a.cat) : open); P.push(dayLine(nm));
       P.push(a.cat.includes('패') && !a.cat.includes('탈출') ? pick(['동료들은 “다음엔 꼭 이긴다”며 어깨를 두드렸다.', '그는 말없이 리플레이 파일을 내려받았다는 후문이다.', '“팀운이 없었을 뿐”이라는 위로가 이어졌다.'], 2) : pick(quoteMate, 4));
       const sl = streakLine(nm); if (sl) P.push(sl);
     } else {
+      if (V2) P.push(pk(OPEN, 'o' + a.cat));
       P.push(a.body);
       if (a.who) { const dl = dayLine(a.who); if (dl) P.push(dl); const sl = streakLine(a.who); if (sl) P.push(sl); }
       P.push(pick(quoteFoe, 6));
     }
+    if (V2) P.push(pk(CLOSE, 'c' + a.cat));
     // 마무리 한 줄: 같은 날 다른 소식 예고
     const others = A.filter(x => x !== a && x.cat !== a.cat).slice(0, 2);
-    if (others.length) P.push(`한편 이날 ${others.map(x => `‘${x.h.replace(/<[^>]+>/g, '')}’`).join(', ')} 소식도 전해졌다.`);
+    const oT = others.map(x => `‘${x.h.replace(/<[^>]+>/g, '')}’`).join(', ');
+    if (others.length) P.push(V2 ? pk([`한편 이날 ${oT} 소식도 전해졌다.`, `같은 날 ${oT} 소식도 협곡을 달궜다.`, `이 밖에도 ${oT} 등 굵직한 소식이 이어졌다.`], 'n' + a.cat) : `한편 이날 ${oT} 소식도 전해졌다.`);
     return P.filter(Boolean);
   }
   A.sort((a, b) => b.sc - a.sc);
+  if (opts.leadOnly) return A[0] ? A[0].cat : '';
+  if (V2 && A.length > 1) {   // 지난 호 1면과 같은 종류면 이번 호 1면에서는 빼요 (기사는 아래 칸에 남아요)
+    const days = [...new Set(modeMatches().map(dayKey))].sort(), pi = days.indexOf(day) - 1;
+    const prevCat = pi >= 0 ? newsHtml(days[pi], 0, { leadOnly: true }) : '';
+    const sameKind = c => c === prevCat || (c.includes('MVP') && prevCat.includes('MVP'));
+    if (prevCat && sameKind(A[0].cat)) { const i = A.findIndex(x => !sameKind(x.cat)); if (i > 0) A.unshift(A.splice(i, 1)[0]); }
+  }
   // 같은 종류 기사가 몰리지 않게: 종류별 1개씩 먼저, 남으면 점수 순으로 채워요
   const lead = A[0], seen = new Set([lead && lead.cat]), rest = [];
+  if (V2) {   // 아래 칸은 매 호 다르게: 날짜마다 순서를 흔들고, 연승·연패 기사는 2개까지만
+    const FAM = ['연패 탈출', '연승 마감', '연승 행진', '연패 수렁', '무패 행진', '눈물의 날'], NEW = ['오늘의 듀오', '서폿의 반란', '첫 도전 성공', '순위 급상승', '순위 급하락', '오늘의 도우미', '딜 폭격기'];
+    const pool = A.slice(1).map(a => ({ a, s: a.sc + ((seed0 + hsh(a.cat)) % 25) - 8 + (NEW.includes(a.cat) ? 8 : 0) })).sort((x, y) => y.s - x.s);
+    let fam = 0;
+    pool.forEach(({ a }) => { if (rest.length >= 6 || seen.has(a.cat)) return; if (FAM.includes(a.cat)) { if (fam >= 2) return; fam++; } seen.add(a.cat); rest.push(a); });
+  }
   A.slice(1).forEach(a => { if (!seen.has(a.cat) && rest.length < 6) { seen.add(a.cat); rest.push(a); } });
   A.slice(1).forEach(a => { if (!rest.includes(a) && rest.length < 6) rest.push(a); });
   rest.sort((a, b) => b.sc - a.sc);
@@ -8257,6 +8353,41 @@ function newsHtml(day, issueNo) {
       ${a.q ? `<div class="np-q">${a.q}</div>` : ''}
       ${a.list ? '' : `<p class="nw-cb">${a.body}</p>`}
       ${a.list ? `<ul class="nw-rl">${a.list.map(x => `<li>${x}</li>`).join('')}</ul>` : `<div class="np-who">${ch && a.m ? champIcon(a.m, ch) : ''}<span><b>${a.who ? E(a.who) : ''}</b><small>${a.pv}</small></span></div>`}</article>`; };
+  // ── (새 신문) 고정 코너: 이 주의 한마디 · 기자의 눈 · 관전 포인트 · 오늘의 운세 ──
+  const cornersHtml = () => {
+    const bw = ms.filter(x => winnerOf(x) === 'blue').length, rw = ms.length - bw, avg = ms.reduce((t, m) => t + m.len, 0) / ms.length / 60;
+    const kills = ms.reduce((t, m) => t + tk(m, 'blue') + tk(m, 'red'), 0), surr = ms.filter(m => m.surrender).length;
+    const allAvg = (() => { const L = modeMatches(); return L.length ? L.reduce((t, m) => t + m.len, 0) / L.length / 60 : avg; })();
+    // 기자의 눈
+    const col = [];
+    col.push(bw === rw ? pk([`이날은 블루와 레드가 ${bw}승씩 나눠 가졌다. 진영 탓은 통하지 않는 하루였다.`, `블루 ${bw}승, 레드 ${rw}승. 협곡의 저울이 정확히 수평을 이뤘다.`], 'k1')
+      : pk([`이날은 ${bw > rw ? '블루' : '레드'} 진영이 ${Math.max(bw, rw)}승 ${Math.min(bw, rw)}패로 웃었다. “자리 바꿔 달라”는 요청이 나올 법하다.`, `${bw > rw ? '블루' : '레드'}팀의 날이었다. ${Math.max(bw, rw)}승을 쓸어 담았다.`], 'k1'));
+    col.push(avg < allAvg - 2 ? `경기는 평균 ${avg.toFixed(0)}분으로 평소(${allAvg.toFixed(0)}분)보다 빨리 끝났다. 다들 저녁 약속이 있었던 모양이다.` : avg > allAvg + 2 ? `평균 ${avg.toFixed(0)}분, 평소(${allAvg.toFixed(0)}분)보다 긴 승부가 이어졌다. 손목 스트레칭을 권한다.` : `평균 경기 시간은 ${avg.toFixed(0)}분. 딱 평소만큼 싸웠다.`);
+    col.push(surr ? `항복은 ${surr}번 나왔다. ${surr >= 2 ? '칼퇴 요정들이 바빴던 하루다.' : '포기도 전략이다.'}` : pk([`항복은 한 번도 없었다. 끝까지 싸운 모두에게 박수를.`, `/ff 투표는 단 한 번도 통과되지 않았다.`], 'k3'));
+    col.push(`이날 협곡에서 쓰러진 챔피언은 모두 ${kills}명. 한 판에 ${(kills / ms.length).toFixed(0)}명꼴이다.`);
+    // 이 주의 한마디 (오늘의 MVP 가상 인터뷰)
+    const mv = g.mvp && g.mvp.p.name;
+    const QUOTE = ['“오늘은 그냥 손이 알아서 움직였어요.”', '“팀원들이 다 했어요. 저는 숟가락만 얹었습니다.”', '“다음 내전도 저 데려가 주세요.”', '“솔직히 오늘 컨디션이 좋았던 건 인정합니다.”', '“연습한 보람이 있네요. 아, 연습은 안 했습니다.”', '“이 기세면 다음 주 명예회원도 노려봅니다.”', '“밴 안 해 줘서 고마워요.”'];
+    // 관전 포인트
+    const pts = [];
+    g.hot.filter(x => x.n >= 2).slice(0, 2).forEach(x => pts.push(`🔥 <b>${E(x.name)}</b> ${x.n}연승 중 — ${x.n >= MEMBER_MIN ? '이미 명예회원!' : `${MEMBER_MIN - x.n}일만 더 이기면 명예회원`}`));
+    g.cold.filter(x => x.n >= 2).slice(0, 2).forEach(x => pts.push(`🧊 <b>${E(x.name)}</b> ${x.n}연패 중 — ${x.n >= MEMBER_MIN ? '불명예회원 확정…' : `${MEMBER_MIN - x.n}연패 더 하면 불명예회원`}`));
+    if (recMode === 'rift') { const R = withMatches(modeMatches().filter(m => dayKey(m) <= day), () => rankRowsFor('ALL', { nj: true })).filter(r => r.g >= RANK_MIN).sort((a, b) => b.score - a.score);
+      if (R.length >= 2) { const gap = R[0].score - R[1].score; pts.push(gap < 0.05 ? `👑 순위 <b>${E(R[0].name)}</b>와 <b>${E(R[1].name)}</b>가 같은 점수로 공동 1위 — 다음 내전이 결승전` : `👑 순위 1위 <b>${E(R[0].name)}</b>와 2위 <b>${E(R[1].name)}</b>의 차이는 단 <b>${gap.toFixed(1)}점</b>`); } }
+    if (!pts.length) pts.push('🎲 아직 판이 흔들릴 변수는 없다. 다음 내전이 첫 단추다.');
+    // 오늘의 운세 (그날 나온 사람 중 넷)
+    const ppl = [...new Set(all.map(x => x.p.name))].sort((a, b) => hsh(a + day) - hsh(b + day)).slice(0, 4);
+    const FORT = ['한타 각이 잘 보이는 날. 이니시를 두려워 말 것.', '오늘은 와드 하나가 운명을 바꾼다.', '욕심은 금물. 포탑 다이브는 내일로 미루자.', '귀인이 정글에서 찾아온다.', '처음 잡는 챔프가 의외의 대박을 낸다.', '말 한마디가 팀을 살린다. 핑은 친절하게.', '바론 앞에서 침착하면 큰 것을 얻는다.', '오늘은 서폿이 길하다.', 'CS 하나하나가 금이다. 막타에 집중할 것.', '물음표 핑은 화를 부른다. 오늘은 참자.', '드래곤 한타에서 운이 따른다.', '혼자 다니면 회색 화면을 본다. 뭉쳐 다닐 것.'];
+    const LANE = ['탑', '정글', '미드', '원딜', '서폿'];
+    const fortune = n => { const h = hsh(n + day), mine = all.filter(x => normName(x.p.name) === normName(n)), ch = mine.length ? cn(mine[h % mine.length].p.champ) : '';
+      return `<li><b>${E(n)}</b><span>${FORT[h % FORT.length]}</span><small>행운의 라인 ${LANE[(h >>> 3) % 5]}${ch ? ` · 행운의 챔프 ${E(ch)}` : ''} · 운세 ${'★'.repeat(3 + (h >>> 5) % 3)}${'☆'.repeat(2 - (h >>> 5) % 3)}</small></li>`; };
+    return `${mv ? `<div class="nw-quote"><span class="np-cat">이 주의 한마디</span><blockquote>${pk(QUOTE, 'q')}</blockquote><cite>— 오늘의 MVP ${E(mv)} (가상 인터뷰)</cite></div>` : ''}
+      <div class="nw-corner">
+        <div class="nw-box"><div class="np-cat">기자의 눈</div><p class="nw-colm">${col.join(' ')}</p><p class="nw-by">— 협곡일보 데스크</p></div>
+        <div class="nw-box"><div class="np-cat">다음 내전 관전 포인트</div><ul class="nw-pts">${pts.map(x => `<li>${x}</li>`).join('')}</ul></div>
+        <div class="nw-box"><div class="np-cat">오늘의 운세</div><ul class="nw-fort">${ppl.map(fortune).join('')}</ul></div>
+      </div>`;
+  };
   // 경기 결과표 + 그날 승패
   const board = ms.map(m => { const w = winnerOf(m), bd = matchBadges(m), mi = Object.keys(bd).find(i => bd[i] === 'mvp'), mv = mi != null ? m.players[mi] : null;
     return `<tr><td>${gameNo(m)}판</td><td class="${w}">${w === 'blue' ? '🔵 블루' : '🔴 레드'} 승${m.surrender ? ' <small>항복</small>' : ''}</td><td>${tk(m, 'blue')} : ${tk(m, 'red')}</td><td>${fmtLen(m.len).replace(/ \d+초/, '')}</td><td>${mv ? `${champIcon(m, mv.champ)} ${E(mv.name)}` : ''}</td></tr>`; }).join('');
@@ -8269,6 +8400,7 @@ function newsHtml(day, issueNo) {
     </div>
     ${leadHtml || '<div class="np-empty">이날은 특별한 사건이 없었어요</div>'}
     ${rest.length ? `<div class="np-cols">${rest.map(col).join('')}</div>` : ''}
+    ${V2 ? cornersHtml() : ''}
     <div class="nw-low">
       <div class="nw-box"><div class="np-cat">경기 결과</div><table class="nw-tb"><thead><tr><th></th><th>결과</th><th>킬</th><th>시간</th><th>MVP</th></tr></thead><tbody>${board}</tbody></table></div>
       <div class="nw-box"><div class="np-cat">오늘의 승자 · 패자</div>
@@ -8280,6 +8412,7 @@ function newsHtml(day, issueNo) {
   </div>`;
 }
 
+const NEWS_V2 = IS_ADMIN;
 // ── 📰 마지막 내전 신문: 대시보드 1면 카드 + 새 호가 나오면 한 번 배달 팝업 (다음 내전 전까지 그대로, 새 내전이면 자동으로 다음 호) ──
 const NEWS_SEEN_KEY = 'uipNewsSeen';
 function latestNews() {
