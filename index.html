@@ -8149,8 +8149,18 @@ function newsHtml(day, issueNo, opts = {}) {
   g.hot.filter(s => s.n >= 3).forEach(s => add({ sc: 38 + s.n * 2, cat: '연승 행진', h: `${E(s.name)}, ${s.n}연승 질주 … 막을 자 누구`, q: s.n >= 5 ? '“다음 판 최하위 인원으로 팀”' : '', num: s.n, unit: '연승', who: s.name, body: `${E(s.name)} 씨가 ${s.n}연승을 이어가고 있다.`, pv: '내전 룰 · 5연승부터 페널티' }));
   g.cold.filter(s => s.n >= 3).forEach(s => add({ sc: 34 + s.n * 2, cat: '연패 수렁', h: `${E(s.name)}, ${s.n}연패 … 다음 내전엔 혜택 받는다`, q: '', num: s.n, unit: '연패', who: s.name, body: `${E(s.name)} 씨가 ${s.n}연패에 빠졌다. 다음 내전에서 연패 혜택을 받는다.`, pv: '내전 룰 · 2연패부터 혜택' }));
   // ⑥ 전승 · 전패
+  const grp = (L, key) => { const o = {}; L.forEach(r => (o[r[key]] = o[r[key]] || []).push(r)); return Object.values(o); };
+  if (NEWS_V2) {   // 같은 성적인 사람은 한 기사로 묶어요 (한 사람만 그런 것처럼 보이지 않게)
+    grp(g.won.filter(r => r.l === 0 && r.w >= 3), 'w').forEach(L => { const n = L[0].w, names = L.map(r => r.name), one = L.length === 1;
+      add({ sc: 45, cat: '무패 행진', h: one ? `${E(names[0])}, ${n}전 전승 … 오늘은 지지 않았다` : `${L.length}명이 ${n}전 전승 … 오늘은 지지 않았다`, q: '', num: `${n}전 ${n}승`, unit: one ? '' : ` · ${L.length}명`, who: names.join(', '),
+        body: one ? `${E(names[0])} 씨가 이날 나선 ${n}판을 모두 이겼다.` : `${names.map(E).join(', ')} 씨가 이날 나선 ${n}판을 모두 이겼다.`, pv: one ? '그날 전승' : names.map(E).join(' · ') }); });
+    grp(g.lost.filter(r => r.w === 0 && r.l >= 3), 'l').forEach(L => { const n = L[0].l, names = L.map(r => r.name), one = L.length === 1;
+      add({ sc: 30, cat: '눈물의 날', h: one ? `${E(names[0])}, ${n}전 전패 … “오늘은 아니었다”` : `${L.length}명이 ${n}전 전패 … “오늘은 아니었다”`, q: '', num: `${n}전 ${n}패`, unit: one ? '' : ` · ${L.length}명`, who: names.join(', '),
+        body: one ? `${E(names[0])} 씨가 이날 ${n}판을 모두 졌다.` : `${names.map(E).join(', ')} 씨가 이날 ${n}판을 모두 졌다.`, pv: one ? '그날 전패' : names.map(E).join(' · ') }); });
+  } else {
   g.won.filter(r => r.l === 0 && r.w >= 3).forEach(r => add({ sc: 45, cat: '무패 행진', h: `${E(r.name)}, ${r.w}전 전승 … 오늘은 지지 않았다`, q: '', num: `${r.w}전 ${r.w}승`, unit: '', who: r.name, body: `${E(r.name)} 씨가 이날 나선 ${r.w}판을 모두 이겼다.`, pv: '그날 전승' }));
   g.lost.filter(r => r.w === 0 && r.l >= 3).forEach(r => add({ sc: 30, cat: '눈물의 날', h: `${E(r.name)}, ${r.l}전 전패 … “오늘은 아니었다”`, q: '', num: `${r.l}전 ${r.l}패`, unit: '', who: r.name, body: `${E(r.name)} 씨가 이날 ${r.l}판을 모두 졌다.`, pv: '그날 전패' }));
+  }
   // ⑦ 그날의 한 판 기록들
   const top = (f, low) => all.slice().sort((a, b) => low ? f(a) - f(b) : f(b) - f(a))[0];
   const kk = top(x => x.p.k); if (kk && kk.p.k >= 10) add({ sc: 28 + kk.p.k / 2, cat: '오늘의 학살자', h: `${E(kk.p.name)}, ${E(cn(kk.p.champ))}${josaOf(cn(kk.p.champ), '으로', '로')} ${kk.p.k}킬`, q: '“킬은 내가 다 먹는다”', num: kk.p.k, unit: '킬', who: kk.p.name, champ: kk.p.champ, m: kk.m, body: `${gameNo(kk.m)}번째 판, ${kk.p.k}/${kk.p.d}/${kk.p.a}.`, pv: `${gameNo(kk.m)}번째 판` });
@@ -8183,7 +8193,10 @@ function newsHtml(day, issueNo, opts = {}) {
     if (duo) { const top = Object.values(D).filter(d => d.w === duo.w && d.g === duo.g), mem = new Set([normName(duo.a), normName(duo.b)]), nm = { [normName(duo.a)]: duo.a, [normName(duo.b)]: duo.b };
       let grow = true; while (grow) { grow = false; top.forEach(d => { const x = normName(d.a), y = normName(d.b); if (mem.has(x) !== mem.has(y)) { const n = mem.has(x) ? y : x; if ([...mem].every(m => top.some(t => [normName(t.a), normName(t.b)].sort().join('|') === [m, n].sort().join('|')))) { nm[n] = n === y ? d.b : d.a; mem.add(n); grow = true; } } }); }
       if (mem.size >= 3) team = [...mem].map(k => nm[k]); }
-    if (team) add({ sc: 30 + duo.w * 3 + (duo.w === duo.g ? 4 : 0), cat: '오늘의 드림팀', h: pk(duo.w === duo.g ? [`${team.length}명이 함께 ${duo.w}전 ${duo.w}승 … 오늘의 드림팀`, `“이 조합 그대로 가자” … ${team.length}인 ${duo.w}전 전승`, `같이 뭉치니 진 적이 없다 … 드림팀 ${team.length}인`] : [`${team.length}명이 함께 ${duo.g}판 ${duo.w}승 … 오늘의 드림팀`, `“이 조합 좋다” … ${team.length}인이 함께 ${duo.w}승`, `뭉치면 이긴다 … ${team.length}인 ${duo.g}판 ${duo.w}승`], 'team'),
+    const fixed = team && duo.g === ms.length && team.length >= 5;   // 하루 내내 같은 팀이었으면 '드림팀'이 아니라 그냥 이긴 팀
+    if (fixed) add({ sc: 26 + (duo.w === duo.g ? 6 : 0), cat: '오늘의 승리팀', h: pk(duo.w === duo.g ? [`한 팀으로 ${duo.g}전 전승 … 상대는 한 판도 못 이겼다`, `팀 그대로 ${duo.g}연승 … 오늘은 이 팀의 날`] : [`같은 팀으로 ${duo.g}판, ${duo.w}승 ${duo.g - duo.w}패로 웃었다`, `${duo.w} : ${duo.g - duo.w} … 오늘의 팀 대결 승자`], 'fix'),
+      q: '', num: `${duo.w} : ${duo.g - duo.w}`, unit: '', who: team.join(', '), body: `이날은 하루 내내 같은 팀으로 ${duo.g}판을 치렀다. ${team.map(E).join(', ')} 씨 팀이 ${duo.w}승 ${duo.g - duo.w}패로 이겼다.`, pv: team.map(E).join(' · ') });
+    else if (team) add({ sc: 30 + duo.w * 3 + (duo.w === duo.g ? 4 : 0), cat: '오늘의 드림팀', h: pk(duo.w === duo.g ? [`${team.length}명이 함께 ${duo.w}전 ${duo.w}승 … 오늘의 드림팀`, `“이 조합 그대로 가자” … ${team.length}인 ${duo.w}전 전승`, `같이 뭉치니 진 적이 없다 … 드림팀 ${team.length}인`] : [`${team.length}명이 함께 ${duo.g}판 ${duo.w}승 … 오늘의 드림팀`, `“이 조합 좋다” … ${team.length}인이 함께 ${duo.w}승`, `뭉치면 이긴다 … ${team.length}인 ${duo.g}판 ${duo.w}승`], 'team'),
       q: '', num: `${duo.w}승`, unit: `/${duo.g}판`, who: team.join(', '), body: `이날 ${team.map(E).join(', ')} 씨는 같은 팀으로 ${duo.g}판에 나서 ${duo.w}번 함께 이겼다.`, pv: team.map(E).join(' · ') });
     else if (duo) add({ sc: 30 + duo.w * 3 + (duo.w === duo.g ? 4 : 0), cat: '오늘의 듀오', h: pk([`${E(duo.a)} · ${E(duo.b)}, 같이 나서면 이긴다`, `${E(duo.a)}와 ${E(duo.b)}, 오늘의 찰떡 콤비`, `“둘이 붙으면 못 막는다” … ${E(duo.a)} · ${E(duo.b)}`], 'duo'),
       q: duo.w === duo.g ? `“${duo.g}전 전승 듀오”` : '', num: `${duo.w}승`, unit: `/${duo.g}판`, who: `${duo.a} & ${duo.b}`, m: duo.ch[0][0], champ: duo.ch[0][1],
@@ -8213,6 +8226,8 @@ function newsHtml(day, issueNo, opts = {}) {
     if (aa && aa.p.a >= 20) add({ sc: 23 + aa.p.a / 3, cat: '오늘의 도우미', h: pk([`${E(aa.p.name)}, 어시스트 ${aa.p.a}개 … 킬은 양보한다`, `‘천사’ ${E(aa.p.name)}, 한 판 어시 ${aa.p.a}`], 'ast'), q: '', num: aa.p.a, unit: '어시', who: aa.p.name, champ: aa.p.champ, m: aa.m, body: `${gameNo(aa.m)}번째 판, ${aa.p.k}/${aa.p.d}/${aa.p.a}.`, pv: `${gameNo(aa.m)}번째 판` });
     const dm = all.slice().sort((a, b) => b.p.dmg - a.p.dmg)[0];
     if (dm && dm.p.dmg >= 40000) add({ sc: 24, cat: '딜 폭격기', h: pk([`${E(dm.p.name)}, 한 판 딜 ${fmtNum(dm.p.dmg)}`, `${E(cn(dm.p.champ))}의 폭격 … ${E(dm.p.name)} 딜량 ${fmtNum(dm.p.dmg)}`], 'dmg'), q: '', num: Math.round(dm.p.dmg / 1000), unit: 'K 딜', who: dm.p.name, champ: dm.p.champ, m: dm.m, body: `${gameNo(dm.m)}번째 판, 챔피언에게 넣은 피해만 ${fmtNum(dm.p.dmg)}.`, pv: `${gameNo(dm.m)}번째 판` });
+    if (team) { const ts = new Set(team.map(normName)); for (let i = A.length - 1; i >= 0; i--) if (A[i].cat === '무패 행진' && A[i].who.split(', ').every(n => ts.has(normName(n)))) A.splice(i, 1); }
+    if (fixed) for (let i = A.length - 1; i >= 0; i--) if (A[i].cat === '눈물의 날' && A[i].who.includes(',')) A.splice(i, 1);   // 팀째로 진 건 따로 기사 안 써요
     // ── 기존 기사 제목도 여러 가지 중에서 (날짜마다 다르게) ──
     const H = {
       '오늘의 MVP': a => [`${E(a.who)}, ${a.num}${a.unit} … 오늘의 주인공`, `오늘 협곡의 왕은 ${E(a.who)}`, `${E(a.who)}, “오늘은 내 날” 증명`, `모두가 ${E(a.who)}${josaOf(a.who, '을', '를')} 이야기했다`],
@@ -8226,7 +8241,7 @@ function newsHtml(day, issueNo, opts = {}) {
       '눈물의 날': a => [`${E(a.who)}, ${a.num} … “오늘은 아니었다”`, `${E(a.who)}에게 잔인했던 하루`, `${E(a.who)}, 이기는 법을 잠시 잊다`],
       '시야 장인': a => [`${E(a.who)}, 시야점수 ${a.num} … 협곡의 등대`, `${E(a.who)} 앞에선 숨을 곳이 없었다 … 시야 ${a.num}`, `와드 장인 ${E(a.who)}, 시야점수 ${a.num}`],
     };
-    A.forEach(a => { if (H[a.cat] && a.who) { const v = H[a.cat](a); a.h = pk(v, a.cat + a.who); } });
+    A.forEach(a => { if (H[a.cat] && a.who && !(['무패 행진', '눈물의 날'].includes(a.cat) && a.who.includes(','))) { const v = H[a.cat](a); a.h = pk(v, a.cat + a.who); } });
   }
   // ── 톱기사 본문: 그날 기록으로 재미있게 길게 써요 (문장 고르는 건 날짜로 고정 → 다시 열어도 같은 기사) ──
   const seed = [...day].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -8284,7 +8299,7 @@ function newsHtml(day, issueNo, opts = {}) {
       P.push(`이날 내전의 주인공은 단연 ${E(v.p.name)} 씨였다. ${v.g}판에 나서 ${v.w}번 이기며 가장 많이 웃었다.`);
       P.push(`합계 기록은 ${v.k}/${v.d}/${v.a}, KDA로는 ${((v.k + v.a) / Math.max(1, v.d)).toFixed(2)}. ${d.champs.length ? `${d.champs.slice(0, 3).map(E).join(', ')}${eul(d.champs[Math.min(2, d.champs.length - 1)])} 번갈아 잡으며` : ''} ${v.mvp ? `경기 MVP도 ${v.mvp}번 가져갔다.` : '꾸준히 제 몫을 해냈다.'}`);
       P.push(`${pick(quoteMate, 3)} ${streakLine(v.p.name)}`.trim());
-    } else if (a.cat === '연패 탈출' || a.cat === '연승 마감' || a.cat === '연승 행진' || a.cat === '연패 수렁' || a.cat === '무패 행진' || a.cat === '눈물의 날') {
+    } else if ((a.cat === '연패 탈출' || a.cat === '연승 마감' || a.cat === '연승 행진' || a.cat === '연패 수렁' || a.cat === '무패 행진' || a.cat === '눈물의 날') && !String(a.who).includes(',')) {
       const nm = a.who, d = personDay(nm);
       const open = { '연패 탈출': `길고 긴 터널이 끝났다. ${E(nm)} 씨가 ${a.num}연패의 사슬을 끊어냈다.`, '연승 마감': `질주가 멈췄다. ${a.num}연승을 달리던 ${E(nm)} 씨가 이날 패배를 맛봤다.`,
         '연승 행진': `${E(nm)} 씨의 질주가 멈추지 않는다. 벌써 ${a.num}연승째다.`, '연패 수렁': `${E(nm)} 씨에게 잔인한 하루였다. 연패가 ${a.num}까지 늘었다.`,
@@ -8319,7 +8334,7 @@ function newsHtml(day, issueNo, opts = {}) {
   // 같은 종류 기사가 몰리지 않게: 종류별 1개씩 먼저, 남으면 점수 순으로 채워요
   const lead = A[0], seen = new Set([lead && lead.cat]), rest = [];
   if (V2) {   // 아래 칸은 매 호 다르게: 날짜마다 순서를 흔들고, 연승·연패 기사는 2개까지만
-    const FAM = ['연패 탈출', '연승 마감', '연승 행진', '연패 수렁', '무패 행진', '눈물의 날'], NEW = ['오늘의 듀오', '서폿의 반란', '첫 도전 성공', '순위 급상승', '순위 급하락', '오늘의 도우미', '딜 폭격기'];
+    const FAM = ['연패 탈출', '연승 마감', '연승 행진', '연패 수렁', '무패 행진', '눈물의 날'], NEW = ['오늘의 듀오', '오늘의 드림팀', '서폿의 반란', '첫 도전 성공', '순위 급상승', '순위 급하락', '오늘의 도우미', '딜 폭격기'];
     const pool = A.slice(1).map(a => ({ a, s: a.sc + ((seed0 + hsh(a.cat)) % 25) - 8 + (NEW.includes(a.cat) ? 8 : 0) })).sort((x, y) => y.s - x.s);
     let fam = 0;
     pool.forEach(({ a }) => { if (rest.length >= 6 || seen.has(a.cat)) return; if (FAM.includes(a.cat)) { if (fam >= 2) return; fam++; } seen.add(a.cat); rest.push(a); });
