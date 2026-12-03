@@ -8178,7 +8178,14 @@ function newsHtml(day, issueNo, opts = {}) {
       for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) { const [a, b] = [T[i], T[j]].sort((x, y) => normName(x.name) < normName(y.name) ? -1 : 1);
         const k = normName(a.name) + '|' + normName(b.name), d = D[k] || (D[k] = { a: a.name, b: b.name, g: 0, w: 0, k: 0, ch: [] }); d.g++; if (T[0].win) d.w++; d.k += a.k + b.k; d.ch.push([m, a.champ]); } }));
     const duo = Object.values(D).filter(d => d.w >= 2).sort((x, y) => y.w - x.w || (y.w / y.g) - (x.w / x.g) || y.k - x.k)[0];
-    if (duo) add({ sc: 30 + duo.w * 3 + (duo.w === duo.g ? 4 : 0), cat: '오늘의 듀오', h: pk([`${E(duo.a)} · ${E(duo.b)}, 같이 나서면 이긴다`, `${E(duo.a)}와 ${E(duo.b)}, 오늘의 찰떡 콤비`, `“둘이 붙으면 못 막는다” … ${E(duo.a)} · ${E(duo.b)}`], 'duo'),
+    // 같은 승수로 함께 이긴 사람이 3명 이상이면 2명만 뽑지 않고 '드림팀'으로 다 같이
+    let team = null;
+    if (duo) { const top = Object.values(D).filter(d => d.w === duo.w && d.g === duo.g), mem = new Set([normName(duo.a), normName(duo.b)]), nm = { [normName(duo.a)]: duo.a, [normName(duo.b)]: duo.b };
+      let grow = true; while (grow) { grow = false; top.forEach(d => { const x = normName(d.a), y = normName(d.b); if (mem.has(x) !== mem.has(y)) { const n = mem.has(x) ? y : x; if ([...mem].every(m => top.some(t => [normName(t.a), normName(t.b)].sort().join('|') === [m, n].sort().join('|')))) { nm[n] = n === y ? d.b : d.a; mem.add(n); grow = true; } } }); }
+      if (mem.size >= 3) team = [...mem].map(k => nm[k]); }
+    if (team) add({ sc: 30 + duo.w * 3 + (duo.w === duo.g ? 4 : 0), cat: '오늘의 드림팀', h: pk(duo.w === duo.g ? [`${team.length}명이 함께 ${duo.w}전 ${duo.w}승 … 오늘의 드림팀`, `“이 조합 그대로 가자” … ${team.length}인 ${duo.w}전 전승`, `같이 뭉치니 진 적이 없다 … 드림팀 ${team.length}인`] : [`${team.length}명이 함께 ${duo.g}판 ${duo.w}승 … 오늘의 드림팀`, `“이 조합 좋다” … ${team.length}인이 함께 ${duo.w}승`, `뭉치면 이긴다 … ${team.length}인 ${duo.g}판 ${duo.w}승`], 'team'),
+      q: '', num: `${duo.w}승`, unit: `/${duo.g}판`, who: team.join(', '), body: `이날 ${team.map(E).join(', ')} 씨는 같은 팀으로 ${duo.g}판에 나서 ${duo.w}번 함께 이겼다.`, pv: team.map(E).join(' · ') });
+    else if (duo) add({ sc: 30 + duo.w * 3 + (duo.w === duo.g ? 4 : 0), cat: '오늘의 듀오', h: pk([`${E(duo.a)} · ${E(duo.b)}, 같이 나서면 이긴다`, `${E(duo.a)}와 ${E(duo.b)}, 오늘의 찰떡 콤비`, `“둘이 붙으면 못 막는다” … ${E(duo.a)} · ${E(duo.b)}`], 'duo'),
       q: duo.w === duo.g ? `“${duo.g}전 전승 듀오”` : '', num: `${duo.w}승`, unit: `/${duo.g}판`, who: `${duo.a} & ${duo.b}`, m: duo.ch[0][0], champ: duo.ch[0][1],
       body: `이날 ${E(duo.a)} 씨와 ${E(duo.b)} 씨는 같은 팀으로 ${duo.g}판에 나서 ${duo.w}번 이겼다. 두 사람이 합작한 킬만 ${duo.k}개.`, pv: '같은 팀 승리 최다' });
     // ⑩ 서폿의 반란: 서폿인데 팀 딜량 1위로 승리
@@ -8302,12 +8309,12 @@ function newsHtml(day, issueNo, opts = {}) {
     return P.filter(Boolean);
   }
   A.sort((a, b) => b.sc - a.sc);
-  if (opts.leadOnly) return A[0] ? A[0].cat : '';
+  if (opts.leadOnly) return A[0] ? A[0].cat + '|' + normName(A[0].who || '') : '';
   if (V2 && A.length > 1) {   // 지난 호 1면과 같은 종류면 이번 호 1면에서는 빼요 (기사는 아래 칸에 남아요)
     const days = [...new Set(modeMatches().map(dayKey))].sort(), pi = days.indexOf(day) - 1;
     const prevCat = pi >= 0 ? newsHtml(days[pi], 0, { leadOnly: true }) : '';
-    const sameKind = c => c === prevCat || (c.includes('MVP') && prevCat.includes('MVP'));
-    if (prevCat && sameKind(A[0].cat)) { const i = A.findIndex(x => !sameKind(x.cat)); if (i > 0) A.unshift(A.splice(i, 1)[0]); }
+    const same = x => prevCat && prevCat === x.cat + '|' + normName(x.who || '');   // 같은 사람이 같은 종류로 두 호 연속 1면이면만 바꿔요
+    if (same(A[0])) { const i = A.findIndex(x => !same(x) && x.sc >= 45); if (i > 0) A.unshift(A.splice(i, 1)[0]); }
   }
   // 같은 종류 기사가 몰리지 않게: 종류별 1개씩 먼저, 남으면 점수 순으로 채워요
   const lead = A[0], seen = new Set([lead && lead.cat]), rest = [];
@@ -8370,17 +8377,27 @@ function newsHtml(day, issueNo, opts = {}) {
     const QUOTE = ['“오늘은 그냥 손이 알아서 움직였어요.”', '“팀원들이 다 했어요. 저는 숟가락만 얹었습니다.”', '“다음 내전도 저 데려가 주세요.”', '“솔직히 오늘 컨디션이 좋았던 건 인정합니다.”', '“연습한 보람이 있네요. 아, 연습은 안 했습니다.”', '“이 기세면 다음 주 명예회원도 노려봅니다.”', '“밴 안 해 줘서 고마워요.”'];
     // 관전 포인트
     const pts = [];
-    g.hot.filter(x => x.n >= 2).slice(0, 2).forEach(x => pts.push(`🔥 <b>${E(x.name)}</b> ${x.n}연승 중 — ${x.n >= MEMBER_MIN ? '이미 명예회원!' : `${MEMBER_MIN - x.n}일만 더 이기면 명예회원`}`));
-    g.cold.filter(x => x.n >= 2).slice(0, 2).forEach(x => pts.push(`🧊 <b>${E(x.name)}</b> ${x.n}연패 중 — ${x.n >= MEMBER_MIN ? '불명예회원 확정…' : `${MEMBER_MIN - x.n}연패 더 하면 불명예회원`}`));
     if (recMode === 'rift') { const R = withMatches(modeMatches().filter(m => dayKey(m) <= day), () => rankRowsFor('ALL', { nj: true })).filter(r => r.g >= RANK_MIN).sort((a, b) => b.score - a.score);
       if (R.length >= 2) { const gap = R[0].score - R[1].score; pts.push(gap < 0.05 ? `👑 순위 <b>${E(R[0].name)}</b>와 <b>${E(R[1].name)}</b>가 같은 점수로 공동 1위 — 다음 내전이 결승전` : `👑 순위 1위 <b>${E(R[0].name)}</b>와 2위 <b>${E(R[1].name)}</b>의 차이는 단 <b>${gap.toFixed(1)}점</b>`); } }
+    { const C = {}; all.forEach(({ p }) => { const c = C[p.champ] || (C[p.champ] = { n: 0, w: 0 }); c.n++; if (p.win) c.w++; });
+      const top = Object.entries(C).sort((a, b) => b[1].n - a[1].n || b[1].w - a[1].w)[0];
+      if (top && top[1].n >= 2) pts.push(`🎯 오늘 가장 많이 나온 챔피언은 <b>${E(cn(top[0]))}</b> (${top[1].n}번 · ${top[1].w}승) — 다음 내전 밴 1순위?`); }
+    if (g.titles.length) pts.push(`🏷️ 칭호 주인 <b>${g.titles.length}개</b>가 바뀌었다 — ${g.titles.slice(0, 2).map(t => `‘${E(t.t.name)}’ ${E(t.to)}`).join(', ')}`);
     if (!pts.length) pts.push('🎲 아직 판이 흔들릴 변수는 없다. 다음 내전이 첫 단추다.');
-    // 오늘의 운세 (그날 나온 사람 중 넷)
+    // 오늘의 운세 (그날 나온 사람 중 넷) — 그 사람 기록으로: 행운의 챔프 = 내전 승률 가장 높은 챔프(2판+), 행운의 라인 = 가장 많이 이긴 라인
     const ppl = [...new Set(all.map(x => x.p.name))].sort((a, b) => hsh(a + day) - hsh(b + day)).slice(0, 4);
-    const FORT = ['한타 각이 잘 보이는 날. 이니시를 두려워 말 것.', '오늘은 와드 하나가 운명을 바꾼다.', '욕심은 금물. 포탑 다이브는 내일로 미루자.', '귀인이 정글에서 찾아온다.', '처음 잡는 챔프가 의외의 대박을 낸다.', '말 한마디가 팀을 살린다. 핑은 친절하게.', '바론 앞에서 침착하면 큰 것을 얻는다.', '오늘은 서폿이 길하다.', 'CS 하나하나가 금이다. 막타에 집중할 것.', '물음표 핑은 화를 부른다. 오늘은 참자.', '드래곤 한타에서 운이 따른다.', '혼자 다니면 회색 화면을 본다. 뭉쳐 다닐 것.'];
-    const LANE = ['탑', '정글', '미드', '원딜', '서폿'];
-    const fortune = n => { const h = hsh(n + day), mine = all.filter(x => normName(x.p.name) === normName(n)), ch = mine.length ? cn(mine[h % mine.length].p.champ) : '';
-      return `<li><b>${E(n)}</b><span>${FORT[h % FORT.length]}</span><small>행운의 라인 ${LANE[(h >>> 3) % 5]}${ch ? ` · 행운의 챔프 ${E(ch)}` : ''} · 운세 ${'★'.repeat(3 + (h >>> 5) % 3)}${'☆'.repeat(2 - (h >>> 5) % 3)}</small></li>`; };
+    const upTo = modeMatches().filter(m => dayKey(m) <= day);
+    const fortune = n => { const k = normName(n), h = hsh(n + day), ch = {}, ln = {}; let W = 0, G = 0;
+      upTo.forEach(m => m.players.forEach(p => { if (normName(p.name) !== k) return; G++; if (p.win) W++; const c = ch[p.champ] || (ch[p.champ] = { g: 0, w: 0 }); c.g++; if (p.win) c.w++; if (p.pos && p.win) ln[p.pos] = (ln[p.pos] || 0) + 1; }));
+      const bc = Object.entries(ch).filter(([, v]) => v.g >= 2).sort((x, y) => y[1].w / y[1].g - x[1].w / x[1].g || y[1].g - x[1].g)[0];
+      const bl = Object.entries(ln).sort((x, y) => y[1] - x[1])[0];
+      const d = personDay(n), hot = g.hot.find(x => normName(x.name) === k), cold = g.cold.find(x => normName(x.name) === k);
+      const line = hot ? pk([`${hot.n}연승의 기운이 이어진다. 다만 방심은 금물.`, `상승세가 뚜렷하다. 이번 주도 웃을 일이 많다.`], 'f' + n)
+        : cold ? pk([`${cold.n}연패의 먹구름 뒤에 해가 뜬다. 연패 혜택을 꼭 챙길 것.`, `바닥을 찍었으니 이제 올라갈 일만 남았다.`], 'f' + n)
+        : d.w > d.l ? pk(['오늘의 손맛을 잊지 말 것. 같은 챔프를 한 번 더 믿어 보자.', '흐름이 좋다. 자신 있는 라인에서 승부를 볼 것.'], 'f' + n)
+        : d.w < d.l ? pk(['오늘은 잠시 쉬어 가는 날. 다음 내전엔 주 챔프로 돌아가자.', '아쉬움이 큰 날일수록 리플레이 한 판이 약이 된다.'], 'f' + n)
+        : pk(['본전도 실력이다. 다음엔 한 끗 차이를 넘을 것.', '팽팽한 하루. 한타 집중력이 승부를 가른다.'], 'f' + n);
+      return `<li><b>${E(n)}</b><span>${line}</span><small>${bc ? `행운의 챔프 ${E(cn(bc[0]))} (승률 ${Math.round(bc[1].w / bc[1].g * 100)}%)` : ''}${bc && bl ? ' · ' : ''}${bl ? `행운의 라인 ${POS_KO[bl[0]]}` : ''}${G ? ` · 통산 ${W}승 ${G - W}패` : ''}</small></li>`; };
     return `${mv ? `<div class="nw-quote"><span class="np-cat">이 주의 한마디</span><blockquote>${pk(QUOTE, 'q')}</blockquote><cite>— 오늘의 MVP ${E(mv)} (가상 인터뷰)</cite></div>` : ''}
       <div class="nw-corner">
         <div class="nw-box"><div class="np-cat">기자의 눈</div><p class="nw-colm">${col.join(' ')}</p><p class="nw-by">— 협곡일보 데스크</p></div>
