@@ -2522,6 +2522,7 @@
     .nw-tb .ch-box { width: 20px; height: 20px; border-radius: 4px; vertical-align: middle; display: inline-block; }
     .nw-wl { margin-top: 8px; } .nw-wl b { display: block; font-size: .74rem; margin-bottom: 4px; color: #b9c3d0; } .nw-wl b.w { color: #ffd77a; } .nw-wl b.l { color: #8fc7ff; }
     .nw-wl div { display: flex; flex-wrap: wrap; gap: 5px; } .nw-wl span { font-size: .74rem; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid #3a4658; color: #e6ebf2; }
+    .nw-wl b .nw-wr { font-weight: 500; color: #8a97a8; font-size: .68rem; margin-left: 4px; }
     .nw-wl span i { font-style: normal; color: #8a97a8; font-size: .66rem; } .nw-wl span.none { color: #8a97a8; }
     @media (max-width: 760px) { .nw-low { grid-template-columns: 1fr; } .nw-tb { font-size: .72rem; } .nw-tb td { padding: 5px 3px; } }
     .hs { position: relative; overflow: hidden; border-radius: 20px; padding: 34px 26px 26px; scroll-margin-top: 12px;
@@ -8434,7 +8435,9 @@ function newsHtml(day, issueNo, opts = {}) {
   // 경기 결과표 + 그날 승패
   const board = ms.map(m => { const w = winnerOf(m), bd = matchBadges(m), mi = Object.keys(bd).find(i => bd[i] === 'mvp'), mv = mi != null ? m.players[mi] : null;
     return `<tr><td>${gameNo(m)}판</td><td class="${w}">${w === 'blue' ? '🔵 블루' : '🔴 레드'} 승${m.surrender ? ' <small>항복</small>' : ''}</td><td>${tk(m, 'blue')} : ${tk(m, 'red')}</td><td>${fmtLen(m.len).replace(/ \d+초/, '')}</td><td>${mv ? `${champIcon(m, mv.champ)} ${E(mv.name)}` : ''}</td></tr>`; }).join('');
-  const nameList = L => L.length ? L.map(r => `<span>${E(r.name)} <i>${r.w}승 ${r.l}패</i></span>`).join('') : '<span class="none">없음</span>';
+  const sameRec = L => L.length > 1 && L.every(r => r.w === L[0].w && r.l === L[0].l);   // 다 같은 성적이면 이름 옆엔 빼고 제목에 한 번만
+  const recTag = L => sameRec(L) ? ` <small class="nw-wr">${L[0].w}승 ${L[0].l}패</small>` : '';
+  const nameList = L => L.length ? L.map(r => `<span>${E(r.name)}${sameRec(L) ? '' : ` <i>${r.w}승 ${r.l}패</i>`}</span>`).join('') : '<span class="none">없음</span>';
   return `<div class="np nw" id="newsPaper">
     <div class="np-mast">
       <div class="np-top"><span>제 ${issueNo}호 · ${dateTxt}</span><span>${MODE_NAME[recMode]}판 · ${ms.length}판</span><span>가격: 자존심 1개</span></div>
@@ -8447,9 +8450,9 @@ function newsHtml(day, issueNo, opts = {}) {
     <div class="nw-low">
       <div class="nw-box"><div class="np-cat">경기 결과</div><table class="nw-tb"><thead><tr><th></th><th>결과</th><th>킬</th><th>시간</th><th>MVP</th></tr></thead><tbody>${board}</tbody></table></div>
       <div class="nw-box"><div class="np-cat">오늘의 승자 · 패자</div>
-        <div class="nw-wl"><b class="w">😎 웃은 사람</b><div>${nameList(g.won)}</div></div>
-        ${g.drew.length ? `<div class="nw-wl"><b>🤝 본전</b><div>${nameList(g.drew)}</div></div>` : ''}
-        <div class="nw-wl"><b class="l">😭 운 사람</b><div>${nameList(g.lost)}</div></div></div>
+        <div class="nw-wl"><b class="w">😎 웃은 사람${recTag(g.won)}</b><div>${nameList(g.won)}</div></div>
+        ${g.drew.length ? `<div class="nw-wl"><b>🤝 본전${recTag(g.drew)}</b><div>${nameList(g.drew)}</div></div>` : ''}
+        <div class="nw-wl"><b class="l">😭 운 사람${recTag(g.lost)}</b><div>${nameList(g.lost)}</div></div></div>
     </div>
     <div class="np-foot"><span>※ 본 기사는 경기 기록으로 자동 작성되었으며, 웃자고 쓴 기사입니다</span><span>협곡일보 사회부 · 의P.GG</span></div>
   </div>`;
