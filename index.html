@@ -6375,7 +6375,7 @@ function njGameScores() {
   const avgN = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
   rows.forEach(r => {
     const ax = {};
-    Object.entries(NJ_AX).forEach(([a, ks]) => { ax[a] = avgN(ks.map(k => pct(r.pos, k, r.f[k]))); });
+    Object.entries(NJ_AX).forEach(([a, ks]) => { ax[a] = avgN(ks.filter(k => !(r.pos === 'ARAM' && k === 'cspm')).map(k => pct(r.pos, k, r.f[k]))); });   // 칼바람은 CS 안 봐요
     ax['유틸'] = avgN((r.pos === 'JGL' ? ['vpm', 'vpm', 'cwpm', 'wkpm'] : NJ_UT[r.sty]).map(k => pct(r.pos, k, r.f[k])));
     const w = njWeights(r.pos, r.sty); let tw = 0, sum = 0;
     NJ_AXES.forEach(a => { if (ax[a] != null && w[a]) { sum += w[a] * ax[a]; tw += w[a]; } });
@@ -6631,7 +6631,7 @@ function renderRank() {
   box.innerHTML = `${noteHtml}
   ${NJ_ON ? `<div class="rk-hint"><span class="rk-hint-i">👆</span><span><b>순위 점수</b>를 누르면 <em>8가지 능력 점수</em>, <b>주 라인</b>을 누르면 <em>라인별 점수</em>를 볼 수 있어요</span></div>` : ''}
   <div class="rk-wrap"><table class="rk-table">
-    <tr><th>#</th><th class="l">플레이어</th><th title="위 설명 참고">${NJ_ON ? '순위 점수<span class="th-tap">👆 클릭</span>' : '종합 점수'}</th><th>판수</th><th>승률</th><th>평균 K / D / A</th><th>${lane === 'SPT' ? '분당 시야' : '분당 CS'}</th>${showVis ? `<th>판당 시야</th><th>${NJ_ON ? '강점' : '판당 제어와드'}</th>` : ''}<th>MVP·ACE</th>${showPos ? '<th>주 라인<span class="th-tap">👆 클릭</span></th>' : ''}<th class="l">모스트 챔피언</th></tr>
+    <tr><th>#</th><th class="l">플레이어</th><th title="위 설명 참고">${NJ_ON ? '순위 점수<span class="th-tap">👆 클릭</span>' : '종합 점수'}</th><th>판수</th><th>승률</th><th>평균 K / D / A</th>${recMode === 'aram' ? '' : `<th>${lane === 'SPT' ? '분당 시야' : '분당 CS'}</th>`}${showVis ? `<th>판당 시야</th><th>${NJ_ON ? '강점' : '판당 제어와드'}</th>` : ''}<th>MVP·ACE</th>${showPos ? '<th>주 라인<span class="th-tap">👆 클릭</span></th>' : ''}<th class="l">모스트 챔피언</th></tr>
     ${rows.map((r, ri) => {
       const wrp = Math.round(r.wr * 100);
       const outHead = r.out && (ri === 0 || !rows[ri - 1].out)
@@ -6647,7 +6647,7 @@ function renderRank() {
           <span class="wr-pct${wrp >= 60 ? ' hi' : wrp < 40 ? ' lo' : ''}">${wrp}%</span><span class="wr-g">${r.g}판</span></div></td>
         <td class="kda rk-c-kda" data-l="평균 K/D/A">${(r.k / r.g).toFixed(1)} / <span class="dd">${(r.d / r.g).toFixed(1)}</span> / ${(r.a / r.g).toFixed(1)}
           <span class="kda-r${r.kda >= 4 ? ' hi' : ''}">${r.d ? r.kda.toFixed(2) + ':1' : 'Perfect'}</span></td>
-        <td data-l="${lane === 'SPT' ? '분당 시야' : '분당 CS'}">${lane === 'SPT' ? r.f.vpm.toFixed(2) : r.f.cspm.toFixed(1)}</td>
+        ${recMode === 'aram' ? '' : `<td data-l="${lane === 'SPT' ? '분당 시야' : '분당 CS'}">${lane === 'SPT' ? r.f.vpm.toFixed(2) : r.f.cspm.toFixed(1)}</td>`}
         ${showVis ? `<td data-l="판당 시야">${(r.vis / r.g).toFixed(1)}</td>
         ${NJ_ON ? `<td data-l="강점" class="rk-str">${njStrength(r)}</td>` : `<td data-l="판당 제어와드">${(r.cw / r.g).toFixed(2)}</td>`}` : ''}
         <td data-l="MVP·ACE">${r.mvp || '-'}</td>
