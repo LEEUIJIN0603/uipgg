@@ -6,10 +6,6 @@
   <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=4">
   <link rel="shortcut icon" href="favicon.ico?v=4">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#0b1018">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="의P.GG">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050910">
   <title>의P.GG · 우리끼리 내전 전적</title>
@@ -118,24 +114,6 @@
     .nav-btn:hover .nav-ico { opacity: 1; }
     .nav-btn.active .nav-ico { opacity: 1; filter: drop-shadow(0 0 6px rgba(240,208,112,.55)); }
     .nav-btn:hover:not(.active):not(:disabled) { color: var(--text); background: var(--panel2); }
-    /* 📲 바로가기 추가 */
-    .inst-bar { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 10px 12px 10px 14px; border-radius: 12px;
-      background: linear-gradient(90deg, rgba(240,201,106,.16), rgba(240,201,106,.04)); border: 1px solid rgba(240,201,106,.45); }
-    .inst-bar[hidden] { display: none; }
-    .inst-ic { font-size: 1.5rem; } .inst-tx { flex: 1; min-width: 0; } .inst-tx b { display: block; font-size: .88rem; color: var(--gold2); } .inst-tx small { display: block; font-size: .7rem; color: #b9c3d0; }
-    .inst-go { border: 0; border-radius: 999px; padding: 7px 14px; font: inherit; font-size: .78rem; font-weight: 800; cursor: pointer; color: #1a1206; background: linear-gradient(135deg, #fff1c2, #f0c96a 55%, #c9932f); white-space: nowrap; }
-    .inst-x { border: 0; background: none; color: #8a97a8; font-size: 1rem; cursor: pointer; padding: 4px; }
-    .ig-box { width: min(420px, 100%); }
-    .ig-h { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding-right: 30px; } .ig-h img { width: 42px; height: 42px; border-radius: 10px; }
-    .ig-h b { display: block; color: var(--text-bright); font-size: 1rem; } .ig-h small { font-size: .7rem; color: #8a97a8; }
-    .ig-box ol { list-style: none; margin: 0; padding: 0; } .ig-box li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px dashed #2c3a4e; font-size: .84rem; color: #d6dde6; line-height: 1.5; }
-    .ig-box li:first-child { border-top: 0; } .ig-box li i { font-style: normal; flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; background: #f0c96a; color: #1a1206; font-weight: 800; font-size: .74rem; display: flex; align-items: center; justify-content: center; }
-    .ig-box b { color: #fff; } .ig-k { display: inline-block; padding: 0 6px; border: 1px solid #3a4658; border-radius: 5px; background: rgba(255,255,255,.05); font-size: .8rem; }
-    .ig-note { font-size: .7rem; color: #8a97a8; line-height: 1.6; margin: 10px 0 0; }
-    .ig-two { display: grid; gap: 10px; } .ig-two > div { padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.03); border: 1px solid #2c3a4e; } .ig-two p { margin: 4px 0 0; font-size: .8rem; color: #c9d3e0; line-height: 1.6; }
-    .ig-done { text-align: center; font-size: .9rem; color: #d6dde6; padding: 10px 0; }
-    .ig-ok { display: block; width: 100%; margin-top: 14px; border: 0; border-radius: 10px; padding: 10px; font: inherit; font-weight: 800; cursor: pointer; color: #1a1206; background: linear-gradient(135deg, #fff1c2, #f0c96a 55%, #c9932f); }
-    @media (max-width: 760px) { .inst-bar { gap: 8px; padding: 9px 10px; } .inst-ic { font-size: 1.2rem; } .inst-tx small { display: none; } }
     .nav-btn.active { color: var(--gold2); background: var(--gold-dim); border-left-color: var(--gold); }
     .nav-btn:disabled { opacity: 0.35; cursor: default; }
     /* 전적 집계 메뉴와 팀 배정(도구) 사이 구분선 */
@@ -3291,7 +3269,6 @@
     <button class="nav-btn" onclick="switchPage('assign',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg></span>팀 배정</button>
     <button class="nav-btn adm-only" onclick="switchPage('stats',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg></span>접속통계</button>
     <button class="nav-btn adm-only" onclick="switchPage('news',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg></span>협곡일보</button>
-    <button class="nav-btn nav-inst adm-only" onclick="installApp()"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span>바로가기 추가</button>
   </nav>
 </aside>
 
@@ -3311,8 +3288,6 @@
       <span class="t-sub">칼바람 나락 · 증강 칼바람</span>
     </button>
   </div>
-  <div class="inst-bar" id="instBar" hidden><span class="inst-ic">📲</span><span class="inst-tx"><b>의P.GG를 바로가기로 추가하세요</b><small id="instSub">홈 화면 아이콘으로 언제든 바로 들어올 수 있어요</small></span>
-    <button class="inst-go" onclick="installApp()">추가하기</button><button class="inst-x" onclick="installDismiss()" aria-label="닫기">✕</button></div>
   <div id="dashBody"></div>
 </div><!-- /view-dash -->
 
@@ -8469,47 +8444,8 @@ function newsHtml(day, issueNo, opts = {}) {
   </div>`;
 }
 
-// ── 📲 바로가기 추가 (PC: 앱 설치 · 즐겨찾기 안내 / 안드로이드: 홈 화면 추가 / 아이폰: 안내) ── 관리자 미리보기
-const INSTALL_ON = IS_ADMIN, INST_KEY = 'uipInstallDismissed';
-let _instEvt = null;
-const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const isMobileUA = () => /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent);
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); _instEvt = e; syncInstallBar(); });
-window.addEventListener('appinstalled', () => { _instEvt = null; try { localStorage.setItem(INST_KEY, '1'); } catch (e) {} syncInstallBar(); });
-if (INSTALL_ON && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-function syncInstallBar() {
-  const bar = document.getElementById('instBar'); if (!bar) return;
-  let dis = false; try { dis = localStorage.getItem(INST_KEY) === '1'; } catch (e) {}
-  bar.hidden = !INSTALL_ON || dis || isStandalone();
-  const sub = document.getElementById('instSub');
-  if (sub) sub.textContent = isMobileUA() ? '홈 화면 아이콘으로 언제든 바로 들어올 수 있어요' : '바탕화면 · 작업표시줄 아이콘이나 즐겨찾기로 바로 들어올 수 있어요';
-}
-function installDismiss() { try { localStorage.setItem(INST_KEY, '1'); } catch (e) {} syncInstallBar(); }
-async function installApp() {
-  if (isStandalone()) return instGuide('done');
-  if (_instEvt) { _instEvt.prompt(); const r = await _instEvt.userChoice.catch(() => null); _instEvt = null; if (r && r.outcome === 'accepted') installDismiss(); return; }
-  instGuide(isIOS() ? 'ios' : isMobileUA() ? 'android' : 'pc');
-}
-function instGuide(kind) {
-  const mac = /mac/i.test(navigator.platform);
-  const step = (n, t) => `<li><i>${n}</i><span>${t}</span></li>`;
-  const body = {
-    done: `<p class="ig-done">이미 바로가기로 실행 중이에요 👍</p>`,
-    ios: `<ol>${step(1, '사파리 아래쪽 <b>공유 버튼</b> <span class="ig-k">⬆️</span> 을 눌러요')}${step(2, '목록을 내려서 <b>홈 화면에 추가</b> <span class="ig-k">➕</span> 를 눌러요')}${step(3, '오른쪽 위 <b>추가</b>를 누르면 끝!')}</ol><p class="ig-note">※ 아이폰은 사파리에서만 추가할 수 있어요. 카톡으로 열었다면 오른쪽 아래 메뉴 → <b>Safari로 열기</b>를 먼저 눌러 주세요.</p>`,
-    android: `<ol>${step(1, '크롬 오른쪽 위 <b>⋮</b> 메뉴를 눌러요')}${step(2, '<b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 눌러요')}${step(3, '<b>설치 / 추가</b>를 누르면 끝!')}</ol><p class="ig-note">※ 카톡으로 열었다면 오른쪽 위 메뉴 → <b>다른 브라우저로 열기</b>를 먼저 눌러 주세요.</p>`,
-    pc: `<div class="ig-two"><div><b>⭐ 즐겨찾기</b><p>키보드에서 <span class="ig-k">${mac ? '⌘' : 'Ctrl'}</span> + <span class="ig-k">D</span> 를 누르면 바로 즐겨찾기에 추가돼요.</p></div>
-      <div><b>🖥️ 바탕화면 아이콘 (크롬 · 엣지)</b><p>주소창 오른쪽의 <b>설치 아이콘</b> <span class="ig-k">⊕</span> 을 누르거나, <b>⋮ 메뉴 → 전송, 저장, 공유 → 바로가기 만들기</b>를 눌러요.</p></div></div>`
-  }[kind];
-  let el = document.getElementById('instGuide');
-  if (!el) { el = document.createElement('div'); el.id = 'instGuide'; el.className = 'nj-pop'; el.onclick = e => { if (e.target === el) closeInstGuide(); }; document.body.appendChild(el); }
-  el.innerHTML = `<div class="nj-pop-box ig-box"><button class="na-x" onclick="closeInstGuide()" aria-label="닫기">✕</button>
-    <div class="ig-h"><img src="favicon-192.png" alt=""><div><b>의P.GG 바로가기 추가</b><small>${{ ios: '아이폰 · 아이패드', android: '안드로이드', pc: 'PC', done: '' }[kind]}</small></div></div>${body}
-    <button class="ig-ok" onclick="closeInstGuide()">확인</button></div>`;
-  el.classList.add('open'); layerOpen('instGuide', () => closeInstGuide(true));
-}
-function closeInstGuide(fromBack) { const el = document.getElementById('instGuide'); if (!el || !el.classList.contains('open')) return; el.classList.remove('open'); if (!fromBack) layerClose('instGuide'); }
-document.addEventListener('DOMContentLoaded', syncInstallBar); setTimeout(syncInstallBar, 0);
+// 예전에 설치용으로 등록했던 서비스 워커가 있으면 정리해요
+if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 const NEWS_V2 = true;   // 새 협곡일보 — 모두에게
 // ── 📰 마지막 내전 신문: 대시보드 1면 카드 + 새 호가 나오면 한 번 배달 팝업 (다음 내전 전까지 그대로, 새 내전이면 자동으로 다음 호) ──
 const NEWS_SEEN_KEY = 'uipNewsSeen';
