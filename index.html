@@ -2514,6 +2514,7 @@
     .nw-fort b { display: block; font-size: .78rem; color: #e6ebf2; } .nw-fort span { display: block; font-size: .74rem; color: #b9c3d0; line-height: 1.5; } .nw-fort small { font-size: .64rem; color: #8a97a8; }
     @media (max-width: 760px) { .nw-corner { grid-template-columns: 1fr; gap: 14px; } .nw-quote blockquote { font-size: 1.1rem; } }
     .nw-low { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; margin-top: 16px; padding-top: 14px; border-top: 2px solid #4a5a70; }
+    .nw-fact td small { color: #b9c3d0; font-size: .74rem; margin-left: 4px; }
     .nw-tb { width: 100%; border-collapse: collapse; font-size: .78rem; margin-top: 6px; }
     .nw-tb th { font-size: .66rem; color: #8a97a8; font-weight: 600; text-align: left; padding: 4px 6px; border-bottom: 1px solid #3a4658; }
     .nw-tb td { padding: 6px; border-bottom: 1px dotted #3a4658; color: #d9e0ea; white-space: nowrap; }
@@ -8285,7 +8286,10 @@ function newsHtml(day, issueNo, opts = {}) {
       P.push(`새로 쓰인 기록은 다음과 같다. ${a.list.map(x => x.replace(/ · /, ' — ')).join(', ')}.`);
       const nm = [...new Set(g.records.map(t => (t.split(' · ').pop() || '').replace(/\s*\(.*\)$/, '')))];
       if (nm.length) { const top = nm.map(n => ({ n, c: g.records.filter(t => t.includes(n)).length })).sort((x, y) => y.c - x.c)[0];
-        P.push(`${nm.length > 1 ? `가장 바빴던 사람은 ${E(top.n)} 씨. 혼자 ${top.c}개의 기록을 갈아치웠다. ` : ''}${pick(quoteWin, 2)}고 ${E(top.n)} 씨는 소감을 밝혔다(고 전해진다). ${dayLine(top.n)}`); }
+        const wonAny = n => personDay(n).w > 0;
+        if (nm.length > 1 && top.c > 1) P.push(`가장 바빴던 사람은 ${E(top.n)} 씨. 혼자 ${top.c}개의 기록을 갈아치웠다. ${wonAny(top.n) ? `${pick(quoteWin, 2)}고 ${E(top.n)} 씨는 소감을 밝혔다(고 전해진다). ` : ''}${dayLine(top.n)}`);
+        else if (nm.length > 1) P.push(`기록의 주인공은 ${nm.map(n => E(n) + ' 씨').join(', ')}. ${nm.length}명이 하나씩 나눠 가졌다. ${pick(['기록표 앞에서 서로 인증샷을 찍었다는 후문이다.', '누구 하나 빠지지 않고 이름을 올린 하루였다.', '기록 담당자는 이름을 새기느라 손목이 저리다고 했다.'], 4)}`);
+        else P.push(`${wonAny(top.n) ? `${pick(quoteWin, 2)}고 ${E(top.n)} 씨는 소감을 밝혔다(고 전해진다). ` : `팀은 졌지만 기록은 남았다. `}${dayLine(top.n)}`); }
 
     } else if (a.cat === '대이변') {
       const w = winnerOf(m), l = w === 'blue' ? 'red' : 'blue', pw = a.num;
@@ -8343,6 +8347,13 @@ function newsHtml(day, issueNo, opts = {}) {
   A.slice(1).forEach(a => { if (!rest.includes(a) && rest.length < 6) rest.push(a); });
   rest.sort((a, b) => b.sc - a.sc);
   const factBox = a => {
+    if (a.cat === '역대 기록 경신' && a.list) {   // 여러 사람 기록이라 한 사람 프로필 대신 기록표로
+      const rows = a.list.map(t => { const [k, rest] = t.split(/ (?=<b>)/); const [v, who] = (rest || '').split(' · '); return [k.replace(/^한 판 /, ''), `${v || ''} <small>${who || ''}</small>`]; });
+      const bw = ms.filter(x => winnerOf(x) === 'blue').length;
+      rows.push(['이날 내전', `${ms.length}판 · 블루 ${bw}승 / 레드 ${ms.length - bw}승`]);
+      if (g.mvp) rows.push(['오늘의 MVP', `${E(g.mvp.p.name)} (${g.mvp.w}승 ${g.mvp.g - g.mvp.w}패)`]);
+      return `<div class="nw-fact"><div class="np-cat">새로 쓴 기록</div><table>${rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table></div>`;
+    }
     const p = a.who && a.m ? findP(a.who, a.m) : null, rows = [];
     if (p) { const f = inGame(p, a.m);
       rows.push(['소환사', `<b>${E(p.name)}</b>`], ['챔피언', E(cn(p.champ))], ['기록', `${p.k} / ${p.d} / ${p.a} · 킬관여 ${f.kp}%`], ['딜량', `${fmtNum(p.dmg)} (팀 ${f.dmgRank}위)`],
@@ -8367,7 +8378,7 @@ function newsHtml(day, issueNo, opts = {}) {
         <div class="nw-story">${storyOf(lead).map((t, i) => `<p>${i ? '' : `<b class="nw-dl">[의P 협곡=협곡일보]</b> `}${t}</p>`).join('')}<p class="nw-by">— 협곡일보 사회부 기자</p></div></div>
       <div class="nw-side"><figure class="np-photo">${leadChamp ? `<img src="${splashOf(leadChamp)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<div class="np-dots"></div>
         <div class="np-big">${lead.num}${lead.unit ? `<small>${lead.unit}</small>` : ''}</div>
-        <figcaption>▲ ${lead.who ? E(lead.who) + ' 씨' : '현장'}${leadChamp ? ` · ${E(cn(leadChamp))}` : ''} (자료사진)</figcaption></figure>
+        <figcaption>▲ ${lead.cat === '역대 기록 경신' && lead.list ? (() => { const t = lead.list.find(x => lead.who && x.includes(lead.who)) || lead.list[0]; return t.replace(/<[^>]+>/g, '').replace(' · ', ' — ') + ' (자료사진)'; })() : `${lead.who ? E(lead.who) + ' 씨' : '현장'}${leadChamp ? ` · ${E(cn(leadChamp))}` : ''} (자료사진)`}</figcaption></figure>
         ${factBox(lead)}</div></div>` : '';
   const col = (a, i) => { const pl = a.m && a.who ? a.m.players.find(p => p.name === a.who) : null; const ch = a.champ || (pl && pl.champ);
     return `<article class="np-ar" style="animation-delay:${(i * .06).toFixed(2)}s"><div class="np-cat">${a.cat}</div><h4>${a.h}</h4>
