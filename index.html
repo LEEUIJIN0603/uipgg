@@ -2305,6 +2305,13 @@
     .dk-sc.hot { background: linear-gradient(90deg, rgba(255,120,40,.2), rgba(255,120,40,.04)); border: 1px solid rgba(255,140,60,.4); } .dk-sc.hot span { color: #ffb45a; } .dk-sc.hot b { background: rgba(255,120,40,.25); } .dk-sc.hot i { color: #ffd27a; }
     .dk-sc.cold { background: linear-gradient(90deg, rgba(90,130,210,.2), rgba(90,130,210,.04)); border: 1px solid rgba(120,160,230,.4); } .dk-sc.cold span { color: #9db8ec; } .dk-sc.cold b { background: rgba(90,130,210,.25); } .dk-sc.cold i { color: #cfe0ff; }
     .dk-box { margin: 12px 34px 0; padding: 16px 18px; border-radius: 14px; }
+    .dk-box.dk-nw { background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); border: 1px solid #4a5a70; border-top: 3px double #8a97a8; }
+    .dk-nwm { display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid #4a5a70; padding-bottom: 8px; margin-bottom: 10px; }
+    .dk-nwm b { font-family: var(--serif); font-size: 22px; font-weight: 900; color: #fff; letter-spacing: 4px; } .dk-nwm small { font-size: 13px; color: #a9b5c9; }
+    .dk-nwk { display: inline-block; font-size: 12px; font-weight: 800; color: #ff8a8a; border: 1px solid rgba(255,120,120,.5); border-radius: 4px; padding: 1px 8px; margin-bottom: 6px; }
+    .dk-nwh { font-family: var(--serif); font-size: 26px; font-weight: 900; color: #fff; line-height: 1.3; word-break: keep-all; } .dk-nwh .q, .dk-nwh em { color: #ff8a8a; font-style: normal; }
+    .dk-nwt { margin: 8px 0 0; font-size: 15px; color: #c9d3e0; line-height: 1.6; word-break: keep-all; }
+
     .dk-box.dk-tt { background: rgba(155,123,232,.08); border: 1px solid rgba(155,123,232,.35); } .dk-box.dk-tt .dk-ch { color: #cbb6ff; }
     .dk-box.dk-ex { background: rgba(126,226,168,.06); border: 1px solid rgba(126,226,168,.3); } .dk-box.dk-ex .dk-ch { color: #a8ecc4; }
     .dk-tg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
@@ -8514,6 +8521,17 @@ function newsBrief() {                       // 최신 호 요약: 호수 · 날
   }
   return _newsBriefCache.v;
 }
+// 그날 신문 1면 요약 (디스코드 · 카톡 결과 이미지용)
+function newsFrontOf(day) {
+  if (recMode !== 'rift') return null;
+  const days = [...new Set(modeMatches().map(dayKey))].sort(), i = days.indexOf(day); if (i < 0) return null;
+  try { const d = document.createElement('div'); d.innerHTML = newsHtml(day, i + 1);
+    const h = d.querySelector('.np-lt h4'), dek = d.querySelector('.np-lt .np-dek, .np-lt .np-list'), ps = [...d.querySelectorAll('.nw-story p')];
+    const lead = ps.find(p => p.textContent.trim().length > 20);
+    return { no: i + 1, kick: (d.querySelector('.np-kick') || {}).textContent || '', head: h ? h.innerHTML : '그날의 소식',
+      text: lead ? lead.textContent.replace(/^\[[^\]]+\]\s*/, '').slice(0, 150) + (lead.textContent.length > 150 ? '…' : '') : '' };
+  } catch (e) { return null; }
+}
 function newsCardHtml() {
   const B = newsBrief(); if (!B) return '';
   return `<div class="db-sec"><button class="news-card" onclick="openNews()">
@@ -8742,6 +8760,9 @@ async function dayCardBlob(g, d0, target) {
     ...g.upsets.map(u => `😱 ${gameNo(u.m)}번째 판 · 예측 <b>${u.pct}%</b>였던 ${u.w === 'blue' ? '블루팀' : '레드팀'} 역전승`)
   ];
   const xHtml = lines.length ? `<div class="dk-box dk-ex"><div class="dk-ch">📢 그 밖의 변동</div>${lines.map(l => `<div class="dk-ln">${l}</div>`).join('')}</div>` : '';
+  const nf = IS_ADMIN ? newsFrontOf(g.day || dayKey(dayMs[0])) : null;   // 📰 그날 신문 1면 (관리자 미리보기)
+  const nwHtml = nf ? `<div class="dk-box dk-nw"><div class="dk-nwm"><b>협곡 일보</b><small>제 ${nf.no}호 · 1면</small></div>
+      ${nf.kick ? `<span class="dk-nwk">${escapeHtml(nf.kick)}</span>` : ''}<div class="dk-nwh">${nf.head}</div>${nf.text ? `<p class="dk-nwt">${escapeHtml(nf.text)}</p>` : ''}</div>` : '';
   const el = document.createElement('div');
   el.className = 'dk-wrap';
   el.innerHTML = `<div class="dk">
@@ -8752,7 +8773,7 @@ async function dayCardBlob(g, d0, target) {
       ${mvp ? `<div class="dk-mvp">${icon(mvp.p.name, 'dk-mv')}<div><span>👑 오늘의 MVP</span><b>${escapeHtml(mvp.p.name)}</b><em>${mvp.w}승 ${mvp.g - mvp.w}패 · KDA ${mvpKda} · MVP ${mvp.mvp}회</em></div></div>` : ''}
     </div>
     <div class="dk-wl${g.drew.length ? ' three' : ''}">${people(g.won, '🏆 최종 승리', 'w')}${people(g.lost, '💀 최종 패배', 'l')}${people(g.drew, '🤝 무승부', 'd')}</div>
-    ${stHtml}${tHtml}${xHtml}
+    ${nwHtml}${stHtml}${tHtml}${xHtml}
     <div class="dk-ft"><span>${escapeHtml(location.host + location.pathname.replace(/index\.html$/, ''))} · ${target === 'discord' ? '↓ 아래 버튼을 누르면 사이트로 이동해요' : '자세한 기록은 사이트에서 ↗'}</span>${brandLogo()}</div>
   </div>`;
   document.body.appendChild(el);
