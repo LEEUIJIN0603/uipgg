@@ -2607,7 +2607,6 @@
     .ds-dc { color: #fff; background: #5865f2; } .ds-cp { color: #1a1206; background: linear-gradient(135deg, #fff1c2, #f0c96a 55%, #c9932f); }
     .ds-btns button:disabled { opacity: .7; cursor: default; }
     .ds-msg { min-height: 1em; margin-top: 8px; font-size: .74rem; color: #b9c3d0; text-align: center; } .ds-msg b { color: #fff; }
-    .dc-bk { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #3a4658; } .dc-bk .hp-title small { font-weight: 500; color: #8a97a8; font-size: .72rem; }
     .dh-acts { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
     .dh-acts .dh-dc, .dh-acts .dh-kt { margin-left: 0; }
     @media (max-width: 760px) { .day-head { flex-wrap: wrap; } .dh-acts { flex-basis: 100%; justify-content: flex-end; margin-top: 6px; } }
@@ -3430,7 +3429,7 @@
   <div class="rec-admin">
     <span class="adm-badge" title="이 화면은 관리자 링크(?admin)로 들어왔을 때만 보여요">🔧 관리자 모드</span>
     <button class="adm-btn" onclick="document.getElementById('recFile').click()" title="리플레이 위치: 문서\League of Legends\Replays">📂 리플레이 올리기</button>
-    <button class="adm-btn" onclick="exportMatches()" title="지금 전적 전체를 백업해요 (디스코드 설정에 백업 채널을 넣으면 그 채널로, 아니면 파일로)">💾 백업 받기</button>
+    <button class="adm-btn" onclick="exportMatches()" title="지금 전적 전체를 백업해요 (PC: 파일로 받기 · 휴대폰: 공유 화면으로 원하는 곳에 보내기)">💾 백업 받기</button>
     <button class="adm-btn" onclick="openDiscordSettings()" title="디스코드 채널로 결과 보내기 설정">🔔 디스코드 설정</button>
   </div>
   <div class="rec-drop adm-only" id="recDrop" onclick="document.getElementById('recFile').click()">
@@ -3623,14 +3622,9 @@
       <button class="btn-copy" onclick="clearDiscord()">🗑 연결 해제</button>
     </div>
     <div class="dc-msg" id="dcMsg"></div>
-    <div class="dc-bk"><div class="hp-title" style="font-size:.9rem">💾 백업 보낼 곳 <small>(나만 보는 채널)</small></div>
-      <div class="hp-sub">디스코드는 사이트가 개인 메시지(DM)로 보낼 수 없어서, <b>나만 들어가 있는 서버나 비공개 채널</b>의 웹후크를 넣어 주세요. 비워 두면 예전처럼 파일로 내려받아요.</div>
-      <input type="text" id="dcBkUrl" class="dc-input" placeholder="https://discord.com/api/webhooks/… (백업용)" autocomplete="off" spellcheck="false">
-      <div class="dc-btns"><button class="btn-copy" onclick="testBackupHook()">🧪 테스트</button><button class="btn-copy dc-save" onclick="saveBackupHook()">💾 저장</button><button class="btn-copy" onclick="clearBackupHook()">🗑 해제</button></div>
-      <div class="dc-msg" id="dcBkMsg"></div></div>
     <div class="dc-help">연결하면 이렇게 쓸 수 있어요<br>
       · <b>팀 배정</b> 결과 화면의 <b>📣 디스코드</b> → 블루/레드 팀 구성 + 캡쳐 이미지 전송<br>
-      · <b>전적</b>(관리자 모드)의 날짜 옆 <b>📤 당일 내전 공유하기</b> → 결과 이미지 미리보기 후 디스코드로 공유<br>· <b>💾 백업 받기</b> → 백업 채널을 넣었으면 그 채널로 백업 파일 전송</div>
+      · <b>전적</b>(관리자 모드)의 날짜 옆 <b>📤 당일 내전 공유하기</b> → 결과 이미지 미리보기 후 디스코드로 공유</div>
   </div>
 </div>
 
@@ -5715,32 +5709,23 @@ function clearMatches() {
   matches = matches.filter(m => modeOf(m) !== recMode);
   saveRec(); renderRecord();
 }
-// 💾 백업 보낼 곳 (나만 보는 디스코드 채널) — 이 브라우저에만 저장
-const DC_BK_KEY = 'lol_discord_backup_webhook';
-const getBackupHook = () => { try { const u = localStorage.getItem(DC_BK_KEY) || ''; return DC_RE.test(u) ? u : ''; } catch (e) { return ''; } };
-const bkSay = (t, bad) => { const m = document.getElementById('dcBkMsg'); if (m) { m.textContent = t; m.className = 'dc-msg' + (bad ? ' bad' : ''); } };
-function saveBackupHook() { const u = (document.getElementById('dcBkUrl').value || '').trim();
-  if (!DC_RE.test(u)) return bkSay('⚠️ 웹후크 URL 형식이 아니에요', true);
-  try { localStorage.setItem(DC_BK_KEY, u); } catch (e) {} bkSay('✅ 저장했어요. 이제 💾 백업 받기를 누르면 이 채널로 보내요'); }
-function clearBackupHook() { try { localStorage.removeItem(DC_BK_KEY); } catch (e) {} document.getElementById('dcBkUrl').value = ''; bkSay('해제했어요. 백업은 다시 파일로 내려받아요'); }
-async function testBackupHook() { const u = (document.getElementById('dcBkUrl').value || '').trim();
-  if (!DC_RE.test(u)) return bkSay('⚠️ 웹후크 URL 형식이 아니에요', true);
-  try { await discordPost({ content: '✅ 백업 채널 연결 테스트 · 의P.GG' }, null, u); bkSay('✅ 보냈어요! 채널을 확인하고 💾 저장을 눌러 주세요'); } catch (e) { bkSay('⚠️ 보내지 못했어요 · ' + e.message, true); } }
 function exportMatches() {
   if (!matches.length && !sharedIds.size) { alert('내보낼 경기가 없어요'); return; }   // 공유 경기를 다 지운 경우엔 빈 파일로 내보내기 가능
   const list = matches.map(({ src, ...m }) => m);            // 지금 화면에 보이는 경기 전부 (지운 경기는 빠짐)
   const blob = new Blob([JSON.stringify({ version: 1, matches: list })], { type: 'application/json' });
   const msg = document.getElementById('recMsg');
   msg.className = 'rec-msg';
-  const hook = getBackupHook();
-  if (hook) {   // 나만 보는 디스코드 채널로 백업 파일 보내기
-    const now = new Date(), stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
-    const rift = list.filter(m => (m.mode || 'rift') === 'rift').length;
-    msg.textContent = '⏳ 디스코드로 백업 보내는 중...';
-    discordPost({ content: `💾 **의P.GG 전적 백업** · ${fmtDate(now.getTime()).slice(0, 10)} · ${list.length}경기 (협곡 ${rift} · 칼바람 ${list.length - rift})` }, new File([blob], `matches_${stamp}.json`, { type: 'application/json' }), hook)
-      .then(() => { msg.textContent = `💾 백업 파일 (${list.length}경기)을 디스코드 백업 채널로 보냈어요`; })
-      .catch(e => { downloadBlob(blob, 'matches.json'); msg.textContent = `⚠️ 디스코드로 못 보내서 파일로 저장했어요 (${e.message})`; });
-    return;
+  // 휴대폰: 공유 화면으로 (카톡 나와의 채팅 · 디스코드 DM 등 원하는 곳으로) / PC: 지금처럼 파일 다운로드
+  const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  if (mobile) {
+    const now = new Date(), stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+    const file = new File([blob], `matches_${stamp}.json`, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: `의P.GG 전적 백업 (${list.length}경기)` })
+        .then(() => { msg.textContent = `💾 백업 파일 (${list.length}경기)을 공유했어요`; })
+        .catch(e => { if (e && e.name === 'AbortError') return; downloadBlob(blob, 'matches.json'); msg.textContent = `💾 공유가 안 돼서 파일로 저장했어요 (${list.length}경기)`; });
+      return;
+    }
   }
   downloadBlob(blob, 'matches.json');
   msg.textContent = `💾 백업 파일 matches.json (${list.length}경기)을 저장했어요 · 전적은 이미 자동으로 공유되니 따로 올릴 필요는 없어요`;
@@ -7995,7 +7980,6 @@ function refreshDiscordButtons() {
 }
 function openDiscordSettings() {
   document.getElementById('dcUrl').value = getWebhook();
-  document.getElementById('dcBkUrl').value = getBackupHook(); bkSay(getBackupHook() ? '✅ 백업 채널이 연결되어 있어요' : '비어 있으면 백업은 파일로 내려받아요');
   const m = document.getElementById('dcMsg');
   m.className = 'dc-msg'; m.textContent = getWebhook() ? '✅ 연결되어 있어요' : '아직 연결 안 됨';
   document.getElementById('dcPop').classList.add('open');
