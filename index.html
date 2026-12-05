@@ -8846,6 +8846,16 @@ async function dayCardBlob(g, d0, target) {
   document.body.appendChild(el);
   try {
     await Promise.all(Array.from(el.querySelectorAll('img')).map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 4000); })));
+    // 신문 1면 사진은 흑백으로 (캡처 도구가 CSS 흑백 필터를 못 그려서 직접 흑백 그림으로 바꿔요)
+    for (const im of el.querySelectorAll('.dk-nwp img')) {
+      try { if (!im.naturalWidth) continue;
+        const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+        const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0); const D = cx.getImageData(0, 0, cv.width, cv.height), a = D.data;
+        for (let i = 0; i < a.length; i += 4) { let y = (a[i] * .299 + a[i + 1] * .587 + a[i + 2] * .114); y = Math.max(0, Math.min(255, ((y - 128) * 1.1 + 128) * .8)); a[i] = a[i + 1] = a[i + 2] = y; }
+        cx.putImageData(D, 0, 0); const url = cv.toDataURL('image/jpeg', .85);
+        await new Promise(r => { im.onload = im.onerror = r; im.src = url; setTimeout(r, 3000); });
+      } catch (e) { im.style.filter = 'none'; }
+    }
     const bgUrl = mvp ? splashOf(mvp.p.champ) : '';
     if (bgUrl) await new Promise(r => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = i.onerror = r; i.src = bgUrl; setTimeout(r, 4000); });
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
