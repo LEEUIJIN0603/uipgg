@@ -2593,6 +2593,14 @@
     }
     @media (prefers-reduced-motion: reduce) { .hs *, .hs *::after { animation: none !important; } }
     /* 전적 날짜 줄: 공유 버튼 묶음 */
+    .ds-box { width: min(560px, 100%); }
+    .ds-h { padding-right: 34px; margin-bottom: 10px; } .ds-h b { display: block; font-size: 1rem; color: var(--text-bright); } .ds-h small { font-size: .72rem; color: #8a97a8; }
+    .ds-img { max-height: 58vh; overflow-y: auto; border-radius: 10px; border: 1px solid #2c3a4e; background: #0b1018; } .ds-img img { display: block; width: 100%; }
+    .ds-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .ds-btns button { border: 0; border-radius: 10px; padding: 11px 8px; font: inherit; font-weight: 800; font-size: .86rem; cursor: pointer; }
+    .ds-dc { color: #fff; background: #5865f2; } .ds-cp { color: #1a1206; background: linear-gradient(135deg, #fff1c2, #f0c96a 55%, #c9932f); }
+    .ds-btns button:disabled { opacity: .7; cursor: default; }
+    .ds-msg { min-height: 1em; margin-top: 8px; font-size: .74rem; color: #b9c3d0; text-align: center; } .ds-msg b { color: #fff; }
     .dh-acts { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
     .dh-acts .dh-dc, .dh-acts .dh-kt { margin-left: 0; }
     @media (max-width: 760px) { .day-head { flex-wrap: wrap; } .dh-acts { flex-basis: 100%; justify-content: flex-end; margin-top: 6px; } }
@@ -6223,7 +6231,7 @@ function renderMatchList() {
         <span class="dh-wd">${g.day.slice(0, 4)} · ${WD[d.getDay()]}요일</span>
         <span class="dh-chip">${g.ms.length}판</span>
         <span class="dh-len">총 ${Math.round(total / 60)}분</span>
-        <span class="dh-acts adm-only"><button class="dh-dc" onclick="sendDayToDiscord('${g.day}', this)" title="이 날 내전 결과를 디스코드 채널로 보내요">📣 디스코드로 보내기</button><button class="dh-kt" onclick="shareDayToKakao('${g.day}', this)" title="이 날 내전 결과 이미지를 카톡으로 공유해요 (휴대폰: 공유 화면 · PC: 이미지 복사)">💬 카톡 공유</button></span>
+        <span class="dh-acts adm-only"><button class="dh-dc" onclick="openDayShare('${g.day}', this)" title="이 날 내전 결과 이미지를 보고 디스코드로 보내거나 복사해요">📤 당일 내전 공유하기</button></span>
       </div>
       <div class="day-list">${g.ms.slice().reverse().map(m => matchCard(m)).join('')}</div>
     </div>`;
@@ -8649,6 +8657,57 @@ async function shareDayToKakao(day, btn) {
   // ③ 복사도 안 되면 파일로 저장
   downloadBlob(img, fileName);
   ktToast('💾 결과 이미지를 저장했어요<br>카톡 대화방에 <b>파일을 끌어다 놓거나</b> 첨부해 주세요');
+}
+
+// 📤 당일 내전 공유하기: 결과 이미지를 먼저 보여주고 → 디스코드로 공유 / 이미지 복사
+let _shareCtx = null;
+async function openDayShare(day, btn) {
+  if (!IS_ADMIN) return;
+  const g = dayDigest(day), dayMs = g.dayMs; if (!dayMs.length) return;
+  const WD = ['일', '월', '화', '수', '목', '금', '토'], d0 = new Date(dayMs[0].date);
+  const old = btn.textContent; btn.disabled = true; btn.textContent = '⏳ 이미지 만드는 중...';
+  let img = null; try { img = await dayCardBlob(g, d0, 'discord'); } catch (e) { console.warn('[공유 이미지] 실패', e); }
+  btn.textContent = old; btn.disabled = false;
+  if (!img) { ktToast('⚠️ 이미지를 만들지 못했어요. 잠시 후 다시 해 주세요'); return; }
+  const label = `${day.slice(5).replace('.', '/')} (${WD[d0.getDay()]}) ${MODE_NAME[recMode]} 내전 결과`;
+  if (_shareCtx && _shareCtx.url) URL.revokeObjectURL(_shareCtx.url);
+  _shareCtx = { day, img, url: URL.createObjectURL(img), label, n: dayMs.length, file: `내전결과_${day.replace(/\./g, '')}.png` };
+  let el = document.getElementById('dayShare');
+  if (!el) { el = document.createElement('div'); el.id = 'dayShare'; el.className = 'nj-pop'; el.onclick = e => { if (e.target === el) closeDayShare(); }; document.body.appendChild(el); }
+  el.innerHTML = `<div class="nj-pop-box ds-box"><button class="na-x" onclick="closeDayShare()" aria-label="닫기">✕</button>
+    <div class="ds-h"><b>📤 당일 내전 공유하기</b><small>${escapeHtml(label)} · ${dayMs.length}판</small></div>
+    <div class="ds-img"><img src="${_shareCtx.url}" alt="내전 결과 이미지"></div>
+    <div class="ds-btns"><button class="ds-dc" onclick="dayShareDiscord(this)">📣 디스코드로 공유하기</button><button class="ds-cp" onclick="dayShareCopy(this)">📋 이미지 복사하기</button></div>
+    <div class="ds-msg" id="dsMsg"></div></div>`;
+  el.classList.add('open'); layerOpen('dayShare', () => closeDayShare(true));
+}
+function closeDayShare(fromBack) { const el = document.getElementById('dayShare'); if (!el || !el.classList.contains('open')) return; el.classList.remove('open'); if (!fromBack) layerClose('dayShare'); }
+const dsSay = h => { const m = document.getElementById('dsMsg'); if (m) m.innerHTML = h; };
+async function dayShareDiscord(btn) {
+  const c = _shareCtx; if (!c) return;
+  if (!getWebhook()) { closeDayShare(); openDiscordSettings(); return; }
+  const old = btn.textContent; btn.disabled = true; btn.textContent = '⏳ 보내는 중...';
+  try {
+    const url = siteRecordUrl(), hook = getWebhook(), withComp = hook + (hook.includes('?') ? '&' : '?') + 'with_components=true';
+    const content = `📅 **${c.label}** · ${c.n}판`, components = [{ type: 1, components: [{ type: 2, style: 5, label: '📊 사이트에서 자세히 보기', url }] }];
+    const file = new File([c.img], c.file, { type: 'image/png' });
+    try { await discordPost({ content, components }, file, withComp); } catch (e) { if (/응답 400/.test(e.message)) await discordPost({ content }, file); else throw e; }
+    btn.textContent = '✅ 보냈어요'; dsSay('디스코드 채널을 확인해 보세요');
+  } catch (e) { btn.textContent = '⚠️ 실패'; dsSay('디스코드로 보내지 못했어요 · ' + escapeHtml(e.message)); }
+  setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 2500);
+}
+async function dayShareCopy(btn) {
+  const c = _shareCtx; if (!c) return;
+  try {
+    if (!navigator.clipboard || typeof ClipboardItem === 'undefined') throw new Error('no clipboard');
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': c.img })]);
+    btn.textContent = '✅ 복사했어요'; dsSay('카톡 · 디스코드 대화창에 <b>붙여넣기</b>(Ctrl + V / 길게 눌러 붙여넣기) 하세요');
+  } catch (e) {                                                       // 휴대폰 등 복사가 안 되면 공유 창 → 그것도 안 되면 저장
+    const file = new File([c.img], c.file, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: c.label }); dsSay(''); return; } catch (x) { if (x && x.name === 'AbortError') return; } }
+    downloadBlob(c.img, c.file); btn.textContent = '💾 저장했어요'; dsSay('이 기기에서는 복사가 안 돼서 이미지로 저장했어요');
+  }
+  setTimeout(() => { btn.textContent = '📋 이미지 복사하기'; }, 2500);
 }
 
 async function sendDayToDiscord(day, btn) {
