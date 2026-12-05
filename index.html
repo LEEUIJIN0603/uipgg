@@ -2305,6 +2305,12 @@
     .dk-sc.hot { background: linear-gradient(90deg, rgba(255,120,40,.2), rgba(255,120,40,.04)); border: 1px solid rgba(255,140,60,.4); } .dk-sc.hot span { color: #ffb45a; } .dk-sc.hot b { background: rgba(255,120,40,.25); } .dk-sc.hot i { color: #ffd27a; }
     .dk-sc.cold { background: linear-gradient(90deg, rgba(90,130,210,.2), rgba(90,130,210,.04)); border: 1px solid rgba(120,160,230,.4); } .dk-sc.cold span { color: #9db8ec; } .dk-sc.cold b { background: rgba(90,130,210,.25); } .dk-sc.cold i { color: #cfe0ff; }
     .dk-box { margin: 12px 34px 0; padding: 16px 18px; border-radius: 14px; }
+    .dk-nwb { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: stretch; } .dk-nwb.noimg { grid-template-columns: 1fr; }
+    .dk-nwp { position: relative; margin: 0; min-height: 190px; border-radius: 8px; overflow: hidden; border: 1px solid #4a5a70; background: #0b1018; }
+    .dk-nwp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; filter: grayscale(.85) contrast(1.1) brightness(.8); }
+    .dk-nwp figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 5px 9px; font-size: 12px; color: #c9d3e0; background: linear-gradient(0deg, rgba(8,12,18,.92), rgba(8,12,18,.4)); }
+    .dk-nws { position: absolute; top: 10px; right: 10px; transform: rotate(-6deg); border: 3px solid #e2525e; color: #ff8a8a; border-radius: 6px; padding: 2px 10px; font-family: var(--serif); font-size: 20px; font-weight: 900; background: rgba(10,10,14,.55); }
+    .dk-nws small, .dk-nws span { font-size: 12px; }
     .dk-box.dk-nw { background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); border: 1px solid #4a5a70; border-top: 3px double #8a97a8; }
     .dk-nwm { display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid #4a5a70; padding-bottom: 8px; margin-bottom: 10px; }
     .dk-nwm b { font-family: var(--serif); font-size: 22px; font-weight: 900; color: #fff; letter-spacing: 4px; } .dk-nwm small { font-size: 13px; color: #a9b5c9; }
@@ -8536,7 +8542,8 @@ function newsFrontOf(day) {
   try { const d = document.createElement('div'); d.innerHTML = newsHtml(day, i + 1);
     const h = d.querySelector('.np-lt h4'), dek = d.querySelector('.np-lt .np-dek, .np-lt .np-list'), ps = [...d.querySelectorAll('.nw-story p')];
     const lead = ps.find(p => p.textContent.trim().length > 20);
-    return { no: i + 1, kick: (d.querySelector('.np-kick') || {}).textContent || '', head: h ? h.innerHTML : '그날의 소식',
+    const im = d.querySelector('.np-photo img'), cap = d.querySelector('.np-photo figcaption'), stamp = d.querySelector('.np-photo .np-big');
+    return { no: i + 1, img: im ? im.getAttribute('src') : '', cap: cap ? cap.textContent : '', stamp: stamp ? stamp.innerHTML : '', kick: (d.querySelector('.np-kick') || {}).textContent || '', head: h ? h.innerHTML : '그날의 소식',
       text: lead ? lead.textContent.replace(/^\[[^\]]+\]\s*/, '').slice(0, 150) + (lead.textContent.length > 150 ? '…' : '') : '' };
   } catch (e) { return null; }
 }
@@ -8821,7 +8828,8 @@ async function dayCardBlob(g, d0, target) {
   const xHtml = lines.length ? `<div class="dk-box dk-ex"><div class="dk-ch">📢 그 밖의 변동</div>${lines.map(l => `<div class="dk-ln">${l}</div>`).join('')}</div>` : '';
   const nf = IS_ADMIN ? newsFrontOf(g.day || dayKey(dayMs[0])) : null;   // 📰 그날 신문 1면 (관리자 미리보기)
   const nwHtml = nf ? `<div class="dk-box dk-nw"><div class="dk-nwm"><b>협곡 일보</b><small>제 ${nf.no}호 · 1면</small></div>
-      ${nf.kick ? `<span class="dk-nwk">${escapeHtml(nf.kick)}</span>` : ''}<div class="dk-nwh">${nf.head}</div>${nf.text ? `<p class="dk-nwt">${escapeHtml(nf.text)}</p>` : ''}</div>` : '';
+      <div class="dk-nwb${nf.img ? '' : ' noimg'}"><div>${nf.kick ? `<span class="dk-nwk">${escapeHtml(nf.kick)}</span>` : ''}<div class="dk-nwh">${nf.head}</div>${nf.text ? `<p class="dk-nwt">${escapeHtml(nf.text)}</p>` : ''}</div>
+      ${nf.img ? `<figure class="dk-nwp"><img src="${nf.img}" crossorigin="anonymous" alt="">${nf.stamp ? `<span class="dk-nws">${nf.stamp}</span>` : ''}${nf.cap ? `<figcaption>${escapeHtml(nf.cap)}</figcaption>` : ''}</figure>` : ''}</div></div>` : '';
   const el = document.createElement('div');
   el.className = 'dk-wrap';
   el.innerHTML = `<div class="dk">
