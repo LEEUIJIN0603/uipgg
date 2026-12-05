@@ -8126,6 +8126,7 @@ function newsHtml(day, issueNo, opts = {}) {
   const g = dayDigest(day), ms = g.dayMs.slice().sort((a, b) => (a.date || 0) - (b.date || 0));
   const E = escapeHtml, cn = c => champInfo(c).name;
   const tk = (m, t) => m.players.filter(p => p.team === t).reduce((x, p) => x + p.k, 0);
+  const hsh0 = t => [...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 3);
   const all = []; ms.forEach(m => m.players.forEach(p => all.push({ m, p })));
   const A = [];                                    // 기사 후보: { sc, cat, h, q, num, unit, who, champ, m, body, pv }
   const add = a => A.push(a);
@@ -8139,6 +8140,27 @@ function newsHtml(day, issueNo, opts = {}) {
   if (g.records.length) { const R = g.records.map(t => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')), names = [...new Set(g.records.map(t => (t.split(' · ').pop() || '').replace(/\s*\(.*\)$/, '')))];
     add({ sc: 70, cat: '역대 기록 경신', h: NEWS_V2 ? [`한 판 최고 기록 ${g.records.length}개 새로 썼다`, `역대 기록표가 바뀌었다 … ${g.records.length}개 경신`, `“기록은 깨라고 있는 것” … ${g.records.length}개 경신`][[...day].reduce((h, c) => h + c.charCodeAt(0), 0) % 3] : `명예의 전당 ${g.records.length}개 기록 새로 썼다`, q: names.length <= 3 ? `“${names.map(E).join(', ')}”` : '', num: g.records.length, unit: '개 경신', who: names[0] || '',
       body: R.join('<br>'), pv: names.map(E).join(', '), list: R }); }
+  // ③-1 패승승: 같은 팀이 연속 세 판을 패 → 승 → 승 (꼭 싣는 기사)
+  const teamOf = (m, names) => ['blue', 'red'].find(t => m.players.filter(p => p.team === t && names.has(normName(p.name))).length >= 4);
+  let rev3 = null;
+  for (let i = 0; i + 2 < ms.length && !rev3; i++) ['blue', 'red'].forEach(t0 => { if (rev3) return;
+    const m0 = ms[i], m1 = ms[i + 1], m2 = ms[i + 2];
+    if (winnerOf(m0) === t0) return;                                   // 첫 판은 졌어야
+    const names = new Set(m0.players.filter(p => p.team === t0).map(p => normName(p.name)));
+    const t1 = teamOf(m1, names), t2 = teamOf(m2, names);
+    if (t1 && t2 && winnerOf(m1) === t1 && winnerOf(m2) === t2) rev3 = { i, games: [[m0, t0], [m1, t1], [m2, t2]], names: m0.players.filter(p => p.team === t0).map(p => p.name) };
+  });
+  if (rev3) {
+    const [g0, g1, g2] = rev3.games, opp = t => t === 'blue' ? 'red' : 'blue';
+    const score = ([m, t]) => `${tk(m, t)} : ${tk(m, opp(t))}`;
+    const st = {}; [g1, g2].forEach(([m, t]) => m.players.filter(p => p.team === t).forEach(p => { const x = st[normName(p.name)] || (st[normName(p.name)] = { name: p.name, k: 0, d: 0, a: 0, champ: p.champ, m }); x.k += p.k; x.d += p.d; x.a += p.a; }));
+    const hero = Object.values(st).sort((a, b) => (b.k + b.a) / Math.max(1, b.d) - (a.k + a.a) / Math.max(1, a.d))[0];
+    const nos = rev3.games.map(([m]) => gameNo(m));
+    add({ sc: 120, cat: '패승승 역전', h: [`패 · 승 · 승 … 첫 판 지고도 웃었다`, `“지고 시작해야 제맛” … 패승승 역전 드라마`, `0 : 1에서 2 : 1로 … 패승승 대역전`, `한 판 내주고 두 판 가져왔다 … 패승승`][(hsh0(day)) % 4],
+      q: '“첫 판은 몸풀기였다”', num: '패승승', unit: '', who: rev3.names.join(', '), champ: hero && hero.champ, m: hero && hero.m, games: rev3.games, hero,
+      body: `${nos[0]}번째 판을 ${score(g0)}로 내준 ${rev3.names.map(E).join(', ')} 씨 팀이 ${nos[1]}번째 판(${score(g1)})과 ${nos[2]}번째 판(${score(g2)})을 연달아 가져가며 패승승 역전을 완성했다.${hero ? ` 역전의 중심에는 두 판 합계 ${hero.k}/${hero.d}/${hero.a}를 기록한 ${E(hero.name)} 씨가 있었다.` : ''}`,
+      pv: `${nos.join(' → ')}번째 판 · 패 → 승 → 승` });
+  }
   // ③ 대이변
   g.upsets.forEach(u => add({ sc: 65 + (35 - u.pct), cat: '대이변', h: `예측 ${u.pct}%의 반란 … ${u.w === 'blue' ? '블루' : '레드'}팀 역전승`, q: '“승부 예측은 참고만 하세요”', num: u.pct, unit: '%', m: u.m,
     who: u.m.players.filter(p => p.team === u.w).map(p => p.name).join(', '), body: `${gameNo(u.m)}번째 판, 이길 확률 ${u.pct}%로 예측됐던 ${u.w === 'blue' ? '블루' : '레드'}팀이 ${tk(u.m, u.w)} : ${tk(u.m, u.w === 'blue' ? 'red' : 'blue')}로 승리했다.`, pv: `${gameNo(u.m)}번째 판 · ${fmtLen(u.m.len)}` }));
@@ -8282,6 +8304,12 @@ function newsHtml(day, issueNo, opts = {}) {
       P.push(`이 판에서 ${E(p.name)} 씨의 최종 기록은 ${p.k}킬 ${p.d}데스 ${p.a}어시스트. 팀 킬의 ${f.kp}%에 관여했고, 팀 내 딜량은 ${f.dmgRank}위였다. ${tn(p.team)}은 ${f.my} : ${f.their}${p.win ? `로 ${f.min}분 만에 승리를 가져갔다.` : `로 졌다. 쿼드라킬도 패배를 막지는 못했다.`}`);
       P.push(pen ? pick(quoteMate, 2) : `한 명만 더 있었다면 펜타킬이었다. ${pick(['마지막 한 명은 끝내 도망쳤다.', '마지막 한 명은 우물로 귀환했다는 후문이다.', '현장에서는 “아깝다”는 탄식이 쏟아졌다.'], 2)}`);
       P.push(`${pick(quoteFoe, 5)} ${streakLine(p.name)}`.trim());
+    } else if (a.cat === '패승승 역전' && a.games) {
+      const [[m0, t0], [m1, t1], [m2, t2]] = a.games, op = t => t === 'blue' ? 'red' : 'blue', sc = (m, t) => `${tk(m, t)} : ${tk(m, op(t))}`;
+      P.push(pick([`시작은 최악이었다. ${gameNo(m0)}번째 판, ${fmtLen(m0.len)} 만에 ${sc(m0, t0)}로 무너지며 첫 판을 내줬다.`, `첫 판은 상대의 것이었다. ${sc(m0, t0)}, ${fmtLen(m0.len)}의 완패였다.`], 6));
+      P.push(pick([`하지만 다음 판부터 분위기가 바뀌었다. ${gameNo(m1)}번째 판을 ${sc(m1, t1)}로 되갚으며 승부를 원점으로 돌렸다.`, `반격은 바로 시작됐다. ${gameNo(m1)}번째 판, ${sc(m1, t1)}. 1 : 1.`], 7));
+      P.push(`그리고 마지막 ${gameNo(m2)}번째 판. ${sc(m2, t2)}로 끝내며 패 → 승 → 승, 역전 드라마를 완성했다.${a.hero ? ` 두 판 동안 ${a.hero.k}/${a.hero.d}/${a.hero.a}를 기록한 ${E(a.hero.name)} 씨가 역전의 중심에 섰다.` : ''}`);
+      P.push(`${pick(['“첫 판은 몸풀기였다”', '“지고 나서 정신 차렸다”', '“한 판 져 주고 시작하는 게 국룰”'], 8)}는 말이 팀 채팅에 올라왔다(고 전해진다). 함께한 ${a.who.split(', ').map(n => E(n) + ' 씨').join(', ')}.`);
     } else if (a.cat === '역대 기록 경신') {
       P.push(`${g.records.length > 1 ? `의P 내전 ${V2 ? '역대 기록표' : '명예의 전당'}이 하루 만에 ${g.records.length}줄이나 바뀌었다.` : `의P 내전 ${V2 ? '역대 기록표' : '명예의 전당'}에 새 이름이 새겨졌다.`} ${pick(['기록 담당자는 이날 밤 잠을 이루지 못했다.', '명예의 전당 관리인은 “분필이 모자랄 지경”이라고 털어놨다.', '오래 버티던 기록들이 한꺼번에 무너졌다.'], 1)}`);
       P.push(`새로 쓰인 기록은 다음과 같다. ${a.list.map(x => x.replace(/ · /, ' — ')).join(', ')}.`);
@@ -8348,6 +8376,12 @@ function newsHtml(day, issueNo, opts = {}) {
   A.slice(1).forEach(a => { if (!rest.includes(a) && rest.length < 6) rest.push(a); });
   rest.sort((a, b) => b.sc - a.sc);
   const factBox = a => {
+    if (a.cat === '패승승 역전' && a.games) {
+      const rows = a.games.map(([m, t], i) => [`${gameNo(m)}번째 판`, `<b style="color:${i ? '#ffd77a' : '#ff8a8a'}">${i ? '승' : '패'}</b> <small>${tk(m, t)} : ${tk(m, t === 'blue' ? 'red' : 'blue')} · ${fmtLen(m.len)}</small>`]);
+      if (a.hero) rows.push(['역전의 주역', `${E(a.hero.name)} <small>${a.hero.k}/${a.hero.d}/${a.hero.a} (두 판 합계)</small>`]);
+      rows.push(['팀', a.who.split(', ').map(E).join(', ')]);
+      return `<div class="nw-fact"><div class="np-cat">패승승 기록</div><table>${rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table></div>`;
+    }
     if (a.cat === '역대 기록 경신' && a.list) {   // 여러 사람 기록이라 한 사람 프로필 대신 기록표로
       const rows = a.list.map(t => { const [k, rest] = t.split(/ (?=<b>)/); const [v, who] = (rest || '').split(' · '); return [k.replace(/^한 판 /, ''), `${v || ''} <small>${who || ''}</small>`]; });
       const bw = ms.filter(x => winnerOf(x) === 'blue').length;
@@ -8379,7 +8413,7 @@ function newsHtml(day, issueNo, opts = {}) {
         <div class="nw-story">${storyOf(lead).map((t, i) => `<p>${i ? '' : `<b class="nw-dl">[의P 협곡=협곡일보]</b> `}${t}</p>`).join('')}<p class="nw-by">— 협곡일보 사회부 기자</p></div></div>
       <div class="nw-side"><figure class="np-photo">${leadChamp ? `<img src="${splashOf(leadChamp)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<div class="np-dots"></div>
         <div class="np-big">${lead.num}${lead.unit ? `<small>${lead.unit}</small>` : ''}</div>
-        <figcaption>▲ ${lead.cat === '역대 기록 경신' && lead.list ? (() => { const t = lead.list.find(x => lead.who && x.includes(lead.who)) || lead.list[0]; return t.replace(/<[^>]+>/g, '').replace(' · ', ' — ') + ' (자료사진)'; })() : `${lead.who ? E(lead.who) + ' 씨' : '현장'}${leadChamp ? ` · ${E(cn(leadChamp))}` : ''} (자료사진)`}</figcaption></figure>
+        <figcaption>▲ ${lead.cat === '패승승 역전' && lead.hero ? `역전의 주역 ${E(lead.hero.name)} 씨 · ${E(cn(lead.hero.champ))} (자료사진)` : lead.cat === '역대 기록 경신' && lead.list ? (() => { const t = lead.list.find(x => lead.who && x.includes(lead.who)) || lead.list[0]; return t.replace(/<[^>]+>/g, '').replace(' · ', ' — ') + ' (자료사진)'; })() : `${lead.who ? E(lead.who) + ' 씨' : '현장'}${leadChamp ? ` · ${E(cn(leadChamp))}` : ''} (자료사진)`}</figcaption></figure>
         ${factBox(lead)}</div></div>` : '';
   const col = (a, i) => { const pl = a.m && a.who ? a.m.players.find(p => p.name === a.who) : null; const ch = a.champ || (pl && pl.champ);
     return `<article class="np-ar" style="animation-delay:${(i * .06).toFixed(2)}s"><div class="np-cat">${a.cat}</div><h4>${a.h}</h4>
