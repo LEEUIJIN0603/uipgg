@@ -2607,6 +2607,15 @@
     .ds-dc { color: #fff; background: #5865f2; } .ds-cp { color: #1a1206; background: linear-gradient(135deg, #fff1c2, #f0c96a 55%, #c9932f); }
     .ds-btns button:disabled { opacity: .7; cursor: default; }
     .ds-msg { min-height: 1em; margin-top: 8px; font-size: .74rem; color: #b9c3d0; text-align: center; } .ds-msg b { color: #fff; }
+    .nm-wrap { position: relative; display: block; flex: 1; min-width: 0; }
+    .rp-row .nm-wrap { flex: 1 1 180px; } .rand-grid.no-role .rp-row .nm-wrap { flex: 1 1 140px; }
+    @media (max-width: 760px) { .rp-row .nm-wrap, .rand-grid.no-role .rp-row .nm-wrap { flex: 1 1 120px; } }
+    .ms-row .nm-wrap { flex: 1; } .ab-name-w { display: block; width: 100%; }
+    .nm-wrap > input { width: 100% !important; max-width: none !important; flex: none !important; box-sizing: border-box; margin: 0 !important; padding-right: 30px !important; }
+    .nm-x { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border: 0; border-radius: 50%; padding: 0; cursor: pointer;
+      background: rgba(255,255,255,.12); color: #c9d3e0; font-size: 11px; line-height: 20px; text-align: center; }
+    .nm-x:hover { background: rgba(255,120,120,.35); color: #fff; }
+    .nm-wrap > input:placeholder-shown + .nm-x { display: none; }
     .dh-acts { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
     .dh-acts .dh-dc, .dh-acts .dh-kt { margin-left: 0; }
     @media (max-width: 760px) { .day-head { flex-wrap: wrap; } .dh-acts { flex-basis: 100%; justify-content: flex-end; margin-top: 6px; } }
@@ -4090,6 +4099,19 @@ let _measureMode = 'rift';
   g.innerHTML = ['blue', 'red'].map(t => `<div class="ms-team ${t}"><div class="ms-th">${t === 'blue' ? '🔵 BLUE SIDE' : '🔴 RED SIDE'}</div>
     ${ROLES.map((r, i) => `<div class="ms-row"><span class="ms-ln" data-i="${i + 1}"><img src="${ICONS[r]}" alt=""><b>${MS_LANE_KO[r]}</b></span><input type="text" placeholder="이름" maxlength="16" data-team="${t}" data-role="${r}"></div>`).join('')}</div>`).join('');
 })();
+// 이름칸 ✕: 한 번에 지우기 (팀 배정 · 능력치 · 승률 측정)
+function addNameClear(root) {
+  root.querySelectorAll('input[placeholder="이름"]').forEach(inp => {
+    if (inp.parentElement.classList.contains('nm-wrap')) return;
+    const w = document.createElement('span'); w.className = 'nm-wrap' + (inp.className ? ' ' + inp.className + '-w' : '');
+    inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'nm-x'; x.tabIndex = -1; x.setAttribute('aria-label', '이름 지우기'); x.textContent = '✕';
+    x.addEventListener('mousedown', e => e.preventDefault());
+    x.addEventListener('click', e => { e.stopPropagation(); inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); inp.focus(); });
+    w.appendChild(x);
+  });
+}
+['randGrid', 'abilityGrid', 'msGrid'].forEach(id => { const el = document.getElementById(id); if (el) addNameClear(el); });
 function setMeasureMode(m) {
   _measureMode = m;
   document.querySelectorAll('#msMode button').forEach(b => b.classList.toggle('active', b.dataset.m === m));
