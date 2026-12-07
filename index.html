@@ -6594,8 +6594,8 @@ function openLaneScores(i) {
         <span class="njp-sc">${x.sc == null ? '기록 없음' : `<em>${x.sc.toFixed(1)}</em>점`}</span></div>
         <div class="njp-bar"><i style="width:${Math.max(0, Math.min(100, x.sc ?? 0))}%;background:${isMain ? '#f0c96a' : '#7f8ea3'}"></i><u></u></div>
         <p class="ln-meta"><b class="ln-share">${x.n}판 <small>전체의 ${Math.round(x.n / Math.max(1, totN) * 100)}%</small></b>${x.rec ? `<span class="ln-wr">${x.rec.w}승 ${x.rec.g - x.rec.w}패 · <b>승률 ${Math.round(x.rec.w / x.rec.g * 100)}%</b></span>` : ''}</p>${few ? '<p class="ln-few">1판이라 주 라인 후보에서 빠져요</p>' : ''}
-        ${x.raw != null && x.play != null ? `<p class="ln-calc">플레이 실제 평균 <b>${x.raw.toFixed(1)}</b>${Math.abs(x.play - x.raw) >= 0.05 ? ` → 판수가 적어서 <b>${x.play.toFixed(1)}</b>으로 계산` : ''}</p>` : ''}</div>`; }).join('')}</div>
-    <div class="njp-f">라인 점수 = <b>그 라인 플레이 90% + 그 라인 승률 10%</b> · 판수가 적으면 평균 쪽으로 당겨서 봐요<br>주 라인은 <b>2판 이상</b> 뛴 라인 중 점수가 가장 높은 라인이에요 · 가운데 선이 평균 50점</div></div>`;
+       </div>`; }).join('')}</div>
+    <div class="njp-f">라인 점수 = <b>그 라인 플레이 90% + 그 라인 승률 10%</b><br>주 라인은 <b>2판 이상</b> 뛴 라인 중 점수가 가장 높은 라인이에요 · 가운데 선이 평균 50점</div></div>`;
   el.classList.add('open');
   layerOpen('njLn', () => closeLaneScores(true));
 }
