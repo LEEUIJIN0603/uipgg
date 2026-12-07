@@ -1223,7 +1223,7 @@
     @media (prefers-reduced-motion: reduce) { .rk-hint-i, .th-tap { animation: none; } }
     @media (max-width: 760px) { .rk-hint { font-size: .8rem; padding: 10px 12px; } }
     .rk-pos-btn { cursor: pointer; border-radius: 8px; transition: background .15s; } .rk-pos-btn:hover { background: rgba(255,255,255,.06); }
-    .njp-row.ln .njp-t { align-items: center; } .ln-ico { width: 20px; height: 20px; } .njp-row.few { opacity: .65; } .ln-calc { margin-top: 2px !important; font-size: .64rem !important; color: #7f8ea3 !important; } .ln-calc b { color: #c9d3e0; font-weight: 700; }
+    .njp-row.ln .njp-t { align-items: center; } .ln-share { color: #d6dde6; font-weight: 700; } .ln-ico { width: 20px; height: 20px; } .njp-row.few { opacity: .65; } .ln-calc { margin-top: 2px !important; font-size: .64rem !important; color: #7f8ea3 !important; } .ln-calc b { color: #c9d3e0; font-weight: 700; }
     .njp-row.none { opacity: .5; border-style: dashed; border-color: #2c3a4e; }
     .db-avg { color: #f0c96a; font-weight: 700; font-style: normal; }
     .nj-sc { cursor: pointer; border-radius: 8px; padding: 2px 4px; transition: background .15s; } .nj-sc:hover { background: rgba(255,255,255,.06); }
@@ -6572,16 +6572,17 @@ function openLaneScores(i) {
     const v = nj[L], sc = v ? v.score : null;
     return { L, n: (r.pos && r.pos[L]) || 0, sc, raw, play: v ? v.play * 10 : null, rec: rec[L] || (v ? { w: v.w, g: v.g } : null) };
   });   // 탑 → 정글 → 미드 → 원딜 → 서폿 순서
+  const totN = lanes.reduce((t, x) => t + x.n, 0);
   let el = document.getElementById('njLn');
   if (!el) { el = document.createElement('div'); el.id = 'njLn'; el.className = 'nj-pop'; el.onclick = e => { if (e.target === el) closeLaneScores(); }; document.body.appendChild(el); }
   el.innerHTML = `<div class="nj-pop-box"><button class="na-x" onclick="closeLaneScores()" aria-label="닫기">✕</button>
-    <div class="njp-h"><b>${escapeHtml(r.name)}</b><span>라인별 점수 · 평균 50</span><small>${r.g}판</small></div>
+    <div class="njp-h"><b>${escapeHtml(r.name)}</b><span>라인별 점수 · 평균 50</span><small>협곡 ${lanes.reduce((t, x) => t + x.n, 0)}판</small></div>
     <div class="njp-list">${lanes.map(x => { if (!x.n) return `<div class="njp-row ln none"><div class="njp-t">${ICONS[x.L] ? `<img class="ln-ico" src="${ICONS[x.L]}" alt="" onerror="this.remove()">` : ''}<b>${POS_KO[x.L]}</b><span class="njp-sc">기록 없음</span></div><div class="njp-bar"><u></u></div><p>아직 이 라인으로 뛴 판이 없어요</p></div>`;
       const isMain = main && main[0] === x.L, few = x.n < 2;
       return `<div class="njp-row ln${isMain ? ' best' : ''}${few ? ' few' : ''}"><div class="njp-t">${ICONS[x.L] ? `<img class="ln-ico" src="${ICONS[x.L]}" alt="" onerror="this.remove()">` : ''}<b>${POS_KO[x.L]}</b>${isMain ? '<i>주 라인</i>' : ''}
         <span class="njp-sc">${x.sc == null ? '기록 없음' : `<em>${x.sc.toFixed(1)}</em>점`}</span></div>
         <div class="njp-bar"><i style="width:${Math.max(0, Math.min(100, x.sc ?? 0))}%;background:${isMain ? '#f0c96a' : '#7f8ea3'}"></i><u></u></div>
-        <p>${x.n}판${x.rec ? ` · ${x.rec.w}승 ${x.rec.g - x.rec.w}패 (승률 ${Math.round(x.rec.w / x.rec.g * 100)}%)` : ''}${few ? ' · 1판이라 주 라인 후보에서 빠져요' : ''}</p>
+        <p><b class="ln-share">${x.n}판 · 전체의 ${Math.round(x.n / Math.max(1, totN) * 100)}%</b>${x.rec ? ` · ${x.rec.w}승 ${x.rec.g - x.rec.w}패 (승률 ${Math.round(x.rec.w / x.rec.g * 100)}%)` : ''}${few ? ' · 1판이라 주 라인 후보에서 빠져요' : ''}</p>
         ${x.raw != null && x.play != null ? `<p class="ln-calc">플레이 실제 평균 <b>${x.raw.toFixed(1)}</b>${Math.abs(x.play - x.raw) >= 0.05 ? ` → 판수가 적어서 <b>${x.play.toFixed(1)}</b>으로 계산` : ''}</p>` : ''}</div>`; }).join('')}</div>
     <div class="njp-f">라인 점수 = <b>그 라인 플레이 90% + 그 라인 승률 10%</b> · 판수가 적으면 평균 쪽으로 당겨서 봐요<br>주 라인은 <b>2판 이상</b> 뛴 라인 중 점수가 가장 높은 라인이에요 · 가운데 선이 평균 50점</div></div>`;
   el.classList.add('open');
@@ -6708,7 +6709,7 @@ function renderRank() {
         ${showVis ? `<td data-l="판당 시야">${(r.vis / r.g).toFixed(1)}</td>
         ${NJ_ON ? `<td data-l="강점" class="rk-str">${njStrength(r)}</td>` : `<td data-l="판당 제어와드">${(r.cw / r.g).toFixed(2)}</td>`}` : ''}
         <td data-l="MVP·ACE">${r.mvp || '-'}</td>
-        ${showPos ? `<td class="rk-pos rk-pos-btn" data-l="주 라인" onclick="event.stopPropagation();openLaneScores(${_njPopRows.push(r) - 1})" title="눌러서 라인별 점수 보기">${mainPos && ICONS[mainPos[0]] ? `<img src="${ICONS[mainPos[0]]}" title="${POS_KO[mainPos[0]]} ${mainPos[1]}판 · ${NJ_ON ? '같은 라인 사람들 중 가장 잘한 라인' : '점수가 가장 높은 라인'}" alt="" onerror="this.remove()"><span class="rk-pos-t">${POS_KO[mainPos[0]]}</span><small class="rk-pos-g">${mainPos[1]}판${mainPos[2] != null ? ' · ' + mainPos[2].toFixed(1) + '점' : ''}</small>` : '-'}</td>` : ''}
+        ${showPos ? `<td class="rk-pos rk-pos-btn" data-l="주 라인" onclick="event.stopPropagation();openLaneScores(${_njPopRows.push(r) - 1})" title="눌러서 라인별 점수 보기">${mainPos && ICONS[mainPos[0]] ? `<img src="${ICONS[mainPos[0]]}" title="${POS_KO[mainPos[0]]} ${mainPos[1]}판 · ${NJ_ON ? '같은 라인 사람들 중 가장 잘한 라인' : '점수가 가장 높은 라인'}" alt="" onerror="this.remove()"><span class="rk-pos-t">${POS_KO[mainPos[0]]}</span><small class="rk-pos-g">${mainPos[1]}판 (${Math.round(mainPos[1] / Math.max(1, Object.values(r.pos || {}).reduce((t, v) => t + v, 0)) * 100)}%)${mainPos[2] != null ? ' · ' + mainPos[2].toFixed(1) + '점' : ''}</small>` : '-'}</td>` : ''}
         <td class="rk-c-most"><div class="rk-most">${most.map(([c, v]) => `<div>${champIcon(v.m, c, 'sm')}<span>${v.g}판 ${Math.round(v.w / v.g * 100)}%</span></div>`).join('')}</div></td>
         <td class="rk-sum"><span class="rs-wl">${r.w}승 ${r.g - r.w}패</span><b class="${wrp >= 60 ? 'hi' : wrp < 40 ? 'lo' : ''}">${wrp}%</b><span>KDA ${r.d ? r.kda.toFixed(2) : 'P'}</span>${mainPos ? (NJ_ON && showPos ? `<span class="rs-ln" onclick="event.stopPropagation();openLaneScores(${_njPopRows.push(r) - 1})">${POS_KO[mainPos[0]]} ›</span>` : `<span>${POS_KO[mainPos[0]]}</span>`) : ''}<i class="rk-chev">▾</i></td>
       </tr>`;
