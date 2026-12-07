@@ -2627,6 +2627,7 @@
     .smkB div { border-radius: 8px; padding: 6px 2px; text-align: center; background: rgba(255,255,255,.03); border: 1px solid #2c3a4e; } .smkB:hover div { border-color: #3a4a60; }
     .smkB div.main { border-color: #d9b764 !important; background: rgba(240,201,106,.08); } .smkB b { display: block; font-size: .62rem; color: #8a97a8; }
     .smkB em { display: block; font-style: normal; font: 800 1rem 'Rajdhani', sans-serif; color: #fff; } .smkB small { display: block; font-size: .56rem; color: #8a97a8; white-space: nowrap; } .smkB div.none { opacity: .35; }
+    .hp-rk:not(:empty) { margin-bottom: 14px; } .hp-rk .smk { margin: 0; }
     .dh-acts { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
     .dh-acts .dh-dc, .dh-acts .dh-kt { margin-left: 0; }
     @media (max-width: 760px) { .day-head { flex-wrap: wrap; } .dh-acts { flex-basis: 100%; justify-content: flex-end; margin-top: 6px; } }
@@ -3622,6 +3623,7 @@
       <button class="hp-close" onclick="closeStreakHist()">✕</button>
       <div class="hp-title"></div>
       <div class="hp-sub"></div>
+      <div class="hp-rk"></div>
       <div class="hp-rel"></div>
       <div class="hp-list-h">📅 날짜별 기록</div>
       <div class="hp-list"></div>
@@ -6053,6 +6055,29 @@ function gameNo(m) {
 }
 let _streakCache = [];
 // 카드의 '더보기' → 그 사람의 내전 날짜별 전체 기록 (현재 탭 기준)
+// 소환사 상세: 순위 지표 (협곡) — 순위 점수 · 8가지 능력 · 라인별 점수
+function smRankBlock(nm) {
+  // 순위 지표 (협곡): 순위 점수 · 8가지 능력 · 라인별 점수 — 순위 화면과 같은 계산
+  if (recMode !== 'rift') return '';
+  let rkRows = [], rkRanked = [];
+  {
+    rkRows = rankRowsFor('ALL', { nj: true }); rkRanked = rkRows.filter(r => r.g >= RANK_MIN).sort((a, b) => b.score - a.score);
+    ['TOP', 'JGL', 'MID', 'BOT', 'SPT'].forEach(L => rankRowsFor(L, { nj: true }).forEach(x => { const k = x.name + '#' + x.tag;
+      (_lnNj[k] = _lnNj[k] || {})[L] = { score: x.score, play: x.play, w: x.w, g: x.g }; (_lnRec[k] = _lnRec[k] || {})[L] = { w: x.w, g: x.g }; }));
+  }
+  {
+    const r = rkRows.find(x => normName(x.name) === normName(nm)); if (!r) return '';
+    const pi = _njPopRows.push(r) - 1, key = r.name + '#' + r.tag, ls = _lnNj[key] || {};
+    const val = a => (r.ax && r.ax[a] != null ? r.ax[a] / ((r.axn && r.axn[a]) || 1) : null);
+    const best = NJ_AXES.map(a => [a, val(a)]).filter(x => x[1] != null).sort((x, y) => y[1] - x[1])[0];
+    const rk = rkRanked.findIndex(x => x === r), tot = Object.values(r.pos || {}).reduce((t, v) => t + v, 0);
+    const L5 = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'], main = L5.filter(l => (r.pos || {})[l] >= 2 && ls[l]).sort((a, b) => ls[b].score - ls[a].score)[0];
+    return `<div class="smk"><div class="smk-h"><span>순위 점수</span><b>${r.score.toFixed(1)}</b><span>평균 50</span><em>${rk >= 0 ? `${rk < 3 ? ['🥇', '🥈', '🥉'][rk] + ' ' : ''}${rk + 1}위` : `순위 외 · ${r.g}/${RANK_MIN}판`}</em></div>
+      <div class="smk-axw" onclick="event.stopPropagation();openNjAx(${pi})" title="눌러서 항목별 점수 보기"><div class="smk-ax">${NJ_AXES.map(a => { const x = val(a); return `<i class="${best && a === best[0] ? 'best' : ''}" style="height:${x == null ? 2 : Math.max(3, Math.round(x * 30))}px"></i>`; }).join('')}</div>
+        <div class="smk-al">${NJ_AXES.map(a => `<span>${a.slice(0, 2)}</span>`).join('')}</div></div>
+      <div class="smkB" onclick="event.stopPropagation();openLaneScores(${pi})" title="눌러서 라인별 점수 보기">${L5.map(l => { const n = (r.pos || {})[l] || 0, v = ls[l]; return `<div class="${l === main ? 'main' : ''}${n ? '' : ' none'}"><b>${POS_KO[l]}</b><em>${v ? v.score.toFixed(1) : '-'}</em><small>${n}판 · ${Math.round(n / Math.max(1, tot) * 100)}%</small></div>`; }).join('')}</div></div>`;
+  }
+}
 function showStreakHist(i) {
   const s = _streakCache[i];
   if (!s) return;
@@ -6062,6 +6087,7 @@ function showStreakHist(i) {
   const tw = s.days.filter(d => d.res === 'w').length, tl = s.days.filter(d => d.res === 'l').length, td = s.days.length - tw - tl;
   pop.querySelector('.hp-title').innerHTML = `${escapeHtml(s.name)}<small>#${escapeHtml(s.tag)}</small>`;
   pop.querySelector('.hp-sub').textContent = `${MODE_NAME[recMode]} · 내전 ${s.days.length}일 · ${tw}승 ${tl}패 ${td}무 (날짜 기준)`;
+  pop.querySelector('.hp-rk').innerHTML = smRankBlock(s.name);
   pop.querySelector('.hp-rel').innerHTML = relationsHtml(s.key);
   const HP_SHOW = 5;                                             // 최근 5번만 보여주고 나머지는 '더보기'로
   pop.querySelector('.hp-list').innerHTML = all.map((d, di) => `
@@ -7011,27 +7037,6 @@ function renderSummoners() {
   if (!modeMatches().length) { box.innerHTML = recLoading() ? loadingHtml('rec-empty', 'grid-column:1/-1') : `<div class="rec-empty" style="grid-column:1/-1">아직 ${MODE_NAME[recMode]} 경기 기록이 없어요.<br>${IS_ADMIN ? '왼쪽 <b>전적</b> 메뉴에서 리플레이 파일을 올리면 소환사 카드가 나와요.' : '내전 기록이 올라오면 소환사 카드가 나와요.'}</div>`; return; }
   const rows = summonerStats();
   const titleMap = computeTitles().byKey;
-  // 순위 지표 (협곡): 순위 점수 · 8가지 능력 · 라인별 점수 — 순위 화면과 같은 계산
-  let rkRows = [], rkRanked = [];
-  if (recMode === 'rift') {
-    rkRows = rankRowsFor('ALL', { nj: true }); rkRanked = rkRows.filter(r => r.g >= RANK_MIN).sort((a, b) => b.score - a.score);
-    _njPopRows = []; _lnNj = {}; _lnRec = {};
-    ['TOP', 'JGL', 'MID', 'BOT', 'SPT'].forEach(L => rankRowsFor(L, { nj: true }).forEach(x => { const k = x.name + '#' + x.tag;
-      (_lnNj[k] = _lnNj[k] || {})[L] = { score: x.score, play: x.play, w: x.w, g: x.g }; (_lnRec[k] = _lnRec[k] || {})[L] = { w: x.w, g: x.g }; }));
-  }
-  const smRankHtml = sr => {
-    if (recMode !== 'rift') return '';
-    const r = rkRows.find(x => normName(x.name) === normName(sr.name)); if (!r) return '';
-    const pi = _njPopRows.push(r) - 1, key = r.name + '#' + r.tag, ls = _lnNj[key] || {};
-    const val = a => (r.ax && r.ax[a] != null ? r.ax[a] / ((r.axn && r.axn[a]) || 1) : null);
-    const best = NJ_AXES.map(a => [a, val(a)]).filter(x => x[1] != null).sort((x, y) => y[1] - x[1])[0];
-    const rk = rkRanked.findIndex(x => x === r), tot = Object.values(r.pos || {}).reduce((t, v) => t + v, 0);
-    const L5 = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'], main = L5.filter(l => (r.pos || {})[l] >= 2 && ls[l]).sort((a, b) => ls[b].score - ls[a].score)[0];
-    return `<div class="smk"><div class="smk-h"><span>순위 점수</span><b>${r.score.toFixed(1)}</b><span>평균 50</span><em>${rk >= 0 ? `${rk < 3 ? ['🥇', '🥈', '🥉'][rk] + ' ' : ''}${rk + 1}위` : `순위 외 · ${r.g}/${RANK_MIN}판`}</em></div>
-      <div class="smk-axw" onclick="event.stopPropagation();openNjAx(${pi})" title="눌러서 항목별 점수 보기"><div class="smk-ax">${NJ_AXES.map(a => { const x = val(a); return `<i class="${best && a === best[0] ? 'best' : ''}" style="height:${x == null ? 2 : Math.max(3, Math.round(x * 30))}px"></i>`; }).join('')}</div>
-        <div class="smk-al">${NJ_AXES.map(a => `<span>${a.slice(0, 2)}</span>`).join('')}</div></div>
-      <div class="smkB" onclick="event.stopPropagation();openLaneScores(${pi})" title="눌러서 라인별 점수 보기">${L5.map(l => { const n = (r.pos || {})[l] || 0, v = ls[l]; return `<div class="${l === main ? 'main' : ''}${n ? '' : ' none'}"><b>${POS_KO[l]}</b><em>${v ? v.score.toFixed(1) : '-'}</em><small>${n}판 · ${Math.round(n / Math.max(1, tot) * 100)}%</small></div>`; }).join('')}</div></div>`;
-  };
   const totalDays = new Set(modeMatches().map(dayKey)).size;
   // 특성: 2판 이상 한 사람 중 상위 3 (모두 1판이면 전체에서)
   const pool = rows.filter(r => r.g >= 2).length >= 3 ? rows.filter(r => r.g >= 2) : rows;
@@ -7078,7 +7083,6 @@ function renderSummoners() {
             <div class="sm-mini">KDA ${r.d ? ((r.k + r.a) / r.d).toFixed(2) : 'Perfect'}</div>
           </div>
         </div>
-        ${smRankHtml(r)}
         <div class="sm-ach">${achHtml}</div>
         ${(() => {
           const cnt = {};
