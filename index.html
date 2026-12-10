@@ -2668,6 +2668,12 @@
     .hfa-ch .hch-pips { gap: 3px; } .hfa-ch .hch-pips i { width: 12px; height: 7px; }
     .hfa-ch .hch-pips i.on { background: linear-gradient(90deg, #d8e8f8, #8fb2d6); box-shadow: 0 0 5px rgba(160,200,240,.45); }
     .hfa-ch .hch-n small, .hfa-ch .hch-e { color: #7f90a4; }
+    .hfa.dash { margin: 0; padding: 16px 20px 18px; } .hfa.dash .hfa-h { justify-content: center; text-align: center; margin-bottom: 6px; } .hfa.dash .hfa-h .lat { text-align: center; }
+    .hfa-row { position: relative; display: flex; justify-content: center; align-items: center; gap: 14px; }
+    .hfa-row .hfa-fr { width: 24%; max-width: 280px; } .hfa-row .hfa-fr.next { width: 30%; max-width: 340px; } .hfa-row .hfa-fr.later { width: 20%; max-width: 240px; opacity: .7; }
+    @media (max-width: 760px) { .hfa-row { gap: 6px; } .hfa-row .hfa-fr.later { width: 25%; } .hfa-row .hfa-fr.next { width: 46%; }
+      .hfa-row .hfa-fr .hof-eng .g { font-size: .5rem; letter-spacing: 1px; white-space: nowrap; } .hfa-row .hfa-fr.later .hof-eng small, .hfa-row .hfa-fr.later .hof-eng .g { display: none; } .hfa-row .hfa-fr.later .hof-eng b { margin: 0; }
+      .hfa-row .hfa-fr.later .hof-eng b { font-size: .58rem; letter-spacing: 2px; white-space: nowrap; } .hfa-row .hfa-fr.next .hof-eng b { font-size: .85rem; white-space: nowrap; } .hfa-row .hfa-fr.next .hof-eng small { font-size: .5rem; white-space: nowrap; } }
     @media (max-width: 760px) { .hfa { padding: 14px; } .hfa-b { grid-template-columns: 1fr; } .hfa-frs { max-width: 260px; margin: 0 auto; width: 100%; } .hfa-h { justify-content: center; text-align: center; } .hfa-h .lat { text-align: center; } }
     .dh-acts { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
     .dh-acts .dh-dc, .dh-acts .dh-kt { margin-left: 0; }
@@ -7555,7 +7561,7 @@ function _renderHall(box) {
 }
 // ❄️ 칼바람 명예회원: 칼바람도 내전 날짜 기준 10연승이면 은빛 액자에 (협곡 명예회원보다 한 단계 차분하게)
 const ARAM_MEMBER_MIN = 10;
-function aramMemberHtml() {
+function aramMemberHtml(dash = false) {   // dash: 대시보드 칼바람 탭 (액자 3대만, 도전 목록 없이)
   const keep = recMode; recMode = 'aram';
   try {
     if (!modeMatches().length) return '';
@@ -7568,7 +7574,14 @@ function aramMemberHtml() {
       const ch = r.lastChamp || r.champ;
       return `<div class="hfa-fr full"><div class="hof-art">${ch ? `<img src="${splashOf(ch)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<div class="hof-eng"><span class="g">${gen}</span><b>${escapeHtml(r.name)}</b><small>${r.n}연승 · ${r.start.slice(2)} – ${r.end.slice(5)}${best[r.key] > r.n ? ` · 최고 ${best[r.key]}연승` : ''}</small></div></div><img class="hof-f" src="img/frame-gold.webp" alt=""></div>`;
     };
-    const frames = members.map(fr).join('') + fr(null, members.length);
+    let frames;
+    if (dash) {
+      const fs = members.map(fr);
+      for (let i = members.length; i < 3; i++) fs.push(fr(null, i).replace('class="hfa-fr"', `class="hfa-fr ${i === members.length ? 'next' : 'later'}"`));
+      if (!members.length) fs.splice(0, 2, fs[1], fs[0]);          // 다음 차례(큰 액자)를 가운데
+      return `<div class="hfa dash"><div class="hfa-h"><div class="lat">MEMBRA · GLACIALIS</div><h4>❄️ 칼바람 명예회원</h4><span>칼바람 나락 <b>${M}연승</b>이면 이름이 새겨져요 · 내전 날짜 기준</span></div><div class="hfa-row">${fs.join('')}</div></div>`;
+    }
+    frames = members.map(fr).join('') + fr(null, members.length);
     const L = st.filter(x => x.kind === 'win' && x.n >= 2).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 6);
     const row = x => `<div class="hch-r"><div class="hch-who">${x.last ? champIcon(x.last.m, x.last.p.champ) : ''}<b>${escapeHtml(x.name)}</b></div>
       <div class="hch-pips">${Array.from({ length: M }, (_, i) => `<i class="${i < x.n ? 'on' : ''}"></i>`).join('')}</div>
@@ -8033,7 +8046,7 @@ function renderDashboard() {
   const augTop = Object.entries(AU).sort((a, b) => b[1].g - a[1].g || b[1].w - a[1].w).slice(0, 10);
   const row5 = augTop.length ? `<div class="db-sec"><div class="db-box"><div class="db-h"><b>✨ 인기 증강</b><span>많이 고른 순 · 고른 사람 기준 승률</span></div>
     <div class="aug-grid">${augTop.map(([a, v], i) => `<div class="dl"><span class="dl-n">${i + 1}</span>${augIcon(a, 'big')}<div class="dl-main"><b>${escapeHtml(augInfo(a).name)}</b><small>${v.w}승 ${v.g - v.w}패</small></div><div class="dl-v">${v.g}회<small>승률 ${Math.round(v.w / v.g * 100)}%</small></div></div>`).join('')}</div></div></div>` : '';
-  box.innerHTML = (recMode === 'rift' ? newsCardHtml() : '') + kpi + row2 + (recMode === 'rift' ? `<div class="db-sec dmem">${memberBoard('w', 3)}</div>` : '') + row3 + row4 + row5;
+  box.innerHTML = (recMode === 'rift' ? newsCardHtml() : '') + kpi + row2 + (recMode === 'rift' ? `<div class="db-sec dmem">${memberBoard('w', 3)}</div>` : `<div class="db-sec">${aramMemberHtml(true)}</div>`) + row3 + row4 + row5;
   hofInit();
   initCarousel();
   setTimeout(maybeDeliverNews, 700);
