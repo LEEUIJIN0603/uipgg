@@ -2645,6 +2645,30 @@
       .rk-table .rk-nm-most .ch-box { width: 20px !important; height: 20px !important; border-radius: 50%; }
     }
     @media (min-width: 821px) and (max-width: 919px) { .rk-table th:nth-child(4):not(.sk), .rk-table td.rk-c-g:not(.sk), .rk-table th:nth-child(6):not(.sk), .rk-table td.rk-c-kda:not(.sk) { display: none; } }
+    /* ❄️ 칼바람 명예회원 (은빛 · 차분하게) */
+    .hfa { position: relative; margin: 22px 0 0; border-radius: 16px; padding: 18px 22px 20px; background: linear-gradient(180deg, rgba(150,185,225,.075), rgba(150,185,225,.02)); border: 1px solid rgba(170,200,235,.22); overflow: hidden; }
+    .hfa::before { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 80% at 15% 0%, rgba(190,220,255,.08), transparent 70%); pointer-events: none; }
+    .hfa-h { position: relative; display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(170,200,235,.14); }
+    .hfa-h .lat { font-family: 'Noto Serif KR', serif; font-size: .6rem; letter-spacing: 5px; color: #8fa6c2; width: 100%; margin-bottom: -6px; }
+    .hfa-h h4 { margin: 0; font-family: 'Noto Serif KR', serif; font-weight: 900; font-size: 1.35rem; letter-spacing: 4px; background: linear-gradient(180deg, #f4f8fc, #a9bdd3 60%, #7e93ab); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hfa-h span { font-size: .72rem; color: #9fb0c4; } .hfa-h span b { color: #dce7f3; }
+    .hfa-b { position: relative; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 22px; align-items: center; }
+    .hfa-frs { display: flex; flex-direction: column; gap: 12px; }
+    .hfa-fr { position: relative; aspect-ratio: 952 / 598; }
+    .hfa-fr .hof-art { position: absolute; left: 14.8%; top: 26.6%; width: 70.4%; height: 50.2%; overflow: hidden; background: #0d1622; display: grid; place-items: center; }
+    .hfa-fr .hof-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(.35) brightness(.7); }
+    .hfa-fr .hof-f { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: grayscale(1) brightness(1.18) contrast(1.05) drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+    .hfa-fr .hof-eng .g { font-size: .62rem; letter-spacing: 4px; color: #b8c8da; }
+    .hfa-fr .hof-eng b { font-size: 1.05rem; letter-spacing: 5px; color: #e6eef6; -webkit-text-fill-color: initial; background: none; }
+    .hfa-fr .hof-eng small { font-size: .58rem; color: #a9b8c9; }
+    .hfa-fr.full .hof-art { background: linear-gradient(135deg, #2a3b52, #121c2a); }
+    .hfa-fr.full .hof-eng b { font-size: 1.15rem; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+    .hch.hfa-ch { margin: 0; max-width: none; background: rgba(10,20,34,.35); border: 1px solid rgba(170,200,235,.16); }
+    .hfa-ch .hch-h { color: #cfe0f2; font-size: .8rem; } .hfa-ch .hch-h small { color: #8396ab; }
+    .hfa-ch .hch-pips { gap: 3px; } .hfa-ch .hch-pips i { width: 12px; height: 7px; }
+    .hfa-ch .hch-pips i.on { background: linear-gradient(90deg, #d8e8f8, #8fb2d6); box-shadow: 0 0 5px rgba(160,200,240,.45); }
+    .hfa-ch .hch-n small, .hfa-ch .hch-e { color: #7f90a4; }
+    @media (max-width: 760px) { .hfa { padding: 14px; } .hfa-b { grid-template-columns: 1fr; } .hfa-frs { max-width: 260px; margin: 0 auto; width: 100%; } .hfa-h { justify-content: center; text-align: center; } .hfa-h .lat { text-align: center; } }
     .dh-acts { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
     .dh-acts .dh-dc, .dh-acts .dh-kt { margin-left: 0; }
     @media (max-width: 760px) { .day-head { flex-wrap: wrap; } .dh-acts { flex-basis: 100%; justify-content: flex-end; margin-top: 6px; } }
@@ -7527,25 +7551,50 @@ function _renderHall(box) {
         <div class="hx-sub">${MEMBER_MIN}연승의 영광도, ${MEMBER_MIN}연패의 굴욕도 영원히 새겨지는 곳</div>
         <div class="hx-chips"><span>👑 명예회원 <b>${nw}</b>명</span><span>💀 불명예회원 <b>${nl}</b>명</span>
           ${lw ? `<span>🔥 역대 최장 연승 <b>${lw.n}</b>일 · ${escapeHtml(lw.name)}</span>` : ''}${ll ? `<span>🧊 역대 최장 연패 <b>${ll.n}</b>일 · ${escapeHtml(ll.name)}</span>` : ''}</div></div></div>
-    <div class="hof-top stack single">${memberBoard('w', 1, chal('w'))}${memberBoard('l', 1, chal('l'))}</div>`;
+    <div class="hof-top stack single">${memberBoard('w', 1, chal('w'))}${memberBoard('l', 1, chal('l'))}</div>${aramMemberHtml()}`;
+}
+// ❄️ 칼바람 명예회원: 칼바람도 내전 날짜 기준 10연승이면 은빛 액자에 (협곡 명예회원보다 한 단계 차분하게)
+const ARAM_MEMBER_MIN = 10;
+function aramMemberHtml() {
+  const keep = recMode; recMode = 'aram';
+  try {
+    if (!modeMatches().length) return '';
+    const M = ARAM_MEMBER_MIN, all = streakRuns('w', M), st = calcStreaks();
+    const seen = new Set(), members = all.slice().sort((a, b) => (a.reached > b.reached ? 1 : a.reached < b.reached ? -1 : a.name.localeCompare(b.name))).filter(r => !seen.has(r.key) && seen.add(r.key));
+    const best = {}; all.forEach(r => { best[r.key] = Math.max(best[r.key] || 0, r.n); });
+    const fr = (r, i) => {
+      const gen = `제 ${ROMAN[i] || (i + 1)} 대`;
+      if (!r) return `<div class="hfa-fr"><div class="hof-art"><div class="hof-eng"><span class="g">${gen}</span><b>공 석</b><small>${i ? '그다음 주인공은?' : `첫 ${M}연승의 주인공은?`}</small></div></div><img class="hof-f" src="img/frame-gold.webp" alt=""></div>`;
+      const ch = r.lastChamp || r.champ;
+      return `<div class="hfa-fr full"><div class="hof-art">${ch ? `<img src="${splashOf(ch)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<div class="hof-eng"><span class="g">${gen}</span><b>${escapeHtml(r.name)}</b><small>${r.n}연승 · ${r.start.slice(2)} – ${r.end.slice(5)}${best[r.key] > r.n ? ` · 최고 ${best[r.key]}연승` : ''}</small></div></div><img class="hof-f" src="img/frame-gold.webp" alt=""></div>`;
+    };
+    const frames = members.map(fr).join('') + fr(null, members.length);
+    const L = st.filter(x => x.kind === 'win' && x.n >= 2).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 6);
+    const row = x => `<div class="hch-r"><div class="hch-who">${x.last ? champIcon(x.last.m, x.last.p.champ) : ''}<b>${escapeHtml(x.name)}</b></div>
+      <div class="hch-pips">${Array.from({ length: M }, (_, i) => `<i class="${i < x.n ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="hch-n"><em>${x.n}</em>연승<small>${x.n >= M ? '달성!' : `${M - x.n}일 남음`}</small></div></div>`;
+    return `<div class="hfa"><div class="hfa-h"><div class="lat">MEMBRA · GLACIALIS</div><h4>❄️ 칼바람 명예회원</h4><span>칼바람 나락 <b>${M}연승</b>이면 이름이 새겨져요 · 내전 날짜 기준</span></div>
+      <div class="hfa-b"><div class="hfa-frs">${frames}</div>
+        <div class="hch hfa-ch"><div class="hch-h">❄️ 칼바람 도전 중<small>지금 연승 중인 사람</small></div>${L.length ? L.map(row).join('') : '<div class="hch-e">지금 칼바람 2연승 이상인 사람이 없어요. 오늘 이기면 도전 시작!</div>'}</div></div></div>`;
+  } finally { recMode = keep; }
 }
 
 
 // ══ 6연승 · 6연패 명예회원 (병원 기부자 명판처럼 등급별로 이름이 새겨져요) ══
 // 내전 날짜 기준 연속 기록 · 5 이상이면 한 번 달성할 때마다 이름이 하나씩 새겨짐
 const MEMBER_MIN = 6;   // 명예회원: 내전 날짜 기준 6연승/6연패부터
-function streakRuns(kind) {                                     // kind: 'w' 연승 / 'l' 연패
+function streakRuns(kind, MIN = MEMBER_MIN) {                                     // kind: 'w' 연승 / 'l' 연패
   const out = [];
   calcStreaks().forEach(s => {
     let n = 0, start = null, last = null, days = [];
     const flush = () => {
-      if (n >= MEMBER_MIN) {
+      if (n >= MIN) {
         // 그 연승(연패) 동안 가장 많이 쓴 챔프 (같으면 마지막에 쓴 챔프)
         const gs = days.flatMap(d => d.games).filter(g => g.p.win === (kind === 'w'));
         const C = {}; gs.forEach((g, i) => { const c = C[g.p.champ] || (C[g.p.champ] = { n: 0, i: 0, m: g.m }); c.n++; c.i = i; c.m = g.m; });
         const top = Object.entries(C).sort((a, b) => b[1].n - a[1].n || b[1].i - a[1].i)[0];
         const lg = gs[gs.length - 1];                                  // 그 연승(연패)의 마지막 판에 쓴 챔프 → 액자 배경
-        out.push({ key: s.key, name: s.name, tag: s.tag, n, start, end: last, reached: days[MEMBER_MIN - 1].day, champ: top ? top[0] : null, m: top ? top[1].m : null, lastChamp: lg ? lg.p.champ : null });
+        out.push({ key: s.key, name: s.name, tag: s.tag, n, start, end: last, reached: days[MIN - 1].day, champ: top ? top[0] : null, m: top ? top[1].m : null, lastChamp: lg ? lg.p.champ : null });
       }
       n = 0; start = null; days = [];
     };
