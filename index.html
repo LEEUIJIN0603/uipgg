@@ -8211,9 +8211,9 @@ function dayDigest(day) {
   return out;
 }
 // ══════════════════ 📰 협곡일보 (메뉴는 관리자 전용 · 대시보드 카드는 모두): 고른 날(기본 마지막 내전)의 재미있는 일들을 기사로 ══════════════════
-let _newsMode = 'rift';
+const _newsMode = 'rift';   // 협곡 전용
 const josaOf = (w, a, b) => { const t = String(w || ''), c = t.charCodeAt(t.length - 1); return (c >= 0xAC00 && c <= 0xD7A3) ? ((c - 0xAC00) % 28 ? a : b) : b; };
-function setNewsMode(m) { _newsMode = m; renderNews(); }
+
 function renderNews(pickDay) {
   const box = document.getElementById('newsBox'); if (!box) return;
   const keep = recMode; recMode = _newsMode;
@@ -8221,7 +8221,7 @@ function renderNews(pickDay) {
     const all = modeMatches().sort((a, b) => (a.date || 0) - (b.date || 0));
     const days = [...new Set(all.map(dayKey))].sort();
     const sel = document.getElementById('nwDay');
-    document.getElementById('nwMode').innerHTML = ['rift', 'aram'].map(m => `<button class="${m === _newsMode ? 'on' : ''}" onclick="setNewsMode('${m}')">${m === 'rift' ? '🌲 협곡' : '❄️ 칼바람'}</button>`).join('');
+    document.getElementById('nwMode').innerHTML = '';
     if (!days.length) { sel.innerHTML = ''; box.innerHTML = `<div class="np"><div class="np-empty">${recLoading() ? '불러오는 중…' : '아직 실릴 경기가 없어요 📰'}</div></div>`; return; }
     const day = days.includes(pickDay) ? pickDay : (days.includes(sel.value) && pickDay !== undefined ? sel.value : days[days.length - 1]);
     sel.innerHTML = days.slice().reverse().map(d => `<option value="${d}" ${d === day ? 'selected' : ''}>제 ${days.indexOf(d) + 1}호 · ${dateOf(d)}${d.length > 10 ? ' ' + d.slice(11) : ''}</option>`).join('');
@@ -8607,7 +8607,10 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().the
 const NEWS_V2 = true;   // 새 협곡일보 — 모두에게
 // ── 📰 마지막 내전 신문: 대시보드 1면 카드 + 새 호가 나오면 한 번 배달 팝업 (다음 내전 전까지 그대로, 새 내전이면 자동으로 다음 호) ──
 const NEWS_SEEN_KEY = 'uipNewsSeen';
-function latestNews() {
+// 협곡일보는 소환사 협곡 경기만 다뤄요 (칼바람 탭에서 열어도 협곡 신문)
+function asRift(fn) { const keep = recMode; recMode = 'rift'; try { return fn(); } finally { recMode = keep; } }
+function latestNews() { return asRift(latestNews0); }
+function latestNews0() {
   const days = [...new Set(modeMatches().map(dayKey))].sort();
   return days.length ? { day: days[days.length - 1], no: days.length, key: recMode + '|' + days[days.length - 1] } : null;
 }
@@ -8617,7 +8620,7 @@ function newsBrief() {                       // 최신 호 요약: 호수 · 날
   const ck = L.key + '|' + matches.length;
   if (_newsBriefCache.k !== ck) {
     let kick = '', head = '', img = '';
-    try { const d = document.createElement('div'); d.innerHTML = newsHtml(L.day, L.no);
+    try { const d = document.createElement('div'); d.innerHTML = asRift(() => newsHtml(L.day, L.no));
       kick = (d.querySelector('.np-kick') || {}).textContent || ''; const h = d.querySelector('.np-lt h4'); head = h ? h.innerHTML.split('<br>')[0].replace(/\s*…\s*$/, '') : '';
       const im = d.querySelector('.np-photo img'); img = im ? im.getAttribute('src') : ''; } catch (e) {}
     _newsBriefCache = { k: ck, v: { ...L, kick, head: head || '그날의 소식', img, when: `${dateOf(L.day)}${L.day.length > 10 ? ' ' + L.day.slice(11) : ''} 내전` } };
@@ -8691,7 +8694,7 @@ function closeNewsAlert(fromBack) {
 }
 function openNews(deliver) {
   const L = latestNews(); if (!L) return;
-  document.getElementById('newsPopBody').innerHTML = newsHtml(L.day, L.no);
+  document.getElementById('newsPopBody').innerHTML = asRift(() => newsHtml(L.day, L.no));
   const pop = document.getElementById('newsPop');
   pop.classList.remove('deliver'); void pop.offsetWidth; pop.classList.toggle('deliver', !!deliver);
   pop.classList.add('open'); pop.querySelector('.news-pop-box').scrollTop = 0;
