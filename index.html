@@ -2628,6 +2628,23 @@
     .smkB div.main { border-color: #d9b764 !important; background: rgba(240,201,106,.08); } .smkB b { display: block; font-size: .62rem; color: #8a97a8; }
     .smkB em { display: block; font-style: normal; font: 800 1rem 'Rajdhani', sans-serif; color: #fff; } .smkB small { display: block; font-size: .56rem; color: #8a97a8; white-space: nowrap; } .smkB div.none { opacity: .35; }
     .hp-rk:not(:empty) { margin-bottom: 14px; } .hp-rk .smk { margin: 0; }
+    /* PC 좁은 화면: 가로 스크롤 없이 한 화면에 (간격 줄이고 → 보조 열 숨김 → 모스트 숨김) */
+    @media (min-width: 761px) and (max-width: 1365px) {
+      .rk-table { min-width: 0; }
+      .rk-table th, .rk-table td { padding-left: 4px; padding-right: 4px; }
+      .rk-table td.rk-name small { display: block; margin: 1px 0 0; }
+      .rk-table td.rk-name b { display: inline-block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+      .rk-table .wr-bar { width: 64px; }
+      .rk-table .rk-most > div:nth-child(n+3) { display: none; }
+    }
+    @media (min-width: 761px) and (max-width: 1199px) { .rk-table .rk-opt:not(.sk) { display: none; } }
+    @media (min-width: 761px) and (max-width: 1009px) {
+      .rk-table th:last-child, .rk-table td.rk-c-most { display: none; }
+      .rk-table td.rk-name .rk-nm-l, .rk-table td.rk-name b { display: block; }
+      .rk-table tr.rk-row .rk-nm-most { display: flex; gap: 3px; margin: 3px 0 2px; }
+      .rk-table .rk-nm-most .ch-box { width: 20px !important; height: 20px !important; border-radius: 50%; }
+    }
+    @media (min-width: 821px) and (max-width: 919px) { .rk-table th:nth-child(4):not(.sk), .rk-table td.rk-c-g:not(.sk), .rk-table th:nth-child(6):not(.sk), .rk-table td.rk-c-kda:not(.sk) { display: none; } }
     .dh-acts { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
     .dh-acts .dh-dc, .dh-acts .dh-kt { margin-left: 0; }
     @media (max-width: 760px) { .day-head { flex-wrap: wrap; } .dh-acts { flex-basis: 100%; justify-content: flex-end; margin-top: 6px; } }
@@ -6726,7 +6743,7 @@ function renderRank() {
   box.innerHTML = `${noteHtml}
   ${NJ_ON ? `<div class="rk-hint"><span class="rk-hint-i">👆</span><span><b>순위 점수</b>를 누르면 <em>8가지 능력 점수</em>, <b>주 라인</b>을 누르면 <em>라인별 점수</em>를 볼 수 있어요</span></div>` : ''}
   <div class="rk-wrap"><table class="rk-table">
-    <tr><th>#</th><th class="l">플레이어</th><th title="위 설명 참고">${NJ_ON ? '순위 점수<span class="th-tap">👆 클릭</span>' : '종합 점수'}</th><th>판수</th><th>승률</th><th>평균 K / D / A</th>${recMode === 'aram' ? '' : `<th>${lane === 'SPT' ? '분당 시야' : '분당 CS'}</th>`}${showVis ? `<th>판당 시야</th><th>${NJ_ON ? '강점' : '판당 제어와드'}</th>` : ''}<th>MVP·ACE</th>${showPos ? '<th>주 라인<span class="th-tap">👆 클릭</span></th>' : ''}<th class="l">모스트 챔피언</th></tr>
+    <tr><th>#</th><th class="l">플레이어</th><th title="위 설명 참고">${NJ_ON ? '순위 점수<span class="th-tap">👆 클릭</span>' : '종합 점수'}</th><th>판수</th><th>승률</th><th>평균 K / D / A</th>${recMode === 'aram' ? '' : `<th class="rk-opt">${lane === 'SPT' ? '분당 시야' : '분당 CS'}</th>`}${showVis ? `<th class="rk-opt">판당 시야</th><th>${NJ_ON ? '강점' : '판당 제어와드'}</th>` : ''}<th class="rk-opt">MVP·ACE</th>${showPos ? '<th>주 라인<span class="th-tap">👆 클릭</span></th>' : ''}<th class="l">모스트 챔피언</th></tr>
     ${rows.map((r, ri) => {
       const wrp = Math.round(r.wr * 100);
       const outHead = r.out && (ri === 0 || !rows[ri - 1].out)
@@ -6742,10 +6759,10 @@ function renderRank() {
           <span class="wr-pct${wrp >= 60 ? ' hi' : wrp < 40 ? ' lo' : ''}">${wrp}%</span><span class="wr-g">${r.g}판</span></div></td>
         <td class="kda rk-c-kda" data-l="평균 K/D/A">${(r.k / r.g).toFixed(1)} / <span class="dd">${(r.d / r.g).toFixed(1)}</span> / ${(r.a / r.g).toFixed(1)}
           <span class="kda-r${r.kda >= 4 ? ' hi' : ''}">${r.d ? r.kda.toFixed(2) + ':1' : 'Perfect'}</span></td>
-        ${recMode === 'aram' ? '' : `<td data-l="${lane === 'SPT' ? '분당 시야' : '분당 CS'}">${lane === 'SPT' ? r.f.vpm.toFixed(2) : r.f.cspm.toFixed(1)}</td>`}
-        ${showVis ? `<td data-l="판당 시야">${(r.vis / r.g).toFixed(1)}</td>
+        ${recMode === 'aram' ? '' : `<td class="rk-opt" data-l="${lane === 'SPT' ? '분당 시야' : '분당 CS'}">${lane === 'SPT' ? r.f.vpm.toFixed(2) : r.f.cspm.toFixed(1)}</td>`}
+        ${showVis ? `<td class="rk-opt" data-l="판당 시야">${(r.vis / r.g).toFixed(1)}</td>
         ${NJ_ON ? `<td data-l="강점" class="rk-str">${njStrength(r)}</td>` : `<td data-l="판당 제어와드">${(r.cw / r.g).toFixed(2)}</td>`}` : ''}
-        <td data-l="MVP·ACE">${r.mvp || '-'}</td>
+        <td class="rk-opt" data-l="MVP·ACE">${r.mvp || '-'}</td>
         ${showPos ? `<td class="rk-pos rk-pos-btn" data-l="주 라인" onclick="event.stopPropagation();openLaneScores(${_njPopRows.push(r) - 1})" title="눌러서 라인별 점수 보기">${mainPos && ICONS[mainPos[0]] ? `<img src="${ICONS[mainPos[0]]}" title="${POS_KO[mainPos[0]]} ${mainPos[1]}판 · ${NJ_ON ? '같은 라인 사람들 중 가장 잘한 라인' : '점수가 가장 높은 라인'}" alt="" onerror="this.remove()"><span class="rk-pos-t">${POS_KO[mainPos[0]]}</span><small class="rk-pos-g">${mainPos[1]}판${mainPos[2] != null ? ' · ' + mainPos[2].toFixed(1) + '점' : ''}</small>` : '-'}</td>` : ''}
         <td class="rk-c-most"><div class="rk-most">${most.map(([c, v]) => `<div>${champIcon(v.m, c, 'sm')}<span>${v.g}판 ${Math.round(v.w / v.g * 100)}%</span></div>`).join('')}</div></td>
         <td class="rk-sum"><span class="rs-wl">${r.w}승 ${r.g - r.w}패</span><b class="${wrp >= 60 ? 'hi' : wrp < 40 ? 'lo' : ''}">${wrp}%</b><span>KDA ${r.d ? r.kda.toFixed(2) : 'P'}</span>${mainPos ? (NJ_ON && showPos ? `<span class="rs-ln" onclick="event.stopPropagation();openLaneScores(${_njPopRows.push(r) - 1})">${POS_KO[mainPos[0]]} ›</span>` : `<span>${POS_KO[mainPos[0]]}</span>`) : ''}<i class="rk-chev">▾</i></td>
