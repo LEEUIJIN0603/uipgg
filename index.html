@@ -2628,23 +2628,20 @@
     .smkB div.main { border-color: #d9b764 !important; background: rgba(240,201,106,.08); } .smkB b { display: block; font-size: .62rem; color: #8a97a8; }
     .smkB em { display: block; font-style: normal; font: 800 1rem 'Rajdhani', sans-serif; color: #fff; } .smkB small { display: block; font-size: .56rem; color: #8a97a8; white-space: nowrap; } .smkB div.none { opacity: .35; }
     .hp-rk:not(:empty) { margin-bottom: 14px; } .hp-rk .smk { margin: 0; }
-    /* PC 좁은 화면: 가로 스크롤 없이 한 화면에 (간격 줄이고 → 보조 열 숨김 → 모스트 숨김) */
-    @media (min-width: 761px) and (max-width: 1365px) {
-      .rk-table { min-width: 0; }
-      .rk-table th, .rk-table td { padding-left: 4px; padding-right: 4px; }
-      .rk-table td.rk-name small { display: block; margin: 1px 0 0; }
-      .rk-table td.rk-name b { display: inline-block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
-      .rk-table .wr-bar { width: 64px; }
-      .rk-table .rk-most > div:nth-child(n+3) { display: none; }
-    }
-    @media (min-width: 761px) and (max-width: 1199px) { .rk-table .rk-opt:not(.sk) { display: none; } }
-    @media (min-width: 761px) and (max-width: 1009px) {
-      .rk-table th:last-child, .rk-table td.rk-c-most { display: none; }
-      .rk-table td.rk-name .rk-nm-l, .rk-table td.rk-name b { display: block; }
-      .rk-table tr.rk-row .rk-nm-most { display: flex; gap: 3px; margin: 3px 0 2px; }
-      .rk-table .rk-nm-most .ch-box { width: 20px !important; height: 20px !important; border-radius: 50%; }
-    }
-    @media (min-width: 821px) and (max-width: 919px) { .rk-table th:nth-child(4):not(.sk), .rk-table td.rk-c-g:not(.sk), .rk-table th:nth-child(6):not(.sk), .rk-table td.rk-c-kda:not(.sk) { display: none; } }
+    /* 순위 표 맞춤: 표가 칸보다 넓으면 JS(fitRankTable)가 fit1→fit4 단계를 차례로 붙여요 */
+    .rk-wrap.fit1 .rk-table { min-width: 0; }
+    .rk-wrap.fit1 .rk-table th, .rk-wrap.fit1 .rk-table td { padding-left: 4px; padding-right: 4px; }
+    .rk-wrap.fit1 .rk-table td.rk-name small { display: block; margin: 1px 0 0; }
+    .rk-wrap.fit1 .rk-table td.rk-name b { display: inline-block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+    .rk-wrap.fit1 .rk-table .wr-bar { width: 64px; }
+    .rk-wrap.fit1 .rk-table .rk-most > div:nth-child(n+3) { display: none; }
+    .rk-wrap.fit2 .rk-table .rk-opt:not(.sk) { display: none; }
+    .rk-wrap.fit3 .rk-table th:last-child, .rk-wrap.fit3 .rk-table td.rk-c-most { display: none; }
+    .rk-wrap.fit3 .rk-table td.rk-name .rk-nm-l, .rk-wrap.fit3 .rk-table td.rk-name b { display: block; }
+    .rk-wrap.fit3 .rk-table tr.rk-row .rk-nm-most { display: flex; gap: 3px; margin: 3px 0 2px; }
+    .rk-wrap.fit3 .rk-table .rk-nm-most .ch-box { width: 20px !important; height: 20px !important; border-radius: 50%; }
+    .rk-wrap.fit4 .rk-table .rk-c-g:not(.sk), .rk-wrap.fit4 .rk-table .rk-c-kda:not(.sk) { display: none; }
+
     /* ❄️ 칼바람 명예회원 (은빛 · 차분하게) */
     .hfa { position: relative; margin: 22px 0 0; border-radius: 16px; padding: 18px 22px 20px; background: linear-gradient(180deg, rgba(150,185,225,.075), rgba(150,185,225,.02)); border: 1px solid rgba(170,200,235,.22); overflow: hidden; }
     .hfa::before { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 80% at 15% 0%, rgba(190,220,255,.08), transparent 70%); pointer-events: none; }
@@ -4259,6 +4256,7 @@ function switchPage(id, btn, keepMode) {
   document.querySelectorAll('.main, .layout-main').forEach(el => { if (el.scrollTop) el.scrollTop = 0; });
   setTimeout(renderMembers, 50);
   setTimeout(carLayout, 30);
+  if (id === 'rank') setTimeout(fitRankTable, 60);
   if (id === 'assign') setTimeout(() => typeof paintRuleBadges === 'function' && paintRuleBadges(), 80);
   if (typeof logVisit === 'function' && PAGE_NAME[id]) logVisit(PAGE_NAME[id]);
   if (id === 'stats' && typeof initStatsView === 'function') initStatsView();
@@ -6713,6 +6711,17 @@ let _njWAll = false;
 const topPctOf = (rank, n) => Math.max(1, Math.round(rank / Math.max(1, n) * 100));
 // 모바일 순위 카드: 기본은 요약 한 줄 · 누르면 펼침
 function rkToggle(tr, e) { if (window.innerWidth > 760 || (e && e.target.closest('a,button'))) return; tr.classList.toggle('open'); }
+// 순위 표: PC에서 가로 스크롤이 생기면 fit1(간격 줄임) → fit2(보조 열 숨김) → fit3(모스트 숨김) → fit4(판수·KDA 숨김) 차례로
+function fitRankTable() {
+  document.querySelectorAll('.rk-wrap').forEach(w => {
+    w.classList.remove('fit1', 'fit2', 'fit3', 'fit4');
+    if (window.innerWidth <= 760 || !w.clientWidth || w.querySelector('.ct-table')) return;          // 모바일은 카드형, 숨은 화면은 건너뜀
+    for (let k = 1; k <= 4 && w.scrollWidth > w.clientWidth + 1; k++) w.classList.add('fit' + k);
+  });
+}
+let _fitT = 0;
+window.addEventListener('resize', () => { clearTimeout(_fitT); _fitT = setTimeout(fitRankTable, 120); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitRankTable);
 function renderRank() {
   const box = document.getElementById('recRank');
   const sortBox = document.getElementById('rkSort');
@@ -6774,7 +6783,7 @@ function renderRank() {
   box.innerHTML = `${noteHtml}
   ${NJ_ON ? `<div class="rk-hint"><span class="rk-hint-i">👆</span><span><b>순위 점수</b>를 누르면 <em>8가지 능력 점수</em>, <b>주 라인</b>을 누르면 <em>라인별 점수</em>를 볼 수 있어요</span></div>` : ''}
   <div class="rk-wrap"><table class="rk-table">
-    <tr><th>#</th><th class="l">플레이어</th><th title="위 설명 참고">${NJ_ON ? '순위 점수<span class="th-tap">👆 클릭</span>' : '종합 점수'}</th><th>판수</th><th>승률</th><th>평균 K / D / A</th>${recMode === 'aram' ? '' : `<th class="rk-opt">${lane === 'SPT' ? '분당 시야' : '분당 CS'}</th>`}${showVis ? `<th class="rk-opt">판당 시야</th><th>${NJ_ON ? '강점' : '판당 제어와드'}</th>` : ''}<th class="rk-opt">MVP·ACE</th>${showPos ? '<th>주 라인<span class="th-tap">👆 클릭</span></th>' : ''}<th class="l">모스트 챔피언</th></tr>
+    <tr><th>#</th><th class="l">플레이어</th><th title="위 설명 참고">${NJ_ON ? '순위 점수<span class="th-tap">👆 클릭</span>' : '종합 점수'}</th><th class="rk-c-g">판수</th><th>승률</th><th class="rk-c-kda">평균 K / D / A</th>${recMode === 'aram' ? '' : `<th class="rk-opt">${lane === 'SPT' ? '분당 시야' : '분당 CS'}</th>`}${showVis ? `<th class="rk-opt">판당 시야</th><th>${NJ_ON ? '강점' : '판당 제어와드'}</th>` : ''}<th class="rk-opt">MVP·ACE</th>${showPos ? '<th>주 라인<span class="th-tap">👆 클릭</span></th>' : ''}<th class="l">모스트 챔피언</th></tr>
     ${rows.map((r, ri) => {
       const wrp = Math.round(r.wr * 100);
       const outHead = r.out && (ri === 0 || !rows[ri - 1].out)
@@ -6809,6 +6818,7 @@ function renderRank() {
     c.classList.add('sk'); if (c.tagName === 'TH') c.innerHTML += ` <i class="sk-ar">${asc ? '▲' : '▼'}</i>`;
     if (sc !== 2) tr.insertBefore(c, tr.children[2]);   // 플레이어 이름 바로 뒤로
   });
+  fitRankTable();
 }
 
 
