@@ -4914,7 +4914,7 @@ function copyAsText() {
     ...rows.map(r => build(r.label, r.blue, r.red))
   ];
 
-  const text = '⚔️ 의P.GG · 내전 팀 배정\n\n' + lines.join('\n');
+  const text = lines.join('\n');
   navigator.clipboard.writeText(text).then(() => {
     const btn = document.getElementById('btnCopyTxt');
     btn.classList.add('copied');
