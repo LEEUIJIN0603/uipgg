@@ -2690,6 +2690,12 @@
       .hfa-row .hfa-fr .hof-eng .g { font-size: .5rem; letter-spacing: 1px; white-space: nowrap; } .hfa-row .hfa-fr.later .hof-eng small, .hfa-row .hfa-fr.later .hof-eng .g { display: none; } .hfa-row .hfa-fr.later .hof-eng b { margin: 0; }
       .hfa-row .hfa-fr.later .hof-eng b { font-size: .58rem; letter-spacing: 2px; white-space: nowrap; } .hfa-row .hfa-fr.next .hof-eng b { font-size: .85rem; white-space: nowrap; } .hfa-row .hfa-fr.next .hof-eng small { font-size: .5rem; white-space: nowrap; } }
     @media (max-width: 760px) { .hfa { padding: 14px; } .hfa-b { grid-template-columns: 1fr; } .hfa-frs { max-width: 260px; margin: 0 auto; width: 100%; } .hfa-h { justify-content: center; text-align: center; } .hfa-h .lat { text-align: center; } }
+    /* 라인 등급: 테두리 동그라미 */
+    .gl { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: .14em 3px 0; box-sizing: border-box; border-radius: 999px; border: 1.5px solid; background: transparent; font: 800 .62rem/1 Arial, 'Helvetica Neue', sans-serif; letter-spacing: -.5px; vertical-align: middle; flex-shrink: 0; }
+    .gl-SS { color: #ffd36a; border-color: #ffd36a; box-shadow: 0 0 6px rgba(255,200,90,.5); } .gl-S { color: #f0c96a; border-color: #d9a63e; }
+    .gl-A { color: #b9a2ff; border-color: #8a6ee0; } .gl-B { color: #8cc6f5; border-color: #4f93d0; }
+    .gl-C { color: #93d0a8; border-color: #5a9e72; } .gl-D { color: #8c97a7; border-color: #5d6779; }
+    .smkB em .gl { margin-left: 4px; position: relative; top: -2px; }
     .dh-acts { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
     .dh-acts .dh-dc, .dh-acts .dh-kt { margin-left: 0; }
     @media (max-width: 760px) { .day-head { flex-wrap: wrap; } .dh-acts { flex-basis: 100%; justify-content: flex-end; margin-top: 6px; } }
@@ -3381,7 +3387,7 @@
     <div class="side-nav-title">MENU</div>
     <button class="nav-btn active" onclick="switchPage('dash',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1.5"/><rect width="7" height="5" x="14" y="3" rx="1.5"/><rect width="7" height="9" x="14" y="12" rx="1.5"/><rect width="7" height="5" x="3" y="16" rx="1.5"/></svg></span>대시보드</button>
     <button class="nav-btn" onclick="switchPage('record',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span>전적</button>
-    <button class="nav-btn nav-new" onclick="switchPage('rank',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>순위<i class="new-badge upd">UPDATE</i></button>
+    <button class="nav-btn" onclick="switchPage('rank',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>순위</button>
     <button class="nav-btn" onclick="switchPage('summoner',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span>소환사 정보</button>
     <button class="nav-btn nav-new" onclick="switchPage('tier',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h11"/><path d="M4 18h6"/><circle cx="19" cy="15" r="2.5"/><path d="M19 17.5V21"/></svg></span>챔프 티어</button>
     <button class="nav-btn nav-hall" onclick="switchPage('hall',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M4 18h16"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 3 3 8.5V11h18V8.5z"/></svg></span><span class="nav-hall-t">명예의 전당</span></button>
@@ -3883,6 +3889,11 @@
 const IS_ADMIN = new URLSearchParams(location.search).has('admin');
 // 화면에 보이는 점수: 평균 70 · 간격 2배 (계산·순위·팀 배정은 그대로 50 기준)
 const SC_AVG = 70, dSc = x => Math.max(0, Math.min(100, SC_AVG + (x - 50) * 2)), dAx = p => 40 + p * 60;   // 능력 항목: 상위 0~100% → 40~100점
+// 라인 등급 (라인별 점수에만): 보이는 점수(평균 70) 기준 · SS 85↑ · S 80↑ · A 74↑ · B 68↑ · C 60↑ · D
+const GRADES = [[85, 'SS'], [80, 'S'], [74, 'A'], [68, 'B'], [60, 'C'], [-1, 'D']];
+const gradeOf = x => GRADES.find(([c]) => dSc(x) >= c)[1];
+const GRADE_TIP = 'SS 85↑ · S 80↑ · A 74↑ · B 68↑ · C 60↑ · D';
+const laneGradeHtml = x => { const g = gradeOf(x); return `<span class="gl gl-${g}" title="라인 ${g}등급 · ${GRADE_TIP}">${g}</span>`; };
 const NJ_ON = true;   // 의P 스코어(8가지 능력 + 승률, 평균 50) 순위 · 팀 배정 · 공지 — 모두에게 적용
 document.documentElement.classList.toggle('admin', IS_ADMIN);
 const ROLES = ['TOP','JGL','MID','BOT','SPT'];
@@ -6156,7 +6167,7 @@ function smRankBlock(nm) {
     return `<div class="smk"><div class="smk-h"><span>순위 점수</span><b>${dSc(r.score).toFixed(1)}</b><span>평균 70</span><em>${rk >= 0 ? `${rk < 3 ? ['🥇', '🥈', '🥉'][rk] + ' ' : ''}${rk + 1}위` : `순위 외 · ${r.g}/${RANK_MIN}판`}</em></div>
       <div class="smk-axw" onclick="event.stopPropagation();openNjAx(${pi})" title="눌러서 항목별 점수 보기"><div class="smk-ax">${NJ_AXES.map(a => { const x = val(a); return `<i class="${best && a === best[0] ? 'best' : ''}" style="height:${x == null ? 2 : Math.max(3, Math.round(x * 30))}px"></i>`; }).join('')}</div>
         <div class="smk-al">${NJ_AXES.map(a => `<span>${a.slice(0, 2)}</span>`).join('')}</div></div>
-      <div class="smkB" onclick="event.stopPropagation();openLaneScores(${pi})" title="눌러서 라인별 점수 보기">${L5.map(l => { const n = (r.pos || {})[l] || 0, v = ls[l]; return `<div class="${l === main ? 'main' : ''}${n ? '' : ' none'}"><b>${POS_KO[l]}</b><em>${v ? dSc(v.score).toFixed(1) : '-'}</em><small>${n}판 · ${Math.round(n / Math.max(1, tot) * 100)}%</small></div>`; }).join('')}</div></div>`;
+      <div class="smkB" onclick="event.stopPropagation();openLaneScores(${pi})" title="눌러서 라인별 점수 보기">${L5.map(l => { const n = (r.pos || {})[l] || 0, v = ls[l]; return `<div class="${l === main ? 'main' : ''}${n ? '' : ' none'}"><b>${POS_KO[l]}</b><em>${v ? dSc(v.score).toFixed(1) + laneGradeHtml(v.score) : '-'}</em><small>${n}판 · ${Math.round(n / Math.max(1, tot) * 100)}%</small></div>`; }).join('')}</div></div>`;
   }
 }
 function showStreakHist(i) {
@@ -6698,11 +6709,11 @@ function openLaneScores(i) {
     <div class="njp-list">${lanes.map(x => { if (!x.n) return `<div class="njp-row ln none"><div class="njp-t">${ICONS[x.L] ? `<img class="ln-ico" src="${ICONS[x.L]}" alt="" onerror="this.remove()">` : ''}<b>${POS_KO[x.L]}</b><span class="njp-sc">기록 없음</span></div><div class="njp-bar"><u></u></div><p>아직 이 라인으로 뛴 판이 없어요</p></div>`;
       const isMain = main && main[0] === x.L, few = x.n < 2;
       return `<div class="njp-row ln${isMain ? ' best' : ''}${few ? ' few' : ''}"><div class="njp-t">${ICONS[x.L] ? `<img class="ln-ico" src="${ICONS[x.L]}" alt="" onerror="this.remove()">` : ''}<b>${POS_KO[x.L]}</b>${isMain ? '<i>주 라인</i>' : ''}
-        <span class="njp-sc">${x.sc == null ? '기록 없음' : `<em>${dSc(x.sc).toFixed(1)}</em>점`}</span></div>
+        <span class="njp-sc">${x.sc == null ? '기록 없음' : `${laneGradeHtml(x.sc)} <em>${dSc(x.sc).toFixed(1)}</em>점`}</span></div>
         <div class="njp-bar"><i style="width:${x.sc == null ? 0 : dSc(x.sc)}%;background:${isMain ? '#f0c96a' : '#7f8ea3'}"></i><u></u></div>
         <p class="ln-meta"><b class="ln-share">${x.n}판 <small>전체의 ${Math.round(x.n / Math.max(1, totN) * 100)}%</small></b>${x.rec ? `<span class="ln-wr">${x.rec.w}승 ${x.rec.g - x.rec.w}패 · <b>승률 ${Math.round(x.rec.w / x.rec.g * 100)}%</b></span>` : ''}</p>${few ? '<p class="ln-few">1판이라 주 라인 후보에서 빠져요</p>' : ''}
        </div>`; }).join('')}</div>
-    <div class="njp-f">라인 점수 = <b>그 라인 플레이 90% + 그 라인 승률 10%</b><br>주 라인은 <b>2판 이상</b> 뛴 라인 중 점수가 가장 높은 라인이에요 · 세로 선이 평균 70점</div></div>`;
+    <div class="njp-f">라인 점수 = <b>그 라인 플레이 90% + 그 라인 승률 10%</b><br>주 라인은 <b>2판 이상</b> 뛴 라인 중 점수가 가장 높은 라인이에요 · 세로 선이 평균 70점<br>라인 등급 ${GRADES.map(([c, g]) => `<span class="gl gl-${g}">${g}</span> ${c < 0 ? '60 미만' : c + '↑'}`).join(' ')}</div></div>`;
   el.classList.add('open');
   layerOpen('njLn', () => closeLaneScores(true));
 }
