@@ -1294,6 +1294,13 @@
     .hp-box { position: relative; width: min(520px, 100%); max-height: 80vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px 20px 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
     .hp-close { position: absolute; top: 12px; right: 12px; background: none; border: none; color: var(--muted); font-size: 1rem; cursor: pointer; }
     .hp-close:hover { color: var(--text); }
+    /* 창 안을 내려도 ✕는 항상 오른쪽 위에 (스크롤 따라 고정) */
+    .hp-box > .hp-close { position: sticky; top: 0; float: right; z-index: 6; width: 30px; height: 30px; margin: -8px -8px -22px 8px; display: grid; place-items: center; border-radius: 50%; background: rgba(18,26,40,.92); border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+    .hp-box > .hp-close:hover { border-color: rgba(240,201,106,.5); }
+    /* 창 스크롤바: 얇고 차분하게 (금색 손잡이) */
+    .hp-box { scrollbar-width: thin; scrollbar-color: rgba(240,201,106,.35) transparent; }
+    .hp-box::-webkit-scrollbar { width: 6px; } .hp-box::-webkit-scrollbar-track { background: transparent; margin: 12px 0; }
+    .hp-box::-webkit-scrollbar-thumb { background: rgba(240,201,106,.3); border-radius: 3px; } .hp-box::-webkit-scrollbar-thumb:hover { background: rgba(240,201,106,.55); }
     .hp-title { font-weight: 700; font-size: 1.1rem; color: var(--text-bright); }
     .hp-title small { color: var(--muted); font-weight: 400; font-size: .75rem; margin-left: 4px; }
     .hp-sub { font-size: .74rem; color: #a8b3c4; margin: 4px 0 14px; }
