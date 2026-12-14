@@ -1064,6 +1064,11 @@
     .hm-chip b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
     .hm-chip:hover b { color: var(--gold2); } .hm-chip i { font-style: normal; font-size: .62rem; color: #ff6b6b; font-weight: 700; flex-shrink: 0; }
     .hm-none { font-size: .72rem; color: var(--muted); }
+    /* 2연패: 혜택이 없어져서 기록만 차분하게 (연승 쪽보다 한 단계 약하게) */
+    .hot-mini.lose { background: rgba(255,255,255,.025); border: 1px solid rgba(140,160,190,.2); box-shadow: none; padding: 10px 14px; }
+    .hot-mini.lose .hm-h { background: rgba(140,160,190,.18); color: #9fb0c6; }
+    .hot-mini.lose .hm-num { color: #8193ab; text-shadow: none; } .hot-mini.lose .hm-num b { font-size: 2rem; }
+    .hot-mini.lose .hm-chip { color: #b4bfcd; } .hot-mini.lose .hm-chip .ch-box { width: 22px !important; height: 22px !important; opacity: .85; }
     .hot-expired { margin-top: 10px; font-size: .74rem; color: #b9b2c8; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
     .hot-expired b { color: #d8d0e8; } .hot-expired s { color: #ffb36b; } .hot-expired small { color: var(--muted); font-size: .66rem; }
     @media (max-width: 760px) { .hot-minis { grid-template-columns: 1fr; } }
@@ -1511,6 +1516,11 @@
     .hcl .hc-n { display: flex; flex-direction: column; }
     .hcl.two { gap: 10px; margin: 2px -8px 0; padding: 7px 8px; border-radius: 8px; border-top: none; }
     .hc.win .hcl.two { background: linear-gradient(90deg, rgba(255,120,40,.09), transparent 75%); } .hc.lose .hcl.two { background: linear-gradient(90deg, rgba(90,130,210,.09), transparent 75%); }
+    /* 2연패: 혜택이 없어져서 기록만 차분하게 */
+    .hc.lose .hcl.two { background: none; padding-top: 5px; padding-bottom: 5px; }
+    .hc.lose .hcl.two .hc-v { font-size: .95rem; color: #7f8ea6; }
+    .hc.lose .hcl.two .hc2 .ch-box { width: 20px !important; height: 20px !important; opacity: .75; }
+    .hc.lose .hcl.two .hc2 b { font-size: .7rem; color: #9aa6b8; }
     .hcl + .hcl.two { margin-top: 4px; } .hc-two-h { flex-shrink: 0; font-size: .66rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; border: 1px solid currentColor; opacity: .85; }
     .hc-list.win .hc-two-h { color: #ffb36b; } .hc-list.lose .hc-two-h { color: #8fc7ff; }
     .hc-two { flex: 1 1 100%; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px 12px; }   /* 이름 길이만큼 차지 · 넘치면 다음 줄로 */
@@ -3386,7 +3396,7 @@
 <div class="layout-main">
   <button class="rule-bar" onclick="openRules()">
     <span class="rb-ico">📜</span>
-    <span class="rb-t"><b>내전 룰</b><small>협곡 3판 + 증바람 1판 · 팀 배정 후 한 라인 변경 가능 · 2연패부터 혜택, 5연승부터 페널티</small></span>
+    <span class="rb-t"><b>내전 룰</b><small>협곡 3판 + 증바람 1판 · 팀 배정 후 한 라인 변경 가능 · 3연패부터 혜택, 5연승부터 페널티</small></span>
     <span class="rb-go">룰 보기 ›</span>
   </button>
   <div class="tabs">
@@ -3461,7 +3471,7 @@
 <div class="assign-side">
 <button class="rule-side" id="ruleSide" onclick="openRules()">
   <span class="rs-ico">📜</span>
-  <span class="rs-t"><b>내전 룰</b><small><i class="l">2연패</i> 혜택 · <i class="w">5연승</i> 페널티</small></span>
+  <span class="rs-t"><b>내전 룰</b><small><i class="l">3연패</i> 혜택 · <i class="w">5연승</i> 페널티</small></span>
   <span class="rs-go">보기 ›</span>
 </button>
 <div class="member-panel">
@@ -3643,7 +3653,6 @@
       <div class="rule-common"><b>공통</b><span>이겨도 져도 <em>협곡 3판 + 증바람 1판</em></span><span>팀 배정 후 <em>한 라인 변경 가능</em></span></div>
       <div class="rule-cols">
         <div class="rule-col lose"><div class="rule-ch">🧊 연패 혜택</div>
-          <div class="rule-st"><b>2연패</b><span>제외 포지션 1개 선택</span></div>
           <div class="rule-st"><b>3연패</b><span>원하는 포지션 2개 선택</span></div>
           <div class="rule-st"><b>4연패</b><span>랜덤 팀 3개 중 원하는 팀으로</span></div>
           <div class="rule-st"><b>5연패</b><span>본인 포함 순위 최상위 인원으로 팀</span></div>
@@ -4070,8 +4079,8 @@ function streakRuleOf(name) {
     _ruleCache = { key, map };
   }
   const st = _ruleCache.map[k]; if (!st) return null;
-  if (st.kind === 'lose' && st.n >= 2) {
-    const t = st.n >= 6 ? '💀 불명예회원 · 최상위 인원으로 팀' : st.n === 5 ? '최상위 인원으로 팀' : st.n === 4 ? '랜덤 팀 3개 중 선택' : st.n === 3 ? '원하는 포지션 2개' : '제외 포지션 1개';
+  if (st.kind === 'lose' && st.n >= 3) {   // 2연패 혜택은 없어졌어요 (3연패부터)
+    const t = st.n >= 6 ? '💀 불명예회원 · 최상위 인원으로 팀' : st.n === 5 ? '최상위 인원으로 팀' : st.n === 4 ? '랜덤 팀 3개 중 선택' : '원하는 포지션 2개';
     return { cls: 'lose', n: st.n, ico: '🧊', label: st.n + '연패', rule: t };
   }
   if (st.kind === 'win' && st.n >= 3) return { cls: 'win', n: st.n, ico: '🔥', label: st.n + '연승', rule: st.n >= 6 ? '🏆 명예회원 · 최하위 인원으로 팀' : st.n === 5 ? '최하위 인원으로 팀' : '' };
