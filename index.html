@@ -3006,6 +3006,7 @@
     .ability-meta:has(.stk) .ability-hint { display: none; }
     .stk { display: inline-flex; align-items: center; gap: 2px; font-size: .7rem; font-weight: 800; line-height: 1; white-space: nowrap; cursor: help; }
     .stk.lose { color: #8fc7ff; } .stk.win { color: #ffb35c; }
+    .stk.lose2 { font-size: .6rem; font-weight: 600; color: #7c8796; filter: grayscale(1); opacity: .85; }
     @media (max-width: 760px) { #randGrid .rp-row .rp-no { flex-basis: 112px; width: 112px; } .stk { font-size: .64rem; } }
     .rule-hint { color: #f0c96a; }
     @media (max-width: 760px) { .rule-cols { grid-template-columns: 1fr; } .rule-bar { padding: 10px 12px; gap: 10px; } .rb-t small { font-size: .66rem; } .rb-go { padding: 4px 9px; font-size: .7rem; } }
@@ -4098,6 +4099,7 @@ function streakRuleOf(name) {
     const t = st.n >= 6 ? '💀 불명예회원 · 최상위 인원으로 팀' : st.n === 5 ? '최상위 인원으로 팀' : st.n === 4 ? '랜덤 팀 3개 중 선택' : '원하는 포지션 2개';
     return { cls: 'lose', n: st.n, ico: '🧊', label: st.n + '연패', rule: t };
   }
+  if (st.kind === 'lose' && st.n === 2) return { cls: 'lose2', n: 2, ico: '', label: '2연패', rule: '혜택은 없어요 · 한 번 더 지면 3연패 혜택' };   // 미리 알림만 (작게 · 흑백)
   if (st.kind === 'win' && st.n >= 3) return { cls: 'win', n: st.n, ico: '🔥', label: st.n + '연승', rule: st.n >= 6 ? '🏆 명예회원 · 최하위 인원으로 팀' : st.n === 5 ? '최하위 인원으로 팀' : '' };
   return null;
 }
@@ -4109,7 +4111,7 @@ function paintRuleBadges() {
     const r = streakRuleOf(inp.value.trim());
     if (!r) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('span'); holder.appendChild(b); }
-    b.className = 'stk ' + r.cls; b.textContent = r.ico + ' ' + r.label;
+    b.className = 'stk ' + r.cls; b.textContent = (r.ico ? r.ico + ' ' : '') + r.label;
     b.title = r.label + (r.rule ? ' · ' + r.rule : '') + ' · 📜 내전 룰에서 전체 보기';
   });
 }
