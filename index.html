@@ -2937,11 +2937,19 @@
     /* 순위 외 (6판 이하) */
     .rk-out-h td { text-align: left !important; padding: 14px 16px 8px !important; font-size: .78rem; font-weight: 800; color: #8d99ae; background: transparent !important; border-top: 2px dashed #2c3a52 !important; }
     .rk-out-h td small { font-weight: 500; margin-left: 6px; color: #6f7d93; }
-    .rk-table tr.rk-out td { opacity: .62; }
+    .rk-table tr.rk-out td { opacity: .45; }
+    /* 순위 외: 점수가 정해진 게 아니라서 판수 · 승률만 (나머지는 비워 둠) */
+    .rk-table tr.rk-out td.rk-opt, .rk-table tr.rk-out td.rk-str, .rk-table tr.rk-out td.rk-pos, .rk-table tr.rk-out td.rk-c-most { visibility: hidden; pointer-events: none; }
+    .rk-table tr.rk-out td.rk-name b { color: #9aa6b8; font-weight: 600; }
+    .rk-table tr.rk-out .rk-nm-most { display: none !important; }
+    .rk-table tr.rk-out .rk-sum > span:not(.rs-wl) { display: none !important; }
+    .rk-pend { font-size: .68rem; color: #6f7d93; }
+    .rk-table tr.rk-out { cursor: default; }
     @media (max-width: 760px) {
       .rk-table tr.rk-out-h { display: block; background: none !important; border: none !important; padding: 10px 2px 0 !important; }
       .rk-table tr.rk-out-h td { display: block; border-top: 2px dashed #2c3a52 !important; padding: 12px 2px 0 !important; }
-      .rk-table tr.rk-out { opacity: .7; } .rk-table tr.rk-out td { opacity: 1; }
+      .rk-table tr.rk-out { opacity: .55; } .rk-table tr.rk-out td { opacity: 1; }
+      .rk-table tr.rk-out td.rk-blank, .rk-table tr.rk-out td.rk-opt, .rk-table tr.rk-out td.rk-str, .rk-table tr.rk-out td.rk-pos, .rk-table tr.rk-out td.rk-c-most { display: none !important; }
     }
 
     /* 명예의 전당 메뉴: 은은한 금빛 (다른 메뉴와 너무 차이 나지 않게) */
@@ -3377,7 +3385,7 @@
     <button class="nav-btn" onclick="switchPage('summoner',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span>소환사 정보</button>
     <button class="nav-btn nav-new" onclick="switchPage('tier',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h11"/><path d="M4 18h6"/><circle cx="19" cy="15" r="2.5"/><path d="M19 17.5V21"/></svg></span>챔프 티어</button>
     <button class="nav-btn nav-hall" onclick="switchPage('hall',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M4 18h16"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 3 3 8.5V11h18V8.5z"/></svg></span><span class="nav-hall-t">명예의 전당</span></button>
-    <button class="nav-btn nav-new" onclick="switchPage('cup',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h4v4H3z"/><path d="M3 15h4v4H3z"/><path d="M7 7h3v10H7"/><path d="M10 12h4"/><path d="M14 9h7v6h-7z"/></svg></span>증바람 대회<i class="new-badge soon">SOON</i></button>
+    <!-- 증바람 대회 메뉴는 숨김 (페이지는 남겨 둠) -->
     <div class="nav-sep" aria-hidden="true"></div>
     <button class="nav-btn" onclick="switchPage('assign',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg></span>팀 배정</button>
     <button class="nav-btn adm-only" onclick="switchPage('stats',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg></span>접속통계</button>
@@ -6820,12 +6828,12 @@ function renderRank() {
       return `${outHead}<tr class="rk-row${r.out ? ' rk-out' : ''}" onclick="rkToggle(this, event)">
         <td><span class="rk-no${!r.out && r.rank <= 3 ? ' top' + r.rank : ''}">${r.out ? '–' : NJ_ON && r.rank <= 3 ? `<i class="rk-medal" title="${r.rank}위">${['', '🥇', '🥈', '🥉'][r.rank]}</i>` : r.rank}</span></td>
         <td class="rk-name"><span class="rk-nm-l"><b>${escapeHtml(r.name)}</b><span class="rk-nm-most">${most.map(([c, v]) => champIcon(v.m, c, 'sm')).join('')}</span></span><small>#${escapeHtml(r.tag)}</small></td>
-        <td class="rk-c-score">${NJ_ON ? njScoreCell(r) : `<div class="rk-score"><b>${r.score.toFixed(1)}</b><div class="bar"><i style="width:${Math.round(r.score)}%"></i></div></div>`}</td>
+        ${r.out ? '<td class="rk-c-score rk-blank"><span class="rk-pend">점수 집계 전</span></td>' : `<td class="rk-c-score">${NJ_ON ? njScoreCell(r) : `<div class="rk-score"><b>${r.score.toFixed(1)}</b><div class="bar"><i style="width:${Math.round(r.score)}%"></i></div></div>`}</td>`}
         <td class="rk-c-g" data-l="판수">${r.g}</td>
         <td class="rk-c-wr" data-l="승률"><div class="wr"><div class="wr-bar"><div class="w" style="width:${wrp}%">${r.w ? r.w + '승' : ''}</div><div class="l">${r.g - r.w ? (r.g - r.w) + '패' : ''}</div></div>
           <span class="wr-pct${wrp >= 60 ? ' hi' : wrp < 40 ? ' lo' : ''}">${wrp}%</span><span class="wr-g">${r.g}판</span></div></td>
-        <td class="kda rk-c-kda" data-l="평균 K/D/A">${(r.k / r.g).toFixed(1)} / <span class="dd">${(r.d / r.g).toFixed(1)}</span> / ${(r.a / r.g).toFixed(1)}
-          <span class="kda-r${r.kda >= 4 ? ' hi' : ''}">${r.d ? r.kda.toFixed(2) + ':1' : 'Perfect'}</span></td>
+        ${r.out ? '<td class="kda rk-c-kda rk-blank"></td>' : `<td class="kda rk-c-kda" data-l="평균 K/D/A">${(r.k / r.g).toFixed(1)} / <span class="dd">${(r.d / r.g).toFixed(1)}</span> / ${(r.a / r.g).toFixed(1)}
+          <span class="kda-r${r.kda >= 4 ? ' hi' : ''}">${r.d ? r.kda.toFixed(2) + ':1' : 'Perfect'}</span></td>`}
         ${recMode === 'aram' ? '' : `<td class="rk-opt" data-l="${lane === 'SPT' ? '분당 시야' : '분당 CS'}">${lane === 'SPT' ? r.f.vpm.toFixed(2) : r.f.cspm.toFixed(1)}</td>`}
         ${showVis ? `<td class="rk-opt" data-l="판당 시야">${(r.vis / r.g).toFixed(1)}</td>
         ${NJ_ON ? `<td data-l="강점" class="rk-str">${njStrength(r)}</td>` : `<td data-l="판당 제어와드">${(r.cw / r.g).toFixed(2)}</td>`}` : ''}
