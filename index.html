@@ -2675,6 +2675,12 @@
     .hfa-ch .hch-pips { gap: 3px; } .hfa-ch .hch-pips i { width: 12px; height: 7px; }
     .hfa-ch .hch-pips i.on { background: linear-gradient(90deg, #d8e8f8, #8fb2d6); box-shadow: 0 0 5px rgba(160,200,240,.45); }
     .hfa-ch .hch-n small, .hfa-ch .hch-e { color: #7f90a4; }
+    /* 대시보드 협곡: 액자 하나 + 옆에 명예회원 도전 중 (칼바람 칸과 같은 배치) */
+    .dmem.side .hof { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); grid-template-areas: 'tt tt' 'row ch'; column-gap: 26px; align-items: center; }
+    .dmem.side .hof-tt { grid-area: tt; } .dmem.side .hof-row { grid-area: row; position: relative; z-index: 1; }
+    .dmem.side .hof-fx.next { width: 100% !important; max-width: none; }
+    .dmem.side .hch { grid-area: ch; margin: 0; max-width: none; }
+    @media (max-width: 760px) { .dmem.side .hof { grid-template-columns: 1fr; grid-template-areas: 'tt' 'row' 'ch'; row-gap: 14px; } .dmem.side .hof-fx.next { width: 78% !important; } }
     .dmem-a .hfa { margin: 0; }
     .hfa.dash { margin: 0; padding: 16px 20px 18px; } .hfa.dash .hfa-h { justify-content: center; text-align: center; margin-bottom: 6px; } .hfa.dash .hfa-h .lat { text-align: center; }
     .hfa-row { position: relative; display: flex; justify-content: center; align-items: center; gap: 14px; }
@@ -3188,6 +3194,12 @@
     .hch.l .hch-pips i.on { background: linear-gradient(90deg, #e06a7c, #a8283c); box-shadow: 0 0 6px rgba(220,80,100,.5); }
     .hch-n { text-align: right; font-size: .7rem; color: #b9b0a0; } .hch-n em { font-style: normal; font-family: 'Rajdhani', sans-serif; font-size: 1.15rem; font-weight: 800; color: #fff; margin-right: 2px; }
     .hch-n small { display: block; font-size: .6rem; color: #8a8270; }
+    .hch-nm { display: flex; flex-direction: column; min-width: 0; } .hch-nm b { color: #fff; font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hch-exp { font-size: .6rem; color: #c9b27a; } .hch-exp.soon { color: #ff9f6a; font-weight: 700; }
+    .hch-many { display: flex; flex-wrap: wrap; gap: 6px 14px; min-width: 0; }
+    .hch-many span { display: flex; align-items: center; gap: 6px; min-width: 0; } .hch-many b { color: #e9e2d2; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+    .hch-many .ch-box { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+
     .hch-e { font-size: .74rem; color: #9a8f7a; padding: 8px 4px 2px; }
     @media (max-width: 760px) { .hof-top.single .hof-fx { width: 78% !important; } .hch-r { grid-template-columns: minmax(0, 1fr) 70px; } .hch-pips { grid-column: 1 / -1; order: 3; } .hch-pips i { flex: 1; } }
     .hof-top.stack { display: flex !important; flex-direction: column; gap: 18px; grid-template-columns: none !important; }
@@ -7559,15 +7571,7 @@ function _renderHall(box) {
     + careerPlaque('🛡️', '누적 ACE', 'aceK', v => `${Math.floor(v / 1e6)}<span class="u">회</span>`, x => `${x.g}판 ${x.g - x.w}패 중 ACE`, n0 + 5);
   // ── 지금 도전 중 (현재 연승 · 연패) ──
   const st = calcStreaks();
-  const chal = kind => {
-    const win = kind === 'w', L = st.filter(x => x.kind === (win ? 'win' : 'lose') && x.n >= 2).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 6);
-    const M = MEMBER_MIN;
-    const row = x => `<div class="hch-r"><div class="hch-who">${x.last ? champIcon(x.last.m, x.last.p.champ) : ''}<b>${escapeHtml(x.name)}</b></div>
-      <div class="hch-pips">${Array.from({ length: M }, (_, i) => `<i class="${i < x.n ? 'on' : ''}"></i>`).join('')}</div>
-      <div class="hch-n"><em>${x.n}</em>${win ? '연승' : '연패'}<small>${x.n >= M ? '달성!' : `${M - x.n}일 남음`}</small></div></div>`;
-    return `<div class="hch ${win ? 'w' : 'l'}"><div class="hch-h">${win ? '🔥 명예회원 도전 중' : '🧊 불명예회원 위기'}<small>내전 날짜 기준 · ${M}${win ? '연승' : '연패'}이면 액자에 이름이 새겨져요</small></div>
-      ${L.length ? L.map(row).join('') : `<div class="hch-e">${win ? '지금 2연승 이상인 사람이 없어요. 오늘 이기면 도전 시작!' : '지금 2연패 이상인 사람이 없어요. 다행히도…'}</div>`}</div>`;
-  };
+  const chal = kind => memberChalHtml(kind, st);
   // ── 역대 최장 기록 (모든 길이) ──
   const longest = kind => { let b = null; st.forEach(s => { let n = 0; s.days.forEach(d => { if (d.res === kind) { n++; if (!b || n > b.n) b = { n, name: s.name }; } else if (d.res !== 'd') n = 0; }); }); return b; };
   const lw = longest('w'), ll = longest('l'), nw = new Set(streakRuns('w').map(r => r.key)).size, nl = new Set(streakRuns('l').map(r => r.key)).size;
@@ -7636,6 +7640,21 @@ function streakRuns(kind, MIN = MEMBER_MIN) {                                   
 //   한 사람은 한 자리 (처음 달성한 기록) · 지금은 1대 액자부터, 다음 사람이 생기면 옆에 이어 붙어요
 const nameW = t => [...String(t)].reduce((w, c) => w + (/[\u3131-\uD79D]/.test(c) ? 1 : .6), 0);   // 한글 1칸 · 영문/숫자 0.6칸
 const ROMAN = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ'];
+// 명예회원 도전 중 · 불명예회원 위기 목록 (명예의 전당 · 대시보드 공통)
+function memberChalHtml(kind, st = calcStreaks()) {
+  const win = kind === 'w', U = win ? '연승' : '연패';
+  const all = st.filter(x => x.kind === (win ? 'win' : 'lose') && x.n >= 2).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+  const M = MEMBER_MIN;
+  const pips = n => `<div class="hch-pips">${Array.from({ length: M }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
+  const num = n => `<div class="hch-n"><em>${n}</em>${U}<small>${n >= M ? '달성!' : `${M - n}일 남음`}</small></div>`;
+  const exp = x => win && x.expiry ? `<small class="hch-exp${x.expiry.left <= 7 ? ' soon' : ''}" title="마지막 내전일로부터 ${WIN_EXPIRE_DAYS}일 동안 불참하면 연승이 사라져요">⏳ ${x.expiry.until}까지</small>` : '';
+  const row = x => `<div class="hch-r"><div class="hch-who">${x.last ? champIcon(x.last.m, x.last.p.champ) : ''}<span class="hch-nm"><b>${escapeHtml(x.name)}</b>${exp(x)}</span></div>${pips(x.n)}${num(x.n)}</div>`;
+  // 2연승은 자주 생겨서 한 줄로 모아요 (3연승부터 한 사람씩)
+  const big = win ? all.filter(x => x.n >= 3).slice(0, 6) : all.slice(0, 6), two = win ? all.filter(x => x.n === 2) : [];
+  const twoRow = two.length ? `<div class="hch-r two"><div class="hch-many">${two.map(x => `<span>${x.last ? champIcon(x.last.m, x.last.p.champ) : ''}<b>${escapeHtml(x.name)}</b></span>`).join('')}</div>${pips(2)}${num(2)}</div>` : '';
+  return `<div class="hch ${win ? 'w' : 'l'}"><div class="hch-h">${win ? '🔥 명예회원 도전 중' : '🧊 불명예회원 위기'}<small>내전 날짜 기준 · ${M}${U}이면 액자에 이름이 새겨져요</small></div>
+    ${all.length ? big.map(row).join('') + twoRow : `<div class="hch-e">${win ? '지금 2연승 이상인 사람이 없어요. 오늘 이기면 도전 시작!' : '지금 2연패 이상인 사람이 없어요. 다행히도…'}</div>`}</div>`;
+}
 function memberBoard(kind, slots = 0, extra = '') {   // slots: 빈 자리까지 몇 대 액자를 걸지 (대시보드 3대)
   const win = kind === 'w', unit = win ? '연승' : '연패', M = MEMBER_MIN;
   const all = streakRuns(kind);
@@ -7971,7 +7990,7 @@ function renderDashboard() {
     <div class="db-box"><div class="db-h"><b>🏆 종합 TOP 3</b><span>${NJ_ON ? '순위 점수 기준 · <em class="db-avg">평균 50점</em>' : '개인 순위 종합 점수 기준'} · ${RANK_MIN}판 이상</span></div>
       <div class="podium">${pdCard(rk[1], 2)}${pdCard(rk[0], 1)}${pdCard(rk[2], 3)}</div></div>
     <div class="db-box"><div class="db-h"><b>🌡 지금 분위기</b><span>내전 날짜 기준</span></div>
-      ${expNote}${hcRow(hot, 'win')}${hcRow(cold, 'lose')}
+      ${hcRow(cold, 'lose')}
       ${dayKing ? `<div class="hc" style="background:rgba(200,155,60,.08);border:1px solid rgba(200,155,60,.3)">${champIcon(lastMs[lastMs.length - 1], dayKing.p.champ)}<div><div class="hc-t" title="그날 승 수 → MVP 횟수 → 활약 점수(KDA·딜 비중·킬관여·시야) 순으로 비교">👑 최근 내전(${lastDay.slice(5)}) MVP</div><div class="hc-n">${escapeHtml(dayKing.p.name)}</div><div class="hc-t">${dayKing.w}승 ${dayKing.g - dayKing.w}패 · MVP ${dayKing.mvp}회 · ${dayKing.k}/${dayKing.d}/${dayKing.a}</div></div><div class="hc-v" style="color:var(--gold2)">${dayKing.w}승</div></div>` : ''}
     </div>
   </div>`;
@@ -8059,7 +8078,7 @@ function renderDashboard() {
   const augTop = Object.entries(AU).sort((a, b) => b[1].g - a[1].g || b[1].w - a[1].w).slice(0, 10);
   const row5 = augTop.length ? `<div class="db-sec"><div class="db-box"><div class="db-h"><b>✨ 인기 증강</b><span>많이 고른 순 · 고른 사람 기준 승률</span></div>
     <div class="aug-grid">${augTop.map(([a, v], i) => `<div class="dl"><span class="dl-n">${i + 1}</span>${augIcon(a, 'big')}<div class="dl-main"><b>${escapeHtml(augInfo(a).name)}</b><small>${v.w}승 ${v.g - v.w}패</small></div><div class="dl-v">${v.g}회<small>승률 ${Math.round(v.w / v.g * 100)}%</small></div></div>`).join('')}</div></div></div>` : '';
-  box.innerHTML = (recMode === 'rift' ? newsCardHtml() : '') + kpi + row2 + (recMode === 'rift' ? `<div class="db-sec dmem">${memberBoard('w', 3)}</div>` : `<div class="db-sec dmem-a">${aramMemberHtml()}</div>`) + row3 + row4 + row5;
+  box.innerHTML = (recMode === 'rift' ? newsCardHtml() : '') + kpi + (recMode === 'rift' ? `<div class="db-sec dmem side">${memberBoard('w', 1, memberChalHtml('w'))}</div>` : `<div class="db-sec dmem-a">${aramMemberHtml()}</div>`) + row2 + row3 + row4 + row5;
   hofInit();
   initCarousel();
   setTimeout(maybeDeliverNews, 700);
