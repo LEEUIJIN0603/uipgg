@@ -4034,6 +4034,7 @@ function clickMember(name, itemEl) {
   const emptyInput = inputs.find(i => !i.value.trim());
   if (!emptyInput) return; // 빈 칸 없음
   emptyInput.value = name;
+  memberChecked.add(name);                                     // 눌러서 넣은 사람은 체크까지 (랜덤 채우기에 포함)
   emptyInput.dispatchEvent(new Event('input'));
   renderMembers(); // used 상태 갱신
 }
