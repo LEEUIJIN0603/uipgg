@@ -2063,6 +2063,7 @@
     .rel-v em { font-style: normal; font-weight: 700; margin-left: 3px; }
     .rel-v.good em { color: #5fb6ff; } .rel-v.bad em { color: #ff6b6b; } .rel-v.lane em { color: var(--gold2); }
     .rel-none { font-size: .7rem; color: var(--muted); padding: 4px 0; }
+    .hp-row[onclick] { cursor: pointer; transition: background .15s; } .hp-row[onclick]:hover { background: rgba(240,201,106,.07); }
     .hp-list-h { font-size: .78rem; font-weight: 700; color: var(--gold); margin: 4px 0 4px; }
     @media (max-width: 520px) { .rel-grid { grid-template-columns: 1fr; } }
 
@@ -6193,7 +6194,7 @@ function showStreakHist(i) {
   pop.querySelector('.hp-rel').innerHTML = relationsHtml(s.key);
   const HP_SHOW = 5;                                             // 최근 5번만 보여주고 나머지는 '더보기'로
   pop.querySelector('.hp-list').innerHTML = all.map((d, di) => `
-    <div class="hp-row${di >= HP_SHOW ? ' hp-more-row' : ''}">
+    <div class="hp-row${di >= HP_SHOW ? ' hp-more-row' : ''}" onclick="hpGoDay('${d.day}')" title="눌러서 전적에서 이날 보기">
       <span class="hp-date">${dateOf(d.day).slice(5).replace('.', '/')}<small>${d.day.slice(0, 4)}${d.day.length > 10 ? ` · ${d.day.slice(11)}` : ''}</small></span>
       <span class="hp-res ${d.res}">${d.res === 'w' ? '승' : d.res === 'l' ? '패' : '무'}</span>
       ${(() => {
@@ -6207,6 +6208,8 @@ function showStreakHist(i) {
   pop.classList.add('open');
   layerOpen('hist', () => closeStreakHist(true));
 }
+// 날짜별 기록을 누르면: 창을 닫고 전적 화면의 그날로 (뒤로 가기 기록이 정리된 뒤에 이동)
+function hpGoDay(day) { closeStreakHist(); setTimeout(() => calGo(day), 150); }
 function closeStreakHist(fromBack) { document.getElementById('histPop').classList.remove('open'); if (!fromBack) layerClose('hist'); }          // '2026.11.03'
 // 연승/연패는 '내전 날짜' 기준: 그날 승이 많으면 승, 패가 많으면 패, 같으면 무승부(연승·연패 계산에서 빼요)
 // 연승 유효기간: 그 소환사의 마지막 내전일로부터 30일이 지나면 연승은 무효 (연패는 그대로)
