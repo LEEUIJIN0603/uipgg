@@ -1243,7 +1243,7 @@
     .njp-t { display: flex; align-items: baseline; gap: 6px; font-size: .8rem; } .njp-t i { font-style: normal; font-size: .6rem; font-weight: 800; color: #1a1206; background: #f0c96a; border-radius: 4px; padding: 0 5px; }
     .njp-sc { margin-left: auto; font-size: .7rem; color: #8a97a8; } .njp-sc em { font-style: normal; font-size: 1rem; font-weight: 800; color: var(--text-bright); } .njp-sc small { margin-left: 4px; }
     .njp-bar { position: relative; height: 6px; border-radius: 3px; background: #2a3546; margin: 5px 0 4px; } .njp-bar i { display: block; height: 100%; border-radius: 3px; }
-    .njp-bar u { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: #c9d3e0; opacity: .6; }
+    .njp-bar u { position: absolute; left: 70%; top: -2px; bottom: -2px; width: 1px; background: #c9d3e0; opacity: .6; }
     .njp-row p { margin: 0; font-size: .68rem; color: #8a97a8; line-height: 1.5; }
     .njp-f { font-size: .66rem; color: #8a97a8; text-align: center; margin-top: 4px; } .njp-f b { color: #b9c3d0; }
     .vb { display: flex; align-items: flex-end; gap: 3px; height: 30px; margin-top: 3px; }
@@ -3872,6 +3872,8 @@
 <script>
 // ── 관리자 모드: 주소 뒤에 ?admin 을 붙여 들어올 때만 편집 버튼이 보여요 (예: …github.io/…/?admin) ──
 const IS_ADMIN = new URLSearchParams(location.search).has('admin');
+// 화면에 보이는 점수: 평균 70 · 간격 2배 (계산·순위·팀 배정은 그대로 50 기준)
+const SC_AVG = 70, dSc = x => Math.max(0, Math.min(100, SC_AVG + (x - 50) * 2)), dAx = p => 40 + p * 60;   // 능력 항목: 상위 0~100% → 40~100점
 const NJ_ON = true;   // 의P 스코어(8가지 능력 + 승률, 평균 50) 순위 · 팀 배정 · 공지 — 모두에게 적용
 document.documentElement.classList.toggle('admin', IS_ADMIN);
 const ROLES = ['TOP','JGL','MID','BOT','SPT'];
@@ -6140,10 +6142,10 @@ function smRankBlock(nm) {
     const best = NJ_AXES.map(a => [a, val(a)]).filter(x => x[1] != null).sort((x, y) => y[1] - x[1])[0];
     const rk = rkRanked.findIndex(x => x === r), tot = Object.values(r.pos || {}).reduce((t, v) => t + v, 0);
     const L5 = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'], main = L5.filter(l => (r.pos || {})[l] >= 2 && ls[l]).sort((a, b) => ls[b].score - ls[a].score)[0];
-    return `<div class="smk"><div class="smk-h"><span>순위 점수</span><b>${r.score.toFixed(1)}</b><span>평균 50</span><em>${rk >= 0 ? `${rk < 3 ? ['🥇', '🥈', '🥉'][rk] + ' ' : ''}${rk + 1}위` : `순위 외 · ${r.g}/${RANK_MIN}판`}</em></div>
+    return `<div class="smk"><div class="smk-h"><span>순위 점수</span><b>${dSc(r.score).toFixed(1)}</b><span>평균 70</span><em>${rk >= 0 ? `${rk < 3 ? ['🥇', '🥈', '🥉'][rk] + ' ' : ''}${rk + 1}위` : `순위 외 · ${r.g}/${RANK_MIN}판`}</em></div>
       <div class="smk-axw" onclick="event.stopPropagation();openNjAx(${pi})" title="눌러서 항목별 점수 보기"><div class="smk-ax">${NJ_AXES.map(a => { const x = val(a); return `<i class="${best && a === best[0] ? 'best' : ''}" style="height:${x == null ? 2 : Math.max(3, Math.round(x * 30))}px"></i>`; }).join('')}</div>
         <div class="smk-al">${NJ_AXES.map(a => `<span>${a.slice(0, 2)}</span>`).join('')}</div></div>
-      <div class="smkB" onclick="event.stopPropagation();openLaneScores(${pi})" title="눌러서 라인별 점수 보기">${L5.map(l => { const n = (r.pos || {})[l] || 0, v = ls[l]; return `<div class="${l === main ? 'main' : ''}${n ? '' : ' none'}"><b>${POS_KO[l]}</b><em>${v ? v.score.toFixed(1) : '-'}</em><small>${n}판 · ${Math.round(n / Math.max(1, tot) * 100)}%</small></div>`; }).join('')}</div></div>`;
+      <div class="smkB" onclick="event.stopPropagation();openLaneScores(${pi})" title="눌러서 라인별 점수 보기">${L5.map(l => { const n = (r.pos || {})[l] || 0, v = ls[l]; return `<div class="${l === main ? 'main' : ''}${n ? '' : ' none'}"><b>${POS_KO[l]}</b><em>${v ? dSc(v.score).toFixed(1) : '-'}</em><small>${n}판 · ${Math.round(n / Math.max(1, tot) * 100)}%</small></div>`; }).join('')}</div></div>`;
   }
 }
 function showStreakHist(i) {
@@ -6632,7 +6634,7 @@ function njCardHtml(lane) {
   const bar = (n, c) => `<span class="njb"><i style="width:${n * 2.8}%;background:${c}"></i><em>${n}</em></span>`;
   const wrow = sty => `<tr><td class="njt-s ${sty}">${sty}</td>${NJ_AXES.map(a => `<td>${NJ_W[sty][a] ? bar(pf(NJ_W[sty][a]), NJ_COL[a]) : '<span class="njb0">-</span>'}</td>`).join('')}${all ? `<td class="njt-win">${bar(NJ_WIN * 100, '#c9d3e0')}</td>` : ''}</tr>`;
   return `<details class="nj-card"${_njOpen ? ' open' : ''} ontoggle="_njOpen=this.open">
-    <summary><span class="nj-ico">📐</span><span class="nj-sum"><b>순위는 이렇게 매겨요</b><small>순위 점수 = <em>8가지 플레이 능력</em> + <em>승률</em> · 평균 50점${lane !== 'ALL' ? ' · 이 라인으로 뛴 판만' : ''}</small></span><span class="nj-go">자세히 ▾</span></summary>
+    <summary><span class="nj-ico">📐</span><span class="nj-sum"><b>순위는 이렇게 매겨요</b><small>순위 점수 = <em>8가지 플레이 능력</em> + <em>승률</em> · 평균 70점${lane !== 'ALL' ? ' · 이 라인으로 뛴 판만' : ''}</small></span><span class="nj-go">자세히 ▾</span></summary>
     <div class="nj-body">
       <div class="nj-sec nj-wide"><h5>① 플레이 능력<small class="nj-share">순위 점수의 총 90%</small></h5>
         <p class="nj-lead">한 판마다 <b>그 판 같은 라인을 간 모든 판</b>과 비교해서 8가지를 얼마나 잘했는지 봐요. <b>이기고 지는 것은 둘째, 내 플레이만 봐요.</b></p>
@@ -6650,7 +6652,7 @@ function njCardHtml(lane) {
       <div class="nj-sec nj-wide"><h5>② 승률<small class="nj-share">순위 점수의 10%</small></h5>
         <div class="nj-panel"><p>'플레이 능력'에 이미 이기는 플레이가 반영돼 있어서, 승률은 <b>보정용으로 10%만</b> 더해요. 판수가 적으면 운이 크게 작용하니까 <b>50% 쪽으로 조금 당겨서</b> 봐요. 예) 3판 3승 → 69%로 계산 · 20판 15승 → 70%로 계산</p></div></div>
       <div class="nj-tip"><div class="nj-tip-h">💡 점수 보는 법</div>
-        <ul><li><b>평균이 50점</b>이에요. 50점보다 높으면 평균보다 잘한 거고, 60점이 넘으면 꽤 잘하는 편이에요. (100점 만점이 아니에요)</li>
+        <ul><li><b>평균이 70점</b>이에요. 70점보다 높으면 평균보다 잘한 거고, <b>80점</b>이 넘으면 꽤 잘하는 편, <b>60점</b> 아래면 아쉬운 편이에요.</li>
         <li>점수 아래 <b>막대 8개</b>는 라 · 영 · 전 · 성 · 오 · 유 · 탱 · 안 순서예요. 높을수록 같은 라인 사람들보다 잘한 거고, 테두리 있는 막대가 가장 잘하는 능력이에요.</li>
         <li><b>${RANK_MIN}판 이상</b>부터 순위에 들어가요 · 같은 점수면 같은 순위예요.</li></ul></div>
     </div></details>`;
@@ -6681,15 +6683,15 @@ function openLaneScores(i) {
   let el = document.getElementById('njLn');
   if (!el) { el = document.createElement('div'); el.id = 'njLn'; el.className = 'nj-pop'; el.onclick = e => { if (e.target === el) closeLaneScores(); }; document.body.appendChild(el); }
   el.innerHTML = `<div class="nj-pop-box"><button class="na-x" onclick="closeLaneScores()" aria-label="닫기">✕</button>
-    <div class="njp-h"><b>${escapeHtml(r.name)}</b><span>라인별 점수 · 평균 50</span><small>협곡 ${lanes.reduce((t, x) => t + x.n, 0)}판</small></div>
+    <div class="njp-h"><b>${escapeHtml(r.name)}</b><span>라인별 점수 · 평균 70</span><small>협곡 ${lanes.reduce((t, x) => t + x.n, 0)}판</small></div>
     <div class="njp-list">${lanes.map(x => { if (!x.n) return `<div class="njp-row ln none"><div class="njp-t">${ICONS[x.L] ? `<img class="ln-ico" src="${ICONS[x.L]}" alt="" onerror="this.remove()">` : ''}<b>${POS_KO[x.L]}</b><span class="njp-sc">기록 없음</span></div><div class="njp-bar"><u></u></div><p>아직 이 라인으로 뛴 판이 없어요</p></div>`;
       const isMain = main && main[0] === x.L, few = x.n < 2;
       return `<div class="njp-row ln${isMain ? ' best' : ''}${few ? ' few' : ''}"><div class="njp-t">${ICONS[x.L] ? `<img class="ln-ico" src="${ICONS[x.L]}" alt="" onerror="this.remove()">` : ''}<b>${POS_KO[x.L]}</b>${isMain ? '<i>주 라인</i>' : ''}
-        <span class="njp-sc">${x.sc == null ? '기록 없음' : `<em>${x.sc.toFixed(1)}</em>점`}</span></div>
-        <div class="njp-bar"><i style="width:${Math.max(0, Math.min(100, x.sc ?? 0))}%;background:${isMain ? '#f0c96a' : '#7f8ea3'}"></i><u></u></div>
+        <span class="njp-sc">${x.sc == null ? '기록 없음' : `<em>${dSc(x.sc).toFixed(1)}</em>점`}</span></div>
+        <div class="njp-bar"><i style="width:${x.sc == null ? 0 : dSc(x.sc)}%;background:${isMain ? '#f0c96a' : '#7f8ea3'}"></i><u></u></div>
         <p class="ln-meta"><b class="ln-share">${x.n}판 <small>전체의 ${Math.round(x.n / Math.max(1, totN) * 100)}%</small></b>${x.rec ? `<span class="ln-wr">${x.rec.w}승 ${x.rec.g - x.rec.w}패 · <b>승률 ${Math.round(x.rec.w / x.rec.g * 100)}%</b></span>` : ''}</p>${few ? '<p class="ln-few">1판이라 주 라인 후보에서 빠져요</p>' : ''}
        </div>`; }).join('')}</div>
-    <div class="njp-f">라인 점수 = <b>그 라인 플레이 90% + 그 라인 승률 10%</b><br>주 라인은 <b>2판 이상</b> 뛴 라인 중 점수가 가장 높은 라인이에요 · 가운데 선이 평균 50점</div></div>`;
+    <div class="njp-f">라인 점수 = <b>그 라인 플레이 90% + 그 라인 승률 10%</b><br>주 라인은 <b>2판 이상</b> 뛴 라인 중 점수가 가장 높은 라인이에요 · 세로 선이 평균 70점</div></div>`;
   el.classList.add('open');
   layerOpen('njLn', () => closeLaneScores(true));
 }
@@ -6706,13 +6708,13 @@ function openNjAx(i) {
   let el = document.getElementById('njAx');
   if (!el) { el = document.createElement('div'); el.id = 'njAx'; el.className = 'nj-pop'; el.onclick = e => { if (e.target === el) closeNjAx(); }; document.body.appendChild(el); }
   el.innerHTML = `<div class="nj-pop-box"><button class="na-x" onclick="closeNjAx()" aria-label="닫기">✕</button>
-    <div class="njp-h"><b>${escapeHtml(r.name)}</b><span>순위 점수 <em>${r.score.toFixed(1)}</em> · 평균 50</span><small>${r.g}판 · ${sty}</small></div>
-    <div class="njp-list">${NJ_AXES.map(a => { const x = val(a), sc = x == null ? null : Math.round(x * 100);
+    <div class="njp-h"><b>${escapeHtml(r.name)}</b><span>순위 점수 <em>${dSc(r.score).toFixed(1)}</em> · 평균 70</span><small>${r.g}판 · ${sty}</small></div>
+    <div class="njp-list">${NJ_AXES.map(a => { const x = val(a), sc = x == null ? null : Math.round(dAx(x)), top = x == null ? null : Math.max(1, 100 - Math.round(x * 100));
       return `<div class="njp-row${best && a === best[0] ? ' best' : ''}"><div class="njp-t"><b style="color:${NJ_COL[a]}">${NJ_ICO[a]} ${a}</b>${best && a === best[0] ? '<i>강점</i>' : ''}
-        <span class="njp-sc">${sc == null ? '기록 없음' : `<em>${sc}</em>점 <small>상위 ${Math.max(1, 100 - sc)}%</small>`}</span></div>
+        <span class="njp-sc">${sc == null ? '기록 없음' : `<em>${sc}</em>점 <small>상위 ${top}%</small>`}</span></div>
         <div class="njp-bar"><i style="width:${sc ?? 0}%;background:${NJ_COL[a]}"></i><u></u></div>
         <p>${NJ_AXD[a]}</p></div>`; }).join('')}</div>
-    <div class="njp-f">항목 점수는 <b>같은 라인을 간 모든 판</b>과 비교한 값이에요 · 가운데 선이 평균 50점</div></div>`;
+    <div class="njp-f">항목 점수는 <b>같은 라인을 간 모든 판</b>과 비교한 값이에요 · 세로 선이 평균 70점</div></div>`;
   el.classList.add('open');
   layerOpen('njAx', () => closeNjAx(true));
 }
@@ -6724,7 +6726,7 @@ function njScoreCell(r) {
   const pi = _njPopRows.push(r) - 1;
   const val = a => (r.ax && r.ax[a] != null ? r.ax[a] / ((r.axn && r.axn[a]) || 1) : null);
   const best = NJ_AXES.map(a => [a, val(a)]).filter(x => x[1] != null).sort((x, y) => y[1] - x[1])[0];
-  return `<div class="nj-sc${r.out ? ' out' : ''}" onclick="event.stopPropagation();openNjAx(${pi})" title="눌러서 항목별 점수 보기"><div class="nj-sc-t"><b>${r.score.toFixed(1)}</b><small>평균 50</small></div>
+  return `<div class="nj-sc${r.out ? ' out' : ''}" onclick="event.stopPropagation();openNjAx(${pi})" title="눌러서 항목별 점수 보기"><div class="nj-sc-t"><b>${dSc(r.score).toFixed(1)}</b><small>평균 70</small></div>
     <div class="vb">${NJ_AXES.map(a => { const x = val(a); return `<i class="${best && a === best[0] ? 'best' : ''}" title="${a} ${x == null ? '기록 없음' : '상위 ' + Math.max(1, Math.round((1 - x) * 100)) + '%'}" style="height:${x == null ? 2 : Math.max(3, Math.round(x * 30))}px"></i>`; }).join('')}</div>
     <div class="vbl">${NJ_AXES.map(a => `<span>${NJ_SH[a]}</span>`).join('')}</div></div>`;
 }
@@ -6825,7 +6827,7 @@ function renderRank() {
         ${showVis ? `<td class="rk-opt" data-l="판당 시야">${(r.vis / r.g).toFixed(1)}</td>
         ${NJ_ON ? `<td data-l="강점" class="rk-str">${njStrength(r)}</td>` : `<td data-l="판당 제어와드">${(r.cw / r.g).toFixed(2)}</td>`}` : ''}
         <td class="rk-opt" data-l="MVP·ACE">${r.mvp || '-'}</td>
-        ${showPos ? `<td class="rk-pos rk-pos-btn" data-l="주 라인" onclick="event.stopPropagation();openLaneScores(${_njPopRows.push(r) - 1})" title="눌러서 라인별 점수 보기">${mainPos && ICONS[mainPos[0]] ? `<img src="${ICONS[mainPos[0]]}" title="${POS_KO[mainPos[0]]} ${mainPos[1]}판 · ${NJ_ON ? '같은 라인 사람들 중 가장 잘한 라인' : '점수가 가장 높은 라인'}" alt="" onerror="this.remove()"><span class="rk-pos-t">${POS_KO[mainPos[0]]}</span><small class="rk-pos-g">${mainPos[1]}판${mainPos[2] != null ? ' · ' + mainPos[2].toFixed(1) + '점' : ''}</small>` : '-'}</td>` : ''}
+        ${showPos ? `<td class="rk-pos rk-pos-btn" data-l="주 라인" onclick="event.stopPropagation();openLaneScores(${_njPopRows.push(r) - 1})" title="눌러서 라인별 점수 보기">${mainPos && ICONS[mainPos[0]] ? `<img src="${ICONS[mainPos[0]]}" title="${POS_KO[mainPos[0]]} ${mainPos[1]}판 · ${NJ_ON ? '같은 라인 사람들 중 가장 잘한 라인' : '점수가 가장 높은 라인'}" alt="" onerror="this.remove()"><span class="rk-pos-t">${POS_KO[mainPos[0]]}</span><small class="rk-pos-g">${mainPos[1]}판${mainPos[2] != null ? ' · ' + dSc(mainPos[2]).toFixed(1) + '점' : ''}</small>` : '-'}</td>` : ''}
         <td class="rk-c-most"><div class="rk-most">${most.map(([c, v]) => `<div>${champIcon(v.m, c, 'sm')}<span>${v.g}판 ${Math.round(v.w / v.g * 100)}%</span></div>`).join('')}</div></td>
         <td class="rk-sum"><span class="rs-wl">${r.w}승 ${r.g - r.w}패</span><b class="${wrp >= 60 ? 'hi' : wrp < 40 ? 'lo' : ''}">${wrp}%</b><span>KDA ${r.d ? r.kda.toFixed(2) : 'P'}</span>${mainPos ? (NJ_ON && showPos ? `<span class="rs-ln" onclick="event.stopPropagation();openLaneScores(${_njPopRows.push(r) - 1})">${POS_KO[mainPos[0]]} ›</span>` : `<span>${POS_KO[mainPos[0]]}</span>`) : ''}<i class="rk-chev">▾</i></td>
       </tr>`;
@@ -7953,8 +7955,8 @@ function renderDashboard() {
         ${n === 1 ? '<div class="pd-crown">👑</div>' : ''}
         ${champIcon(most[1].m, most[0])}
         <div class="pd-name">${NJ_ON ? `<i class="pd-md">${['', '🥇', '🥈', '🥉'][n]}</i>` : ''}${escapeHtml(r.name)}</div>
-        <div class="pd-score">${r.score.toFixed(1)}<small>점</small></div>
-        ${n > 1 && rk[0] ? `<div class="pd-gap">1위와 −${(rk[0].score - r.score).toFixed(1)}점</div>` : '<div class="pd-gap lead">현재 1위</div>'}
+        <div class="pd-score">${dSc(r.score).toFixed(1)}<small>점</small></div>
+        ${n > 1 && rk[0] ? `<div class="pd-gap">1위와 −${(dSc(rk[0].score) - dSc(r.score)).toFixed(1)}점</div>` : '<div class="pd-gap lead">현재 1위</div>'}
         <div class="pd-meta">${r.g}판 · 승률 ${Math.round(r.wr * 100)}% · KDA ${r.d ? r.kda.toFixed(2) : 'P'}</div>
       </div>
       ${pdStep(n)}
@@ -7988,7 +7990,7 @@ function renderDashboard() {
   });
   const dayKing = Object.values(dayWin).sort((a, b) => b.w - a.w || b.mvp - a.mvp || b.sc - a.sc)[0];
   const row2 = `<div class="db-sec db-row">
-    <div class="db-box"><div class="db-h"><b>🏆 종합 TOP 3</b><span>${NJ_ON ? '순위 점수 기준 · <em class="db-avg">평균 50점</em>' : '개인 순위 종합 점수 기준'} · ${RANK_MIN}판 이상</span></div>
+    <div class="db-box"><div class="db-h"><b>🏆 종합 TOP 3</b><span>${NJ_ON ? '순위 점수 기준 · <em class="db-avg">평균 70점</em>' : '개인 순위 종합 점수 기준'} · ${RANK_MIN}판 이상</span></div>
       <div class="podium">${pdCard(rk[1], 2)}${pdCard(rk[0], 1)}${pdCard(rk[2], 3)}</div></div>
     <div class="db-box"><div class="db-h"><b>🌡 지금 분위기</b><span>내전 날짜 기준</span></div>
       ${hcRow(cold, 'lose')}
@@ -8644,7 +8646,7 @@ function newsHtml(day, issueNo, opts = {}) {
     // 관전 포인트
     const pts = [];
     if (recMode === 'rift') { const R = withMatches(modeMatches().filter(m => dayKey(m) <= day), () => rankRowsFor('ALL', { nj: true })).filter(r => r.g >= RANK_MIN).sort((a, b) => b.score - a.score);
-      if (R.length >= 2) { const gap = R[0].score - R[1].score; pts.push(gap < 0.05 ? `👑 순위 <b>${E(R[0].name)}</b>와 <b>${E(R[1].name)}</b>가 같은 점수로 공동 1위 — 다음 내전이 결승전` : `👑 순위 1위 <b>${E(R[0].name)}</b>와 2위 <b>${E(R[1].name)}</b>의 차이는 단 <b>${gap.toFixed(1)}점</b>`); } }
+      if (R.length >= 2) { const gap = R[0].score - R[1].score; pts.push(gap < 0.05 ? `👑 순위 <b>${E(R[0].name)}</b>와 <b>${E(R[1].name)}</b>가 같은 점수로 공동 1위 — 다음 내전이 결승전` : `👑 순위 1위 <b>${E(R[0].name)}</b>와 2위 <b>${E(R[1].name)}</b>의 차이는 단 <b>${(gap * 2).toFixed(1)}점</b>`); } }
     { const C = {}; all.forEach(({ p }) => { const c = C[p.champ] || (C[p.champ] = { n: 0, w: 0 }); c.n++; if (p.win) c.w++; });
       const top = Object.entries(C).sort((a, b) => b[1].n - a[1].n || b[1].w - a[1].w)[0];
       if (top && top[1].n >= 2) pts.push(`🎯 오늘 가장 많이 나온 챔피언은 <b>${E(cn(top[0]))}</b> (${top[1].n}번 · ${top[1].w}승) — 다음 내전 밴 1순위?`); }
@@ -8762,7 +8764,7 @@ function noticeHtml() {
   return `<div class="nt-in"><div class="nt-tag">📢 공지 · 순위 계산 방식이 바뀌었어요</div>
     <div class="nt-cmp"><div class="nt-old"><small>예전</small><b>100점 만점</b><span>승률 · KDA · 딜량 · 킬관여 · MVP를 참가자 중 최저 0 ~ 최고 100으로 맞춰 더했어요</span></div>
     <div class="nt-arrow">→</div>
-    <div class="nt-new"><small>지금</small><b>평균 50점</b><span><em>같은 라인 · 같은 챔피언 유형끼리</em> 비교한 8가지 플레이 능력 90% + 승률 10%</span></div></div>
+    <div class="nt-new"><small>지금</small><b>평균 70점</b><span><em>같은 라인 · 같은 챔피언 유형끼리</em> 비교한 8가지 플레이 능력 90% + 승률 10%</span></div></div>
     <p>원딜이라 유리하고 서폿이라 불리한 일 없이, 내 역할을 얼마나 잘했는지로 매겨요. 팀 배정 밸런스도 새 라인별 점수로 맞춰요.</p>
     <p class="nt-more">자세한 내용은 <b>순위</b> 메뉴의 <b>'순위는 이렇게 매겨요'</b>에서 확인해 주세요.</p>
     <div class="na-btns"><button class="na-go" onclick="noticeToRank()">순위 보러 가기 ›</button><button class="na-later" onclick="noticeDone()">확인했어요</button></div></div>`;
