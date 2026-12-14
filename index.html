@@ -3196,7 +3196,7 @@
     .hch.l .hch-pips i.on { background: linear-gradient(90deg, #e06a7c, #a8283c); box-shadow: 0 0 6px rgba(220,80,100,.5); }
     .hch-n { text-align: right; font-size: .7rem; color: #b9b0a0; } .hch-n em { font-style: normal; font-family: 'Rajdhani', sans-serif; font-size: 1.15rem; font-weight: 800; color: #fff; margin-right: 2px; }
     .hch-n small { display: block; font-size: .6rem; color: #8a8270; }
-    .hch-nm { display: flex; flex-direction: column; min-width: 0; } .hch-nm b { color: #fff; font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hch-nm { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; } .hch-nm b { color: #fff; font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .hch-exp { font-size: .6rem; color: #c9b27a; } .hch-exp.soon { color: #ff9f6a; font-weight: 700; }
     .hch-many { display: flex; flex-wrap: wrap; gap: 6px 14px; min-width: 0; }
     .hch-many span { display: flex; align-items: center; gap: 6px; min-width: 0; } .hch-many b { color: #e9e2d2; font-size: .8rem; font-weight: 600; white-space: nowrap; }
@@ -7647,7 +7647,7 @@ function streakRuns(kind, MIN = MEMBER_MIN) {                                   
 const nameW = t => [...String(t)].reduce((w, c) => w + (/[\u3131-\uD79D]/.test(c) ? 1 : .6), 0);   // 한글 1칸 · 영문/숫자 0.6칸
 const ROMAN = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ'];
 // 명예회원 도전 중 · 불명예회원 위기 목록 (명예의 전당 · 대시보드 공통)
-function memberChalHtml(kind, st = calcStreaks()) {
+function memberChalHtml(kind, st = calcStreaks(), merge2 = false) {   // merge2: 대시보드처럼 2연승을 한 줄로 압축
   const win = kind === 'w', U = win ? '연승' : '연패';
   const all = st.filter(x => x.kind === (win ? 'win' : 'lose') && x.n >= 2).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
   const M = MEMBER_MIN;
@@ -7656,7 +7656,7 @@ function memberChalHtml(kind, st = calcStreaks()) {
   const exp = x => win && x.expiry ? `<small class="hch-exp${x.expiry.left <= 7 ? ' soon' : ''}" title="마지막 내전일로부터 ${WIN_EXPIRE_DAYS}일 동안 불참하면 연승이 사라져요">⏳ ${x.expiry.until}까지</small>` : '';
   const row = x => `<div class="hch-r"><div class="hch-who">${x.last ? champIcon(x.last.m, x.last.p.champ) : ''}<span class="hch-nm"><b>${escapeHtml(x.name)}</b>${exp(x)}</span></div>${pips(x.n)}${num(x.n)}</div>`;
   // 2연승은 자주 생겨서 한 줄로 모아요 (3연승부터 한 사람씩)
-  const big = win ? all.filter(x => x.n >= 3).slice(0, 6) : all.slice(0, 6), two = win ? all.filter(x => x.n === 2) : [];
+  const big = win && merge2 ? all.filter(x => x.n >= 3).slice(0, 6) : all.slice(0, 6), two = win && merge2 ? all.filter(x => x.n === 2) : [];
   const twoRow = two.length ? `<div class="hch-r two"><div class="hch-many">${two.map(x => `<span>${x.last ? champIcon(x.last.m, x.last.p.champ) : ''}<b>${escapeHtml(x.name)}</b></span>`).join('')}</div>${pips(2)}${num(2)}</div>` : '';
   return `<div class="hch ${win ? 'w' : 'l'}"><div class="hch-h">${win ? '🔥 명예회원 도전 중' : '🧊 불명예회원 위기'}<small>내전 날짜 기준 · ${M}${U}이면 액자에 이름이 새겨져요</small></div>
     ${all.length ? big.map(row).join('') + twoRow : `<div class="hch-e">${win ? '지금 2연승 이상인 사람이 없어요. 오늘 이기면 도전 시작!' : '지금 2연패 이상인 사람이 없어요. 다행히도…'}</div>`}</div>`;
@@ -8084,7 +8084,7 @@ function renderDashboard() {
   const augTop = Object.entries(AU).sort((a, b) => b[1].g - a[1].g || b[1].w - a[1].w).slice(0, 10);
   const row5 = augTop.length ? `<div class="db-sec"><div class="db-box"><div class="db-h"><b>✨ 인기 증강</b><span>많이 고른 순 · 고른 사람 기준 승률</span></div>
     <div class="aug-grid">${augTop.map(([a, v], i) => `<div class="dl"><span class="dl-n">${i + 1}</span>${augIcon(a, 'big')}<div class="dl-main"><b>${escapeHtml(augInfo(a).name)}</b><small>${v.w}승 ${v.g - v.w}패</small></div><div class="dl-v">${v.g}회<small>승률 ${Math.round(v.w / v.g * 100)}%</small></div></div>`).join('')}</div></div></div>` : '';
-  box.innerHTML = (recMode === 'rift' ? newsCardHtml() : '') + kpi + (recMode === 'rift' ? `<div class="db-sec dmem side">${memberBoard('w', 1, memberChalHtml('w'))}</div>` : `<div class="db-sec dmem-a">${aramMemberHtml()}</div>`) + row2 + row3 + row4 + row5;
+  box.innerHTML = (recMode === 'rift' ? newsCardHtml() : '') + kpi + (recMode === 'rift' ? `<div class="db-sec dmem side">${memberBoard('w', 1, memberChalHtml('w', undefined, true))}</div>` : `<div class="db-sec dmem-a">${aramMemberHtml()}</div>`) + row2 + row3 + row4 + row5;
   hofInit();
   initCarousel();
   setTimeout(maybeDeliverNews, 700);
