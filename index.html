@@ -2676,10 +2676,11 @@
     .hfa-ch .hch-pips i.on { background: linear-gradient(90deg, #d8e8f8, #8fb2d6); box-shadow: 0 0 5px rgba(160,200,240,.45); }
     .hfa-ch .hch-n small, .hfa-ch .hch-e { color: #7f90a4; }
     /* 대시보드 협곡: 액자 하나 + 옆에 명예회원 도전 중 (칼바람 칸과 같은 배치) */
-    .dmem.side .hof { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); grid-template-areas: 'tt tt' 'row ch'; column-gap: 26px; align-items: center; }
+    .dmem.side .hof { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 470px); justify-content: center; grid-template-areas: 'tt tt' 'row ch'; column-gap: 26px; align-items: center; }
     .dmem.side .hof-tt { grid-area: tt; } .dmem.side .hof-row { grid-area: row; position: relative; z-index: 1; }
     .dmem.side .hof-fx.next { width: 100% !important; max-width: none; }
     .dmem.side .hch { grid-area: ch; margin: 0; max-width: none; }
+    .dmem.side .hch-r { grid-template-columns: minmax(0, 1fr) auto 64px; gap: 10px; }
     @media (max-width: 760px) { .dmem.side .hof { grid-template-columns: 1fr; grid-template-areas: 'tt' 'row' 'ch'; row-gap: 14px; } .dmem.side .hof-fx.next { width: 78% !important; } }
     .dmem-a .hfa { margin: 0; }
     .hfa.dash { margin: 0; padding: 16px 20px 18px; } .hfa.dash .hfa-h { justify-content: center; text-align: center; margin-bottom: 6px; } .hfa.dash .hfa-h .lat { text-align: center; }
