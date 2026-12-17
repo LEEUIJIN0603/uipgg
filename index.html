@@ -6047,7 +6047,15 @@ function fmtDate(ms) {
 const fmtLen = s => `${Math.floor(s / 60)}분 ${String(s % 60).padStart(2, '0')}초`;
 const winnerOf = m => (m.players.find(p => p.win) || {}).team || '';
 // MVP 점수: KDA + 팀 내 딜 비중 + 킬 관여 + 분당 시야
+// 협곡 MVP·ACE는 같은 라인끼리 비교해요: 라인마다 평균·퍼짐이 달라서 (서폿은 시야 덕에 기본 점수가 높고 탑은 낮음)
+// 각자 점수를 '같은 라인 평균보다 얼마나 잘했나'로 바꿔요. 기준값은 협곡 61판(~12/16)으로 고정 → 지난 기록이 다시 바뀌지 않아요
+const MVP_LANE_BASE = { TOP: [9.05, 5.07], JGL: [10.37, 5.43], MID: [9.79, 4.98], BOT: [10.49, 5.13], SPT: [10.99, 4.74] };
 function matchScores(m) {
+  const raw = matchScoresRaw(m);
+  if (modeOf(m) !== 'rift') return raw;
+  return raw.map((v, i) => { const b = MVP_LANE_BASE[m.players[i].pos]; return b ? 10 + (v - b[0]) / b[1] * 5 : v; });
+}
+function matchScoresRaw(m) {
   const tk = { blue: 0, red: 0 }, td = { blue: 0, red: 0 };
   m.players.forEach(p => { tk[p.team] += p.k; td[p.team] += p.dmg; });
   const mins = Math.max(1, m.len / 60);
