@@ -3709,9 +3709,9 @@
       <div class="rule-common"><b>공통</b><span>이겨도 져도 <em>협곡 3판 + 증바람 1판</em></span><span>팀 배정 후 <em>한 라인 변경 가능</em></span></div>
       <div class="rule-cols">
         <div class="rule-col lose"><div class="rule-ch">🧊 연패 혜택</div>
-          <div class="rule-st"><b>3연패</b><span>원하는 포지션 2개 선택</span></div>
-          <div class="rule-st"><b>4연패</b><span>랜덤 팀 3개 중 원하는 팀으로</span></div>
-          <div class="rule-st"><b>5연패</b><span>본인 포함 순위 최상위 인원으로 팀</span></div>
+          <div class="rule-st"><b>3연패</b><span>기피 포지션 2개 선택</span></div>
+          <div class="rule-st"><b>4연패</b><span>팀 선택권 · 랜덤 2팀 중 1팀</span></div>
+          <div class="rule-st"><b>5연패</b><span>랭킹 상위 순서로 팀 결성</span></div>
           <div class="rule-st top"><b>6연패</b><span>💀 불명예회원 등극</span></div></div>
         <div class="rule-col win"><div class="rule-ch">🔥 연승 페널티</div>
           <div class="rule-st"><b>5연승</b><span>본인 포함 순위 최하위 인원으로 팀</span></div>
@@ -4176,7 +4176,7 @@ function streakRuleOf(name) {
   }
   const st = _ruleCache.map[k]; if (!st) return null;
   if (st.kind === 'lose' && st.n >= 3) {   // 2연패 혜택은 없어졌어요 (3연패부터)
-    const t = st.n >= 6 ? '💀 불명예회원 · 최상위 인원으로 팀' : st.n === 5 ? '최상위 인원으로 팀' : st.n === 4 ? '랜덤 팀 3개 중 선택' : '원하는 포지션 2개';
+    const t = st.n >= 6 ? '💀 불명예회원 · 랭킹 상위 순서로 팀 결성' : st.n === 5 ? '랭킹 상위 순서로 팀 결성' : st.n === 4 ? '팀 선택권 · 랜덤 2팀 중 1팀' : '기피 포지션 2개 선택';
     return { cls: 'lose', n: st.n, ico: '🧊', label: st.n + '연패', rule: t };
   }
   if (st.kind === 'lose' && st.n === 2) return { cls: 'lose2', n: 2, ico: '', label: '2연패', rule: '혜택은 없어요 · 한 번 더 지면 3연패 혜택' };   // 미리 알림만 (작게 · 흑백)
