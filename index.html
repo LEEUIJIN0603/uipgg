@@ -2744,6 +2744,12 @@
     @media (max-width: 420px) { .bal-btn { padding: 8px 10px; } .bal-btn small { font-size: .6rem; } }
     /* 전적 기반 밸런스 켜기/끄기 (작은 스위치 · 눈에 덜 띄게) */
     .bal-opt { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 3px 2px; cursor: pointer; user-select: none; max-width: 100%; }
+    .tf-opt { margin-left: 14px; }
+    .tf-note { display: none; font-size: .72rem; color: #c9b27a; background: rgba(240,201,106,.07); border: 1px solid rgba(240,201,106,.2); border-radius: 8px; padding: 7px 10px; margin: 0 0 6px; } .tf-note.on { display: block; }
+    .tf-hd { display: none; align-items: center; gap: 8px; margin: 6px 0 -2px; font-weight: 800; font-size: .85rem; } .rand-grid.tf .tf-hd { display: flex; }
+    .tf-hd.b { color: #7fb6ff; } .tf-hd.r { color: #ff8a8a; margin-top: 12px; } .tf-hd small { font-weight: 500; color: var(--muted); font-size: .7rem; }
+    #randGrid.tf .rp-row.tb { border-left: 3px solid #4f8fe0; background: rgba(79,143,224,.06); } #randGrid.tf .rp-row.tr { border-left: 3px solid #e05a5a; background: rgba(224,90,90,.06); }
+    @media (max-width: 760px) { .tf-opt { margin-left: 0; } }
     .bal-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
     .bal-sw { position: relative; flex: 0 0 auto; width: 30px; height: 17px; border-radius: 999px; background: #2a3445; border: 1px solid #3a4a62; transition: all .2s; }
     .bal-sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: #8d99ae; transition: all .2s; }
@@ -3468,6 +3474,12 @@
         <span class="bal-txt" title="켜면 지금까지 전적으로 예측 승률 50 : 50에 가깝게 · 끄면 완전 랜덤"><b>전적 기반 밸런스</b><small>승률 50:50에 가깝게</small></span>
         <span class="bal-st"></span>
       </label>
+      <label class="bal-opt tf-opt" id="tfOpt">
+        <input type="checkbox" onchange="setTeamFixed(this.checked)">
+        <span class="bal-sw" aria-hidden="true"></span>
+        <span class="bal-txt" title="켜면 참가자 1~5는 블루팀, 6~10은 레드팀으로 그대로 두고 각 팀 안에서 라인만 정해요"><b>🛡️ 팀 고정</b><small>팀은 그대로 · 라인만 랜덤</small></span>
+      </label>
+      <div class="tf-note" id="tfNote">🛡️ 팀 고정: <b>참가자 1~5는 블루팀, 6~10은 레드팀</b>으로 그대로 두고, 각 팀 안에서 라인만 정해요. 전적 기반 밸런스를 켜면 맞라인 점수 차이가 작고 예측 승률이 50:50에 가까운 라인 배치를 골라요.</div>
       <div class="bal-note" id="balNote-random"></div>
       <div class="fix-hint" id="randFixHint">라인 칩을 누르면 <b>보통 → 🚫제외 → 📌고정</b> 순으로 바뀌어요. <b>지금까지 40% 이상 간 라인은 회색 줄</b>로 표시되고 제외돼요 (협곡 5판 이상 한 사람) · 회색 칩을 누르면 이번엔 풀려요. 고정은 1개, 제외는 여러 개 가능해요. 같은 라인을 2명이 고정하면 그 라인은 팀만 랜덤으로 갈려요.</div>
       <div class="rand-grid" id="randGrid"></div>
@@ -4112,6 +4124,36 @@ for (let i = 0; i < 10; i++) {
     <input type="text" placeholder="이름" maxlength="12">
     <div class="role-chips">${ROLES.map(r => `<button type="button" class="role-chip" data-role="${r}" data-state="0">${r}</button>`).join('')}</div>`;
   rg.appendChild(d);
+  if (i === 0 || i === 5) rg.insertBefore(Object.assign(document.createElement('div'), { className: 'tf-hd ' + (i ? 'r' : 'b'), innerHTML: i ? '🔴 레드팀 <small>참가자 6~10</small>' : '🔵 블루팀 <small>참가자 1~5</small>' }), d);
+}
+// 🛡️ 팀 고정: 참가자 1~5 = 블루, 6~10 = 레드 그대로 · 팀 안에서 라인만
+let _teamFixed = false;
+function setTeamFixed(on) {
+  _teamFixed = !!on;
+  document.getElementById('tfOpt').classList.toggle('on', _teamFixed);
+  document.getElementById('tfNote').classList.toggle('on', _teamFixed);
+  rg.classList.toggle('tf', _teamFixed);
+  [...rg.querySelectorAll('.rp-row')].forEach((r, i) => { r.classList.toggle('tb', _teamFixed && i < 5); r.classList.toggle('tr', _teamFixed && i >= 5); const t = r.querySelector('.rp-no').firstChild; if (t && t.nodeType === 3) t.textContent = _teamFixed ? (i < 5 ? '블루 ' : '레드 ') + (i % 5 + 1) : '참가자 ' + (i + 1); });
+  const b = document.getElementById('btnRand'); if (b) b.innerHTML = _teamFixed ? '🛡️&nbsp; 라인 배정 시작' : '⚔&nbsp; 팀 배정 시작';
+}
+// 정해진 두 팀 안에서 각자 라인 정하기 (고정/제외 지킴 · 가능한 배치 중 무작위)
+function buildFixedTeams(A, B) {
+  const one = (team, label) => {
+    const people = team.map(e => ({ name: e.name, allowed: allowedRoles(e) }));
+    const none = people.find(p => p.allowed.length === 0);
+    if (none) return { error: `${none.name}님이 모든 라인을 제외했어요!` };
+    const dup = ROLES.find(r => team.filter(e => e.fixed === r).length > 1);
+    if (dup) return { error: `${label}에 ${dup} 라인 고정이 2명이에요! 팀 고정에서는 한 팀에 라인마다 1명이에요.` };
+    if (!canMatch(people, [1, 1, 1, 1, 1])) return { error: `${label}은 조건이 너무 많아 라인을 나눌 수 없어요. 고정/제외를 조금 줄여주세요.` };
+    const perms = [];
+    const rec = (i, used, cur) => { if (i === 5) { perms.push(cur.slice()); return; } ROLES.forEach(r => { if (!used.has(r) && people[i].allowed.includes(r)) { used.add(r); cur.push(r); rec(i + 1, used, cur); cur.pop(); used.delete(r); } }); };
+    rec(0, new Set(), []);
+    const pick = perms[Math.floor(Math.random() * perms.length)];
+    return { t: ROLES.map(r => ({ role: r, name: people[pick.indexOf(r)].name })) };
+  };
+  const a = one(A, '블루팀'); if (a.error) return a;
+  const b = one(B, '레드팀'); if (b.error) return b;
+  return { t1: a.t, t2: b.t };
 }
 rg.addEventListener('click', e => {
   const chip = e.target.closest('.role-chip');
@@ -5532,7 +5574,8 @@ function doRandom() {
     const unlocked = [...rows[i].querySelectorAll('.role-chip[data-unlock="1"]')].map(c => c.dataset.role);   // 직접 푼 라인은 빼지 않아요
     autoExcluded(e.name).forEach(a => { if (!unlocked.includes(a.r) && !e.excluded.includes(a.r)) e.excluded.push(a.r); });
   });
-  if (entries.every(e => e.name) && buildRoleAssignment(entries).error && !buildRoleAssignment(entries.map((e, i) => ({ ...e, excluded: manual[i] }))).error) {
+  const build = es => _teamFixed ? buildFixedTeams(es.slice(0, 5), es.slice(5)) : buildRoleAssignment(es);
+  if (entries.every(e => e.name) && build(entries).error && !build(entries.map((e, i) => ({ ...e, excluded: manual[i] }))).error) {
     entries.forEach((e, i) => { e.excluded = manual[i]; }); autoOff = true;
   }
   const err = document.getElementById('errRand');
@@ -5543,11 +5586,11 @@ function doRandom() {
   let t1, t2;
   if (withRole && balMode('random') === 'rec') {
     // 📊 전적 기반 밸런스: 고정/제외 조건을 지키는 배정을 여러 번 뽑아서, 예측 승률이 50 : 50에 가까운 것 중 무작위로
-    const first = buildRoleAssignment(entries);
+    const first = build(entries);
     if (first.error) { err.textContent = first.error; return; }
-    ({ t1, t2 } = pickBalanced(() => buildRoleAssignment(entries), 'rift', 700, first));
+    ({ t1, t2 } = pickBalanced(() => build(entries), 'rift', 700, first));
   } else if (withRole) {
-    const res = buildRoleAssignment(entries);
+    const res = build(entries);
     if (res.error) { err.textContent = res.error; return; }
     ({ t1, t2 } = res);
   } else {
