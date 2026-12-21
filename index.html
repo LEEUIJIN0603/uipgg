@@ -7709,6 +7709,15 @@ function aramMemberHtml() {   // 명예의 전당 · 대시보드 칼바람 탭 
 // ══ 6연승 · 6연패 명예회원 (병원 기부자 명판처럼 등급별로 이름이 새겨져요) ══
 // 내전 날짜 기준 연속 기록 · 5 이상이면 한 번 달성할 때마다 이름이 하나씩 새겨짐
 const MEMBER_MIN = 6;   // 명예회원: 내전 날짜 기준 6연승/6연패부터
+// 명예회원(명예의 전당)으로 가는 연승에서만 빼는 날 · 연승 기록과 전적은 그대로
+//   2026-12-22 황금도토리: 순위 외 인원이 있어 5연승 페널티(최하위 인원으로 팀)를 적용하지 못한 날
+const HOF_SKIP = { '황금도토리': ['2026.12.22'] };
+const hofSkip = (name, day) => (HOF_SKIP[normName(name)] || HOF_SKIP[name] || []).includes(dateOf(day));
+const hofWinN = x => {   // 지금 연승 중 명예의 전당에 쳐 주는 승수
+  let n = x.n; if (!HOF_SKIP[normName(x.name)] && !HOF_SKIP[x.name]) return n;
+  let k = x.n; for (let i = x.days.length - 1; i >= 0 && k > 0; i--) { const d = x.days[i]; if (d.res === 'w') { k--; if (hofSkip(x.name, d.day)) n--; } else if (d.res !== 'd') break; }
+  return n;
+};
 function streakRuns(kind, MIN = MEMBER_MIN) {                                     // kind: 'w' 연승 / 'l' 연패
   const out = [];
   calcStreaks().forEach(s => {
@@ -7725,6 +7734,7 @@ function streakRuns(kind, MIN = MEMBER_MIN) {                                   
       n = 0; start = null; days = [];
     };
     s.days.forEach(d => {
+      if (kind === 'w' && d.res === 'w' && hofSkip(s.name, d.day)) return;   // 명예의 전당에서만 빼는 날: 승으로 안 치고 연승도 안 끊음
       if (d.res === kind) { if (!n) start = d.day; n++; last = d.day; days.push(d); }
       else if (d.res !== 'd') flush();                           // 무승부인 날은 이어짐
     });
@@ -7742,9 +7752,9 @@ function memberChalHtml(kind, st = calcStreaks(), merge2 = false) {   // merge2:
   const all = st.filter(x => x.kind === (win ? 'win' : 'lose') && x.n >= 2).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
   const M = MEMBER_MIN;
   const pips = n => `<div class="hch-pips">${Array.from({ length: M }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
-  const num = n => `<div class="hch-n"><em>${n}</em>${U}<small>${n >= M ? '달성!' : `${M - n}일 남음`}</small></div>`;
+  const num = (n, h = n) => `<div class="hch-n"><em>${n}</em>${U}<small>${h < n ? `명전 기준 ${h}승 · ` : ''}${h >= M ? '달성!' : `${M - h}일 남음`}</small></div>`;
   const exp = x => win && x.expiry ? `<small class="hch-exp${x.expiry.left <= 7 ? ' soon' : ''}" title="마지막 내전일로부터 ${WIN_EXPIRE_DAYS}일 동안 불참하면 연승이 사라져요">⏳ ${x.expiry.until}까지</small>` : '';
-  const row = x => `<div class="hch-r"><div class="hch-who">${x.last ? champIcon(x.last.m, x.last.p.champ) : ''}<span class="hch-nm"><b>${escapeHtml(x.name)}</b>${exp(x)}</span></div>${pips(x.n)}${num(x.n)}</div>`;
+  const row = x => `<div class="hch-r"><div class="hch-who">${x.last ? champIcon(x.last.m, x.last.p.champ) : ''}<span class="hch-nm"><b>${escapeHtml(x.name)}</b>${exp(x)}</span></div>${pips(win ? hofWinN(x) : x.n)}${num(x.n, win ? hofWinN(x) : x.n)}</div>`;
   // 2연승은 자주 생겨서 한 줄로 모아요 (3연승부터 한 사람씩)
   const big = win && merge2 ? all.filter(x => x.n >= 3).slice(0, 6) : all.slice(0, 6), two = win && merge2 ? all.filter(x => x.n === 2) : [];
   const twoRow = two.length ? `<div class="hch-r two"><div class="hch-many">${two.map(x => `<span>${x.last ? champIcon(x.last.m, x.last.p.champ) : ''}<b>${escapeHtml(x.name)}</b></span>`).join('')}</div>${pips(2)}${num(2)}</div>` : '';
