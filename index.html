@@ -2323,6 +2323,27 @@
     .dk-sc b { font-size: 14px; padding: 4px 12px; border-radius: 999px; color: #fff; } .dk-sc b i { font-style: normal; font-family: 'Rajdhani', sans-serif; font-weight: 700; margin-left: 4px; }
     .dk-sc.hot { background: linear-gradient(90deg, rgba(255,120,40,.2), rgba(255,120,40,.04)); border: 1px solid rgba(255,140,60,.4); } .dk-sc.hot span { color: #ffb45a; } .dk-sc.hot b { background: rgba(255,120,40,.25); } .dk-sc.hot i { color: #ffd27a; }
     .dk-sc.cold { background: linear-gradient(90deg, rgba(90,130,210,.2), rgba(90,130,210,.04)); border: 1px solid rgba(120,160,230,.4); } .dk-sc.cold span { color: #9db8ec; } .dk-sc.cold b { background: rgba(90,130,210,.25); } .dk-sc.cold i { color: #cfe0ff; }
+    /* 공유 이미지: 명예회원 · 불명예회원 탄생 공지 (캡처 도구가 못 그리는 필터·글자 그라데이션은 안 씀) */
+    .dk-hof { position: relative; display: flex; align-items: center; gap: 26px; margin: 16px 34px 0; padding: 18px 26px 18px 18px; border-radius: 16px; overflow: hidden; }
+    .dk-hof.w { background: radial-gradient(120% 140% at 20% 50%, #5a3f12 0%, #2a1d08 55%, #170f04 100%); border: 2px solid #e8c169; box-shadow: 0 0 0 4px rgba(232,193,105,.18), 0 0 30px rgba(240,190,80,.35); }
+    .dk-hof.l { background: radial-gradient(120% 140% at 20% 50%, #3a0d14 0%, #1d070b 60%, #0e0406 100%); border: 2px solid #8c2a36; box-shadow: 0 0 0 4px rgba(140,42,54,.2); }
+    .dk-hof.aram { background: radial-gradient(120% 140% at 20% 50%, #2b3a4e 0%, #18222f 60%, #0e151e 100%); border: 2px solid #a9c1da; box-shadow: 0 0 0 4px rgba(169,193,218,.15); }
+    .dk-hof-glow { position: absolute; inset: 0; background: radial-gradient(40% 60% at 22% 50%, rgba(255,220,140,.22), transparent 70%); pointer-events: none; }
+    .dk-hof.l .dk-hof-glow { background: radial-gradient(40% 60% at 22% 50%, rgba(255,80,100,.14), transparent 70%); } .dk-hof.aram .dk-hof-glow { background: radial-gradient(40% 60% at 22% 50%, rgba(190,220,255,.16), transparent 70%); }
+    .dk-hof-fr { position: relative; flex: 0 0 300px; height: 188px; }
+    .dk-hof-art { position: absolute; left: 14.8%; top: 26.6%; width: 70.4%; height: 50.2%; object-fit: cover; background: #221509; }
+    .dk-hof-f { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .dk-hof-tx { position: relative; flex: 1; min-width: 0; }
+    .dk-hof-lat { font-family: 'Noto Serif KR', serif; font-size: 12px; letter-spacing: 6px; color: #c9a45a; }
+    .dk-hof-t { font-family: 'Noto Serif KR', serif; font-weight: 900; font-size: 34px; letter-spacing: 2px; color: #ffe39a; text-shadow: 0 2px 0 #6b4a10, 0 0 18px rgba(255,200,90,.55); margin: 2px 0 8px; }
+    .dk-hof-nm { display: flex; align-items: baseline; gap: 10px; } .dk-hof-nm small { font-family: 'Noto Serif KR', serif; font-size: 15px; letter-spacing: 4px; color: #d9b874; }
+    .dk-hof-nm b { font-size: 30px; font-weight: 900; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+    .dk-hof-st { margin-top: 6px; font-size: 15px; color: #e8d6a8; } .dk-hof-st em { font-style: normal; font-weight: 900; font-size: 19px; color: #ffd36a; }
+    .dk-hof-q { margin-top: 6px; font-size: 13px; color: #b9a477; }
+    .dk-hof.l .dk-hof-lat { color: #b5606c; } .dk-hof.l .dk-hof-t { color: #ffb3bd; text-shadow: 0 2px 0 #4a0f18, 0 0 16px rgba(255,80,100,.4); } .dk-hof.l .dk-hof-nm small { color: #c98a93; }
+    .dk-hof.l .dk-hof-st { color: #e4b9bf; } .dk-hof.l .dk-hof-st em { color: #ff8a98; } .dk-hof.l .dk-hof-q { color: #a9737b; }
+    .dk-hof.aram .dk-hof-lat { color: #8fa6c2; } .dk-hof.aram .dk-hof-t { color: #eef5fc; text-shadow: 0 2px 0 #2c3d52, 0 0 16px rgba(180,215,255,.45); } .dk-hof.aram .dk-hof-nm small { color: #a9bdd3; }
+    .dk-hof.aram .dk-hof-st { color: #c9d6e4; } .dk-hof.aram .dk-hof-st em { color: #dce9f6; } .dk-hof.aram .dk-hof-q { color: #8396ab; }
     .dk-box { margin: 12px 34px 0; padding: 16px 18px; border-radius: 14px; }
     .dk-nwb { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: stretch; } .dk-nwb.noimg { grid-template-columns: 1fr; }
     .dk-nwp { position: relative; margin: 0; min-height: 190px; border-radius: 8px; overflow: hidden; border: 1px solid #4a5a70; background: #0b1018; }
@@ -9093,6 +9114,33 @@ async function sendDayToDiscord(day, btn) {
 refreshDiscordButtons();
 
 // 디스코드용 내전 결과 이미지 (화면 밖에 카드를 그린 뒤 캡쳐)
+// 그날 새로 생긴 명예회원 · 불명예회원 (협곡 6연승/6연패 · 칼바람 10연승) → 공유 이미지에 크게 공지
+function newMembersOn(day) {
+  const keep = recMode, out = [];
+  const pick = (kind, MIN, type) => {
+    const all = streakRuns(kind, MIN), seen = new Set();
+    const members = all.slice().sort((a, b) => (a.reached > b.reached ? 1 : a.reached < b.reached ? -1 : a.name.localeCompare(b.name))).filter(r => !seen.has(r.key) && seen.add(r.key));
+    members.forEach((r, i) => { if (r.reached === day) out.push({ ...r, type, gen: i + 1, MIN }); });
+  };
+  try {
+    if (keep === 'aram') { recMode = 'aram'; pick('w', ARAM_MEMBER_MIN, 'aram'); }
+    else { recMode = 'rift'; pick('w', MEMBER_MIN, 'w'); pick('l', MEMBER_MIN, 'l'); }
+  } finally { recMode = keep; }
+  return out;
+}
+function dkMemberHtml(list) {
+  if (!list.length) return '';
+  const T = { w: ['MEMBRA · HONORARIA', '🏆 명예회원 탄생', '연승', 'img/frame-gold.webp', '전설의 시작. 이름이 명예의 전당 액자에 새겨졌어요'],
+              l: ['MEMBRA · INFAMIAE', '💀 불명예회원 등극', '연패', 'img/frame-iron.webp', '…불명예의 전당에 이름이 걸렸어요. 다음 판은 꼭!'],
+              aram: ['MEMBRA · GLACIALIS', '❄️ 칼바람 명예회원 탄생', '연승', 'img/frame-gold.webp', '칼바람 나락에 이름이 새겨졌어요'] };
+  return list.map(r => { const t = T[r.type], ch = r.lastChamp || r.champ, gen = `제 ${ROMAN[r.gen - 1] || r.gen} 대`;
+    return `<div class="dk-hof ${r.type}"><div class="dk-hof-glow"></div>
+      <div class="dk-hof-fr">${ch ? `<img class="dk-hof-art" src="${splashOf(ch)}" crossorigin="anonymous" alt="">` : '<span class="dk-hof-art"></span>'}<img class="dk-hof-f${r.type === 'aram' ? ' gray' : ''}" src="${t[3]}" alt=""></div>
+      <div class="dk-hof-tx"><div class="dk-hof-lat">${t[0]}</div><div class="dk-hof-t">${t[1]}</div>
+        <div class="dk-hof-nm"><small>${gen}</small><b>${escapeHtml(r.name)}</b></div>
+        <div class="dk-hof-st"><em>${r.n}${t[2]}</em> 달성 · ${r.start.slice(5).replace('.', '/')} – ${r.end.slice(5, 10).replace('.', '/')}</div>
+        <div class="dk-hof-q">${t[4]}</div></div></div>`; }).join('');
+}
 async function dayCardBlob(g, d0, target) {
   if (typeof html2canvas !== 'function') throw new Error('html2canvas 없음');
   const WD = ['일', '월', '화', '수', '목', '금', '토'];
@@ -9131,6 +9179,7 @@ async function dayCardBlob(g, d0, target) {
         <div class="dk-mode">${recMode === 'aram' ? '❄️' : '🌲'} ${MODE_NAME[recMode]} · ${dayMs.length}판 · ${mins}분</div></div>
       ${mvp ? `<div class="dk-mvp">${icon(mvp.p.name, 'dk-mv')}<div><span>👑 오늘의 MVP</span><b>${escapeHtml(mvp.p.name)}</b><em>${mvp.w}승 ${mvp.g - mvp.w}패 · KDA ${mvpKda} · MVP ${mvp.mvp}회</em></div></div>` : ''}
     </div>
+    ${dkMemberHtml(newMembersOn(g.day || dayKey(dayMs[0])))}
     <div class="dk-wl${g.drew.length ? ' three' : ''}">${people(g.won, '🏆 최종 승리', 'w')}${people(g.lost, '💀 최종 패배', 'l')}${people(g.drew, '🤝 무승부', 'd')}</div>
     ${nwHtml}${stHtml}${tHtml}${xHtml}
     <div class="dk-ft"><span>${escapeHtml(location.host + location.pathname.replace(/index\.html$/, ''))} · ${target === 'discord' ? '↓ 아래 버튼을 누르면 사이트로 이동해요' : '자세한 기록은 사이트에서 ↗'}</span>${brandLogo()}</div>
@@ -9139,7 +9188,7 @@ async function dayCardBlob(g, d0, target) {
   try {
     await Promise.all(Array.from(el.querySelectorAll('img')).map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 4000); })));
     // 신문 1면 사진은 흑백으로 (캡처 도구가 CSS 흑백 필터를 못 그려서 직접 흑백 그림으로 바꿔요)
-    for (const im of el.querySelectorAll('.dk-nwp img')) {
+    for (const im of el.querySelectorAll('.dk-nwp img, .dk-hof-f.gray')) {
       try { if (!im.naturalWidth) continue;
         const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
         const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0); const D = cx.getImageData(0, 0, cv.width, cv.height), a = D.data;
