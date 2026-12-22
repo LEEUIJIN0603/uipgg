@@ -7726,7 +7726,7 @@ function aramMemberHtml() {   // 명예의 전당 · 대시보드 칼바람 탭 
     const L = st.filter(x => x.kind === 'win' && x.n >= 2).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 6);
     const row = x => `<div class="hch-r"><div class="hch-who">${x.last ? champIcon(x.last.m, x.last.p.champ) : ''}<b>${escapeHtml(x.name)}</b></div>
       <div class="hch-pips">${Array.from({ length: M }, (_, i) => `<i class="${i < x.n ? 'on' : ''}"></i>`).join('')}</div>
-      <div class="hch-n"><em>${x.n}</em>연승<small>${x.n >= M ? '달성!' : `${M - x.n}일 남음`}</small></div></div>`;
+      <div class="hch-n"><em>${x.n}</em>연승</div></div>`;
     return `<div class="hfa"><div class="hfa-h"><div class="lat">MEMBRA · GLACIALIS</div><h4>❄️ 칼바람 명예회원</h4><span>칼바람 나락 <b>${M}연승</b>이면 이름이 새겨져요 · 내전 날짜 기준</span></div>
       <div class="hfa-b"><div class="hfa-frs">${frames}</div>
         <div class="hch hfa-ch"><div class="hch-h">❄️ 칼바람 도전 중<small>지금 연승 중인 사람</small></div>${L.length ? L.map(row).join('') : '<div class="hch-e">지금 칼바람 2연승 이상인 사람이 없어요. 오늘 이기면 도전 시작!</div>'}</div></div></div>`;
@@ -7780,7 +7780,7 @@ function memberChalHtml(kind, st = calcStreaks(), merge2 = false) {   // merge2:
   const all = st.filter(x => x.kind === (win ? 'win' : 'lose') && x.n >= 2).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
   const M = MEMBER_MIN;
   const pips = n => `<div class="hch-pips">${Array.from({ length: M }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
-  const num = (n, h = n) => `<div class="hch-n"><em>${n}</em>${U}<small>${h < n ? `명전 기준 ${h}승 · ` : ''}${h >= M ? '달성!' : `${M - h}일 남음`}</small></div>`;
+  const num = (n, h = n) => `<div class="hch-n"><em>${n}</em>${U}${h < n ? `<small>명전 기준 ${h}승</small>` : ''}</div>`;
   const exp = x => win && x.expiry ? `<small class="hch-exp${x.expiry.left <= 7 ? ' soon' : ''}" title="마지막 내전일로부터 ${WIN_EXPIRE_DAYS}일 동안 불참하면 연승이 사라져요">⏳ ${x.expiry.until}까지</small>` : '';
   const row = x => `<div class="hch-r"><div class="hch-who">${x.last ? champIcon(x.last.m, x.last.p.champ) : ''}<span class="hch-nm"><b>${escapeHtml(x.name)}</b>${exp(x)}</span></div>${pips(win ? hofWinN(x) : x.n)}${num(x.n, win ? hofWinN(x) : x.n)}</div>`;
   // 2연승은 자주 생겨서 한 줄로 모아요 (3연승부터 한 사람씩)
