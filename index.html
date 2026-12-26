@@ -4112,7 +4112,7 @@ function clickMember(name, itemEl) {
   if (!emptyInput) return; // 빈 칸 없음
   emptyInput.value = name;
   memberChecked.add(name);                                     // 눌러서 넣은 사람은 체크까지 (랜덤 채우기에 포함)
-  emptyInput.dispatchEvent(new Event('input'));
+  emptyInput.dispatchEvent(new Event('input', { bubbles: true }));   // bubbles: 연승·연패 표시와 전적 밸런스 안내도 바로 갱신
   renderMembers(); // used 상태 갱신
 }
 
@@ -4128,6 +4128,7 @@ function fillAll() {
   const picked = shuffle(pool);
   getActiveInputs().forEach((inp, i) => { if (i < picked.length) inp.value = picked[i]; });
   renderMembers();
+  if (typeof paintRuleBadges === 'function') { paintRuleBadges(); paintBal(); }   // 랜덤 채우기로 넣은 이름도 연승·연패 표시
   if (typeof paintAutoLanes === 'function') paintAutoLanes();
 }
 
