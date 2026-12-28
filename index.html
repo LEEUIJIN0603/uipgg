@@ -3100,13 +3100,17 @@
     .rule-st.top { background: rgba(0,0,0,.4); font-weight: 700; } .lose .rule-st.top { box-shadow: inset 0 0 0 1px rgba(200,60,70,.5); } .win .rule-st.top { box-shadow: inset 0 0 0 1px rgba(240,190,80,.6); }
     .rule-foot { margin-top: 12px; font-size: .68rem; color: var(--muted); }
     /* 연승·연패: 참가자 번호 칸(너비 고정) 안, 닉네임 쪽에 붙여서 "🧊 2연패" 한 줄만 */
-    #randGrid .rp-row .rp-no { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex: 0 0 128px; width: 128px; min-width: 0; white-space: nowrap; }
+    #randGrid .rp-row .rp-no { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex: 0 0 168px; width: 168px; min-width: 0; white-space: nowrap; }
     .ability-meta .stk { margin-left: auto; flex-shrink: 0; }
     .ability-meta:has(.stk) .ability-hint { display: none; }
     .stk { display: inline-flex; align-items: center; gap: 2px; font-size: .7rem; font-weight: 800; line-height: 1; white-space: nowrap; cursor: help; }
     .stk.lose { color: #8fc7ff; } .stk.win { color: #ffb35c; }
     .stk.lose2 { font-size: .6rem; font-weight: 600; color: #7c8796; filter: grayscale(1); opacity: .85; }
-    @media (max-width: 760px) { #randGrid .rp-row .rp-no { flex-basis: 112px; width: 112px; } .stk { font-size: .64rem; } }
+    .stk { gap: 5px; }
+    .stk .tk { display: inline-flex; align-items: center; gap: 1px; padding: 2px 5px; border-radius: 999px; font-size: .66rem; font-weight: 800; }
+    .stk .tk.star { background: rgba(255,200,80,.14); color: #ffd77a; box-shadow: inset 0 0 0 1px rgba(255,200,80,.35); }
+    .stk .tk.bomb { background: rgba(120,130,150,.16); color: #c3cad6; box-shadow: inset 0 0 0 1px rgba(150,160,180,.35); }
+    @media (max-width: 760px) { #randGrid .rp-row .rp-no { flex-basis: 150px; width: 150px; } .stk { font-size: .64rem; gap: 3px; } .stk .tk { font-size: .6rem; padding: 2px 4px; } }
     .rule-hint { color: #f0c96a; }
     @media (max-width: 760px) { .rule-cols { grid-template-columns: 1fr; } .rule-bar { padding: 10px 12px; gap: 10px; } .rb-t small { font-size: .66rem; } .rb-go { padding: 4px 9px; font-size: .7rem; } }
     /* ══ 챔프 티어 ══ */
@@ -4245,8 +4249,62 @@ rg.addEventListener('input', () => paintAutoLanes());
 function openRules() { document.getElementById('rulePop').classList.add('open'); layerOpen('rules', () => closeRules(true)); }
 function closeRules(fromBack) { document.getElementById('rulePop').classList.remove('open'); if (!fromBack) layerClose('rules'); }
 let _ruleCache = { key: '', map: {} };
+// ══ 27 시즌: 세트 기준 연승·연패 + ⭐ 별 / 💣 폭탄 ══
+//   세트 = 같은 날(같은 차수) · 같은 10명이 같은 팀으로 연달아 한 경기들 → 세트 승패가 연승·연패 1번 (동률은 무승부: 이어짐)
+//   5연승마다 ⭐ 1개 (폭탄이 있으면 폭탄 1개 제거) · 5연패마다 💣 1개 (별이 있으면 별 1개 제거)
+//   ⭐ 5개 = 명예회원 · 💣 5개 = 불명예회원 → 0개부터 다시 모아 다음 대(Ⅱ대 …) 도전 · 협곡/칼바람 따로
+const S27_START = '2027.01.01', TOKEN_STEP = 5, TOKEN_GOAL = 5;
+const isS27 = () => (window._s27Force != null ? !!window._s27Force : fmtDate(Date.now()).slice(0, 10) >= S27_START);
+const pKey = p => p.puuid || normName(p.name);
+function setUnits(list) {
+  const units = []; let cur = null;
+  list.forEach(m => {
+    const day = dayKey(m), sig = m.players.map(p => pKey(p) + ':' + p.team).sort().join('|');
+    if (!cur || cur.day !== day || cur.sig !== sig) units.push(cur = { day, sig, ms: [] });
+    cur.ms.push(m);
+  });
+  return units;
+}
+let _s27Cache = { key: '' };
+function season27(mode = 'rift') {
+  const all = typeof matches !== 'undefined' ? matches : [];
+  const key = all.length + '|' + (all[all.length - 1] || {}).id;
+  if (_s27Cache.key !== key) _s27Cache = { key };
+  if (_s27Cache[mode]) return _s27Cache[mode];
+  const list = all.filter(m => modeOf(m) === mode && dateOf(dayKey(m)) >= S27_START).sort((a, b) => (a.date || 0) - (b.date || 0));
+  const P = {}, members = [];
+  setUnits(list).forEach(u => {
+    u.ms[0].players.forEach(p0 => {
+      const k = pKey(p0); let w = 0, l = 0;
+      u.ms.forEach(m => { const p = m.players.find(x => pKey(x) === k); if (p) { if (p.win) w++; else l++; } });
+      const res = w > l ? 'w' : l > w ? 'l' : 'd';
+      const s = P[k] || (P[k] = { key: k, name: p0.name, kind: '', run: 0, star: 0, bomb: 0, gen: { w: 0, l: 0 }, lastDay: '', units: [] });
+      // 연승은 마지막 내전일로부터 WIN_EXPIRE_DAYS일 동안 불참하면 사라져요 (기존 규칙 그대로)
+      if (s.kind === 'w' && s.lastDay && dayMs(u.day) - dayMs(s.lastDay) > WIN_EXPIRE_DAYS * 86400000) { s.kind = ''; s.run = 0; }
+      s.name = p0.name; s.lastDay = u.day; s.units.push({ day: u.day, res, w, l, n: u.ms.length });
+      if (res === 'd') return;
+      if (s.kind === res) s.run++; else { s.kind = res; s.run = 1; }
+      if (s.run % TOKEN_STEP) return;
+      if (res === 'w') { if (s.bomb) s.bomb--; else if (++s.star >= TOKEN_GOAL) { s.star = 0; s.gen.w++; members.push({ kind: 'w', key: k, name: s.name, day: u.day, gen: s.gen.w }); } }
+      else { if (s.star) s.star--; else if (++s.bomb >= TOKEN_GOAL) { s.bomb = 0; s.gen.l++; members.push({ kind: 'l', key: k, name: s.name, day: u.day, gen: s.gen.l }); } }
+    });
+  });
+  Object.values(P).forEach(s => { s.n = s.run; if (s.kind === 'w' && winExpiry(s.lastDay).expired) s.n = 0; });
+  return (_s27Cache[mode] = { P, members });
+}
+function s27Of(name, mode = 'rift') {
+  const k = normName(name); if (!k) return null; const { P } = season27(mode);
+  return Object.values(P).find(s => normName(s.name) === k) || null;
+}
 function streakRuleOf(name) {
   const k = normName(name); if (!k || typeof matches === 'undefined') return null;
+  if (isS27()) {   // 27 시즌: 3연승·3연패부터 색 + 이모지 · 혜택은 4연패부터 (연승 페널티 없음) · ⭐/💣 개수 같이
+    const s = s27Of(name); if (!s) return null;
+    const n = s.n, star = s.star, bomb = s.bomb, r = { star, bomb, cls: '', n: 0, ico: '', label: '', rule: '' };
+    if (s.kind === 'l' && n >= 3) Object.assign(r, { cls: 'lose', n, ico: '🧊', label: n + '연패', rule: n >= 5 ? '팀 선택권 · 랜덤 2팀 중 1팀' : n === 4 ? '기피 포지션 2개 선택' : '한 번 더 지면 4연패 혜택' });
+    else if (s.kind === 'w' && n >= 3) Object.assign(r, { cls: 'win', n, ico: '🔥', label: n + '연승' });
+    return r.label || star || bomb ? r : null;
+  }
   const key = matches.length + '|' + (matches[matches.length - 1] || {}).id;
   if (_ruleCache.key !== key) {
     const map = {};
@@ -4263,15 +4321,18 @@ function streakRuleOf(name) {
   return null;
 }
 function paintRuleBadges() {
-  // 참가자 번호 칸 오른쪽(닉네임 쪽)에 "🧊 2연패" / "🔥 3연승" 한 줄만 — 룰 설명은 마우스를 올리면
+  // 참가자 번호 칸 오른쪽(닉네임 쪽)에 "🔥 3연승 ⭐2" 한 줄 — 룰 설명은 마우스를 올리면
   document.querySelectorAll('#randGrid .rp-row, #abilityGrid .ability-wrap').forEach(row => {
     const inp = row.querySelector('input[type=text]'), holder = row.querySelector('.rp-no, .ability-meta'); if (!inp || !holder) return;
     let b = holder.querySelector('.stk');
     const r = streakRuleOf(inp.value.trim());
     if (!r) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('span'); holder.appendChild(b); }
-    b.className = 'stk ' + r.cls; b.textContent = (r.ico ? r.ico + ' ' : '') + r.label;
-    b.title = r.label + (r.rule ? ' · ' + r.rule : '') + ' · 📜 내전 룰에서 전체 보기';
+    b.className = 'stk ' + r.cls;
+    b.innerHTML = (r.label ? `<span class="stk-l">${r.ico ? r.ico + ' ' : ''}${r.label}</span>` : '')
+      + (r.star ? `<span class="tk star">⭐${r.star}</span>` : '') + (r.bomb ? `<span class="tk bomb">💣${r.bomb}</span>` : '');
+    const tk = r.star ? `⭐ 별 ${r.star}개 · ${TOKEN_GOAL - r.star}개 더 모으면 명예회원` : r.bomb ? `💣 폭탄 ${r.bomb}개 · ${TOKEN_GOAL - r.bomb}개 더 모이면 불명예회원` : '';
+    b.title = [r.label && r.label + (r.rule ? ' · ' + r.rule : ''), tk].filter(Boolean).join('\n') + '\n📜 내전 룰에서 전체 보기';
   });
 }
 
