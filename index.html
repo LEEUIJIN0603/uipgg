@@ -2740,6 +2740,39 @@
     .gl-A { color: #b9a2ff; border-color: #8a6ee0; } .gl-B { color: #8cc6f5; border-color: #4f93d0; }
     .gl-C { color: #93d0a8; border-color: #5a9e72; } .gl-D { color: #8c97a7; border-color: #5d6779; }
     .smkB em .gl { margin-left: 4px; position: relative; top: -2px; }
+    /* ── 💡 개선 제안 (누구나 · 익명) ── */
+    .fb-fab { position: fixed; right: 22px; bottom: 22px; z-index: 900; display: flex; align-items: center; gap: 7px; padding: 10px 16px 10px 13px; border-radius: 999px; border: 1px solid rgba(240,201,106,.45); background: linear-gradient(180deg, #2a2412, #1a160a); color: #f0d38a; font-weight: 700; font-size: .82rem; box-shadow: 0 6px 18px rgba(0,0,0,.45), 0 0 0 3px rgba(240,201,106,.08); cursor: pointer; font-family: inherit; }
+    .fb-fab:hover { border-color: #f0c96a; } .fb-fab i { font-style: normal; font-size: 1rem; }
+    html.admin .fb-fab { display: none; }
+    .fb-ov { position: fixed; inset: 0; z-index: 1200; background: rgba(5,8,14,.6); display: none; place-items: center; padding: 16px; } .fb-ov.open { display: grid; }
+    .fb-box { width: min(440px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px 20px 18px; box-shadow: 0 20px 50px rgba(0,0,0,.6); position: relative; }
+    .fb-box h3 { margin: 0 0 4px; font-size: 1.05rem; color: #fff; } .fb-box .sub { font-size: .74rem; color: #8a97a8; margin-bottom: 14px; padding-right: 30px; }
+    .fb-x { position: absolute; right: 14px; top: 12px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); background: none; color: #8a97a8; font-size: 1rem; cursor: pointer; }
+    .fb-l { display: block; font-size: .74rem; font-weight: 700; color: #c9d3df; margin: 12px 0 6px; } .fb-l small { font-weight: 500; color: #7f8ea6; margin-left: 4px; }
+    .fb-types { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .fb-types button { padding: 8px 4px; border-radius: 9px; border: 1px solid var(--border); background: rgba(255,255,255,.02); color: #b9c4d2; font-size: .74rem; cursor: pointer; font-family: inherit; white-space: nowrap; }
+    .fb-types button.on { border-color: #e8c169; background: rgba(232,193,105,.12); color: #fff; }
+    .fb-box textarea, .fb-box input { width: 100%; box-sizing: border-box; border-radius: 10px; border: 1px solid var(--border); background: #0f1724; color: #e6edf5; padding: 10px 12px; font: inherit; font-size: .85rem; }
+    .fb-box textarea { min-height: 110px; resize: vertical; } .fb-cnt { text-align: right; font-size: .66rem; color: #6f7d93; margin-top: 3px; }
+    .fb-where { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: .72rem; color: #8a97a8; } .fb-where b { color: #c9d3df; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--border); }
+    .fb-err { min-height: 0; font-size: .74rem; color: #ff9a9a; margin-top: 8px; } .fb-err.ok { color: #8fe0a8; }
+    .fb-send { width: 100%; margin-top: 10px; padding: 11px; border-radius: 10px; border: 0; background: linear-gradient(180deg, #f0d38a, #d9a63e); color: #1a1306; font-weight: 800; font-size: .9rem; cursor: pointer; font-family: inherit; } .fb-send:disabled { opacity: .6; cursor: default; }
+    .fb-anon { text-align: center; font-size: .66rem; color: #6f7d93; margin-top: 8px; }
+    @media (max-width: 760px) {
+      .fb-fab { right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); width: 46px; height: 46px; padding: 0; justify-content: center; } .fb-fab span { display: none; } .fb-fab i { font-size: 1.25rem; }
+      .fb-types { grid-template-columns: repeat(2, 1fr); }
+    }
+    /* 관리자: 📮 개선사항 */
+    .nav-badge { margin-left: auto; min-width: 18px; height: 18px; border-radius: 9px; background: #e05a5a; color: #fff; font-size: .66rem; font-weight: 800; display: inline-grid; place-items: center; padding: 0 5px; box-sizing: border-box; } .nav-badge[hidden] { display: none; }
+    .fbA-f { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 12px; } .fbA-f button { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: none; color: #b9c4d2; font-size: .74rem; cursor: pointer; font-family: inherit; } .fbA-f button.on { border-color: #e8c169; color: #fff; background: rgba(232,193,105,.12); }
+    .fbA-it { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: rgba(255,255,255,.02); } .fbA-it.new { border-left: 3px solid #e8c169; }
+    .fbA-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .72rem; color: #8a97a8; } .fbA-top .t { padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+    .fbA-top .t.bug { background: rgba(230,90,90,.15); color: #ff9a9a; } .fbA-top .t.feat { background: rgba(232,193,105,.15); color: #f0d38a; } .fbA-top .t.ui { background: rgba(140,120,240,.15); color: #c6b6ff; } .fbA-top .t.etc { background: rgba(140,160,190,.15); color: #b9c4d2; }
+    .fbA-top .pg { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: #c9d3df; } .fbA-top .who { margin-left: auto; color: #c9d3df; }
+    .fbA-body { margin: 8px 0 10px; color: #e6edf5; font-size: .86rem; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+    .fbA-st { display: flex; gap: 6px; flex-wrap: wrap; } .fbA-st button { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border); background: none; color: #8a97a8; font-size: .7rem; cursor: pointer; font-family: inherit; }
+    .fbA-st button.on { color: #fff; border-color: #5cc8ff; background: rgba(92,200,255,.12); } .fbA-st .del { margin-left: auto; color: #ff8a8a; }
+    .fbA-empty { text-align: center; color: #8a97a8; font-size: .82rem; padding: 26px 0; }
     .dh-acts { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
     .dh-acts .dh-dc, .dh-acts .dh-kt { margin-left: 0; }
     @media (max-width: 760px) { .day-head { flex-wrap: wrap; } .dh-acts { flex-basis: 100%; justify-content: flex-end; margin-top: 6px; } }
@@ -3444,6 +3477,7 @@
     <!-- 증바람 대회 메뉴는 숨김 (페이지는 남겨 둠) -->
     <div class="nav-sep" aria-hidden="true"></div>
     <button class="nav-btn" onclick="switchPage('assign',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg></span>팀 배정</button>
+    <button class="nav-btn adm-only" onclick="switchPage('feedback',this)"><span class="nav-ico" style="font-size:1rem">📮</span>개선사항<span class="nav-badge" id="fbBadge" hidden></span></button>
     <button class="nav-btn adm-only" onclick="switchPage('stats',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg></span>접속통계</button>
     <button class="nav-btn adm-only" onclick="switchPage('news',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg></span>협곡일보</button>
   </nav>
@@ -3701,6 +3735,18 @@
 </div>
 
 <!-- ▣ 접속통계 (관리자 링크에서만) -->
+<div class="page-view" id="view-feedback">
+  <div class="card fbA">
+    <div class="card-title"><span>▸ 📮 개선사항</span><span class="st-conn" id="fbConn"></span></div>
+    <div class="st-login" id="fbLogin">
+      <input type="password" id="fbPass" class="dc-input" placeholder="Supabase 개선사항 SQL에 넣은 열람 비밀번호" autocomplete="off" onkeydown="if(event.key==='Enter')loadFeedback(true)">
+      <button class="btn-main st-load" onclick="loadFeedback(true)">불러오기</button>
+    </div>
+    <div class="st-msg" id="fbMsg"></div>
+    <div class="fbA-f" id="fbFilter"></div>
+    <div id="fbList"></div>
+  </div>
+</div>
 <div class="page-view" id="view-stats">
   <div class="card st-setup">
     <div class="card-title"><span>▸ 접속통계</span><span class="st-conn" id="stConn"></span></div>
@@ -4397,6 +4443,7 @@ function switchPage(id, btn, keepMode) {
   if (id === 'stats' && typeof initStatsView === 'function') initStatsView();
   if (id === 'tier' && typeof renderTier === 'function') renderTier();
   if (id === 'news' && typeof renderNews === 'function') renderNews();
+  if (id === 'feedback' && typeof loadFeedback === 'function') loadFeedback(false);
 }
 
 function switchTab(id, btn) {
@@ -9546,6 +9593,89 @@ async function logVisit(menu, detail) {
     });
   } catch (e) { /* 기록 실패해도 사이트는 그대로 */ }
 }
+// ── 💡 개선 제안: 누구나 익명으로 보내고(쓰기만), 관리자 📮 개선사항 메뉴에서 열람 비밀번호로 봐요 ──
+//   Supabase: lol_feedback 표(쓰기만 허용) + lol_fb_list / lol_fb_set / lol_fb_del 함수(비밀번호 확인)
+const FB_KIND = { bug: '🐞 오류', feat: '✨ 기능 제안', ui: '🎨 디자인', etc: '💬 기타' };
+const FB_ST = { new: '새 의견', seen: '확인', done: '반영 완료', hold: '보류' };
+const FB_PASS_KEY = 'lol_fb_pass', FB_LAST_KEY = 'uipgg_fb_last';
+let _fbKind = 'feat', _fbRows = [], _fbFilter = 'all';
+function fbCurPage() { const b = document.querySelector('.nav-btn.active'); return b ? b.textContent.replace(/\d+$/, '').trim() : ''; }
+function openFb() {
+  document.getElementById('fbTypes').innerHTML = Object.entries(FB_KIND).map(([k, v]) => `<button type="button" class="${k === _fbKind ? 'on' : ''}" onclick="_fbKind='${k}';this.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${v}</button>`).join('');
+  document.getElementById('fbPage').textContent = fbCurPage() || '-';
+  const e = document.getElementById('fbErr'); e.textContent = ''; e.className = 'fb-err';
+  document.getElementById('fbPop').classList.add('open');
+  layerOpen('fb', () => closeFb(true));
+  setTimeout(() => document.getElementById('fbBody').focus(), 50);
+}
+function closeFb(fromBack) { document.getElementById('fbPop').classList.remove('open'); if (!fromBack) layerClose('fb'); }
+async function sendFb() {
+  const body = document.getElementById('fbBody').value.trim(), who = document.getElementById('fbWho').value.trim();
+  const err = document.getElementById('fbErr'), btn = document.getElementById('fbSend');
+  err.className = 'fb-err';
+  if (body.length < 2) { err.textContent = '내용을 조금만 더 적어 주세요'; return; }
+  let last = 0; try { last = +localStorage.getItem(FB_LAST_KEY) || 0; } catch (e) {}
+  if (Date.now() - last < 60000) { err.textContent = '잠시 후에 다시 보내 주세요 (1분에 한 번)'; return; }
+  if (!VISIT_READY) { err.textContent = '지금은 보낼 수 없어요'; return; }
+  btn.disabled = true; btn.textContent = '보내는 중…';
+  try {
+    const r = await fetch(sbUrl('lol_feedback'), { method: 'POST', headers: { ...sbHeaders(), Prefer: 'return=minimal' },
+      body: JSON.stringify({ kind: _fbKind, page: fbCurPage().slice(0, 30), body: body.slice(0, 500), who: who.slice(0, 20) || null }) });
+    if (!r.ok) throw new Error(r.status);
+    try { localStorage.setItem(FB_LAST_KEY, String(Date.now())); } catch (e) {}
+    document.getElementById('fbBody').value = ''; document.getElementById('fbCnt').textContent = '0 / 500';
+    err.className = 'fb-err ok'; err.textContent = '고마워요! 관리자에게 전달했어요 🙌';
+    setTimeout(() => { if (document.getElementById('fbPop').classList.contains('open')) closeFb(); }, 1400);
+  } catch (e) { err.textContent = '보내지 못했어요. 잠시 후 다시 시도해 주세요'; }
+  btn.disabled = false; btn.textContent = '보내기';
+}
+async function fbRpc(fn, body) {
+  const r = await fetch(sbUrl('rpc/' + fn), { method: 'POST', headers: sbHeaders(), body: JSON.stringify(body) });
+  const t = await r.text();
+  if (!r.ok) throw new Error(/wrong password/.test(t) ? 'pass' : 'net');
+  return t ? JSON.parse(t) : null;
+}
+function fbPass() { try { return localStorage.getItem(FB_PASS_KEY) || ''; } catch (e) { return ''; } }
+async function loadFeedback(fromInput) {
+  const msg = document.getElementById('fbMsg'), inp = document.getElementById('fbPass');
+  const pass = (fromInput ? inp.value.trim() : fbPass());
+  if (!pass) { document.getElementById('fbLogin').style.display = ''; msg.textContent = '열람 비밀번호를 넣고 불러오기를 눌러 주세요'; return; }
+  msg.textContent = '불러오는 중…';
+  try {
+    _fbRows = (await fbRpc('lol_fb_list', { pass })) || [];
+    try { localStorage.setItem(FB_PASS_KEY, pass); } catch (e) {}
+    document.getElementById('fbLogin').style.display = 'none'; msg.textContent = '';
+    document.getElementById('fbConn').textContent = '🔓 연결됨';
+    renderFeedback();
+  } catch (e) {
+    if (e.message === 'pass') { try { localStorage.removeItem(FB_PASS_KEY); } catch (er) {} document.getElementById('fbLogin').style.display = ''; }
+    msg.textContent = e.message === 'pass' ? '⚠️ 비밀번호가 맞지 않아요' : '⚠️ 불러오지 못했어요 (Supabase에 개선사항 SQL을 실행했는지 확인해 주세요)';
+  }
+}
+function fbBadge() { const n = _fbRows.filter(r => r.status === 'new').length, b = document.getElementById('fbBadge'); if (b) { b.hidden = !n; b.textContent = n; } }
+function renderFeedback() {
+  fbBadge();
+  const cnt = k => k === 'all' ? _fbRows.length : _fbRows.filter(r => r.status === k).length;
+  document.getElementById('fbFilter').innerHTML = [['all', '전체'], ...Object.entries(FB_ST)].map(([k, v]) => `<button class="${k === _fbFilter ? 'on' : ''}" onclick="_fbFilter='${k}';renderFeedback()">${v} ${cnt(k)}</button>`).join('');
+  const rows = _fbRows.filter(r => _fbFilter === 'all' || r.status === _fbFilter);
+  const when = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  document.getElementById('fbList').innerHTML = rows.length ? rows.map(r => `<div class="fbA-it${r.status === 'new' ? ' new' : ''}">
+    <div class="fbA-top"><span class="t ${r.kind}">${FB_KIND[r.kind] || r.kind}</span>${r.page ? `<span class="pg">📍 ${escapeHtml(r.page)}</span>` : ''}<span>${when(r.created_at)}</span><span class="who">${r.who ? '👤 ' + escapeHtml(r.who) : '익명'}</span></div>
+    <div class="fbA-body">${escapeHtml(r.body)}</div>
+    <div class="fbA-st">${Object.entries(FB_ST).map(([k, v]) => `<button class="${k === r.status ? 'on' : ''}" onclick="setFb(${r.id},'${k}')">${v}</button>`).join('')}<button class="del" onclick="delFb(${r.id})">삭제</button></div></div>`).join('')
+    : `<div class="fbA-empty">${_fbRows.length ? '이 상태의 의견이 없어요' : '아직 들어온 의견이 없어요'}</div>`;
+}
+async function setFb(id, st) {
+  const r = _fbRows.find(x => x.id === id); if (!r) return; const old = r.status; r.status = st; renderFeedback();
+  try { await fbRpc('lol_fb_set', { pass: fbPass(), fid: id, st }); } catch (e) { r.status = old; renderFeedback(); document.getElementById('fbMsg').textContent = '⚠️ 상태를 바꾸지 못했어요'; }
+}
+async function delFb(id) {
+  if (!confirm('이 의견을 지울까요? 되돌릴 수 없어요')) return;
+  try { await fbRpc('lol_fb_del', { pass: fbPass(), fid: id }); _fbRows = _fbRows.filter(x => x.id !== id); renderFeedback(); }
+  catch (e) { document.getElementById('fbMsg').textContent = '⚠️ 지우지 못했어요'; }
+}
+// 관리자 페이지: 열람 비밀번호가 기억돼 있으면 새 의견 개수만 조용히 불러와 메뉴에 표시
+if (IS_ADMIN && fbPass() && VISIT_READY) setTimeout(() => fbRpc('lol_fb_list', { pass: fbPass() }).then(r => { _fbRows = r || []; fbBadge(); }).catch(() => {}), 1500);
 const PAGE_NAME = { dash: '대시보드', assign: '팀 배정', record: '전적', rank: '순위', summoner: '소환사 정보', hall: '명예의 전당', tier: '챔프 티어', cup: '증바람 대회', stats: '접속통계' };
 if (VISIT_ON) {
   const note = document.getElementById('visitNote');
@@ -9676,5 +9806,24 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
   if (id === 'record' && sub === 'aram') switchRecMode('aram', true);
 })();
 </script>
+<button class="fb-fab" id="fbFab" onclick="openFb()" title="개선 제안 보내기"><i>💡</i><span>개선 제안</span></button>
+<div class="fb-ov" id="fbPop" onclick="if(event.target===this)closeFb()">
+  <div class="fb-box">
+    <button class="fb-x" onclick="closeFb()" aria-label="닫기">✕</button>
+    <h3>💡 개선 제안</h3>
+    <div class="sub">불편한 점이나 바라는 기능을 자유롭게 남겨 주세요. 관리자에게만 전달돼요.</div>
+    <label class="fb-l">종류</label>
+    <div class="fb-types" id="fbTypes"></div>
+    <label class="fb-l" for="fbBody">내용</label>
+    <textarea id="fbBody" maxlength="500" placeholder="예) 순위에서 라인별로 정렬해서 보고 싶어요" oninput="document.getElementById('fbCnt').textContent=this.value.length+' / 500'"></textarea>
+    <div class="fb-cnt" id="fbCnt">0 / 500</div>
+    <label class="fb-l" for="fbWho">요청자 <small>(선택사항 · 비워두면 익명)</small></label>
+    <input id="fbWho" maxlength="20" placeholder="닉네임을 적어 주면 답장하기 쉬워요" autocomplete="off">
+    <div class="fb-where">📍 보낸 화면 <b id="fbPage">-</b> 자동으로 함께 전달돼요</div>
+    <div class="fb-err" id="fbErr"></div>
+    <button class="fb-send" id="fbSend" onclick="sendFb()">보내기</button>
+    <div class="fb-anon">요청자를 비워 두면 누가 보냈는지 알 수 없어요</div>
+  </div>
+</div>
 </body>
 </html>
