@@ -118,6 +118,7 @@
     .nav-btn:disabled { opacity: 0.35; cursor: default; }
     /* 전적 집계 메뉴와 팀 배정(도구) 사이 구분선 */
     .nav-sep { height: 1px; background: var(--border); margin: 10px 14px; flex-shrink: 0; }
+    .nav-adm-h { margin: 2px 16px 6px; font-size: .62rem; font-weight: 800; letter-spacing: 1px; color: #c9a45a; } .nav-adm-h::before { content: '['; } .nav-adm-h::after { content: ']'; }
     /* 관리자 링크 표시 띠 */
     .adm-bar { display: none; }
     html.admin .adm-bar { display: flex; align-items: center; justify-content: center; gap: 10px; position: sticky; top: 0; z-index: 1000;
@@ -150,6 +151,7 @@
       .nav-btn { width: auto; border-left: none; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0; }
       .nav-btn.active { border-bottom-color: var(--gold); }
       .nav-sep { width: 1px; height: auto; margin: 8px 6px; }
+      .nav-adm-h { display: none; }
     }
 
     /* PAGE — 2컬럼 레이아웃 */
@@ -3477,7 +3479,9 @@
     <!-- 증바람 대회 메뉴는 숨김 (페이지는 남겨 둠) -->
     <div class="nav-sep" aria-hidden="true"></div>
     <button class="nav-btn" onclick="switchPage('assign',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg></span>팀 배정</button>
-    <button class="nav-btn adm-only" onclick="switchPage('feedback',this)"><span class="nav-ico" style="font-size:1rem">📮</span>개선사항<span class="nav-badge" id="fbBadge" hidden></span></button>
+    <div class="nav-sep adm-only" aria-hidden="true"></div>
+    <div class="nav-adm-h adm-only">관리자전용</div>
+    <button class="nav-btn adm-only" onclick="switchPage('feedback',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><path d="M12 7.5a2.5 2.5 0 0 0-1.5 4.5v1h3v-1A2.5 2.5 0 0 0 12 7.5z"/></svg></span>개선사항<span class="nav-badge" id="fbBadge" hidden></span></button>
     <button class="nav-btn adm-only" onclick="switchPage('stats',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg></span>접속통계</button>
     <button class="nav-btn adm-only" onclick="switchPage('news',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg></span>협곡일보</button>
   </nav>
