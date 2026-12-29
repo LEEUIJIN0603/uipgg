@@ -3853,7 +3853,7 @@
 </div>
 <div class="news-alert" id="newsAlert" onclick="if (event.target === this || event.target.classList.contains('na-row')) closeNewsAlert()"><div class="na-row"><div class="na-box"></div><div class="nt-box"></div></div></div>
 <!-- 📜 27 시즌 패치노트 팝업 -->
-<div class="pn-pop" id="pnPop" onclick="if (event.target === this) closePatch()"><div class="pn-box" role="dialog" aria-label="27 시즌 패치노트"></div></div>
+<div class="pn-pop" id="pnPop" onclick="if (event.target === this) closePatch()"><div class="pn-box" role="dialog" aria-label="27 스플릿 1 패치노트"></div></div>
 <!-- 📰 협곡일보 팝업 (대시보드 1면 카드 · 새 호 배달) -->
 <div class="news-pop" id="newsPop" onclick="if (event.target === this) closeNews()">
   <div class="news-pop-box"><button class="news-x" onclick="closeNews()" aria-label="닫기">✕</button><div id="newsPopBody"></div></div>
@@ -9059,9 +9059,9 @@ const PATCH_ON = IS_ADMIN;                       // 관리자 링크에서 먼�
 const PATCH_HIDE_KEY = 'uipgg_patch27_hide';     // 값 = 다시 보여 줄 시각(ms)
 function patchHtml() {
   return `<button class="pn-x" onclick="closePatch()" aria-label="닫기">✕</button>
-  <div class="pn-hd"><small>PATCH NOTE</small><h3>📜 의P.GG 27 시즌 패치노트</h3><p>2027년 1월 1일 첫 경기부터 적용돼요</p></div>
+  <div class="pn-hd"><small>PATCH NOTE</small><h3>📜 의P.GG 27 스플릿 1 패치노트</h3><p>2027년 1월 1일 ~ 6월 30일</p></div>
   <div class="pn-body">
-    <div class="pn-c"><h4>🔄 새 시즌 시작</h4><ul>
+    <div class="pn-c"><h4>🔄 27 스플릿 1 시작</h4><ul>
       <li>27년 첫 경기부터 <b>순위 · 칭호 · 연승 · 연패 · 명예의 전당</b>이 모두 새로 시작돼요.</li>
       <li>26년 기록은 <b>팀 배정 실력 참고용</b>으로만 쓰여요. 27년 경기가 더 크게 반영돼요.</li></ul></div>
     <div class="pn-c"><h4>💯 의P 점수</h4><ul>
@@ -9107,7 +9107,7 @@ function closePatch(fromBack) {
 }
 function patchCardHtml() {
   return `<div class="db-sec"><button class="pn-card" onclick="openPatch()"><span class="pc-ico">📜</span>
-    <span class="pc-t"><small>PATCH NOTE · 2027.01.01부터</small><b>의P.GG 27 시즌 패치노트</b><span>세트 방식 · 별과 폭탄 · 스윕 보너스 · 연패 혜택 · 라인 배정</span></span>
+    <span class="pc-t"><small>PATCH NOTE · 2027.01.01 ~ 06.30</small><b>의P.GG 27 스플릿 1 패치노트</b><span>세트 방식 · 별과 폭탄 · 스윕 보너스 · 연패 혜택 · 라인 배정</span></span>
     <span class="pc-go">다시 보기 ›</span></button></div>`;
 }
 let _patchShown = false;
