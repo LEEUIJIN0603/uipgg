@@ -2687,9 +2687,12 @@
     .ds-box { width: min(560px, 100%); }
     .ds-h { padding-right: 34px; margin-bottom: 10px; } .ds-h b { display: block; font-size: 1rem; color: var(--text-bright); } .ds-h small { font-size: .72rem; color: #8a97a8; }
     .ds-img { max-height: 58vh; overflow-y: auto; border-radius: 10px; border: 1px solid #2c3a4e; background: #0b1018; } .ds-img img { display: block; width: 100%; }
-    .ds-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .ds-btns { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 8px; margin-top: 12px; }
     .ds-btns button { border: 0; border-radius: 10px; padding: 11px 8px; font: inherit; font-weight: 800; font-size: .86rem; cursor: pointer; }
-    .ds-dc { color: #fff; background: #5865f2; } .ds-cp { color: #1a1206; background: linear-gradient(135deg, #fff1c2, #f0c96a 55%, #c9932f); }
+    .ds-dc { color: #fff; background: #5865f2; } .ds-sv { color: #e6ebf2; background: #2a3546; box-shadow: inset 0 0 0 1px #3d4b61; }
+    .ds-tip { margin-top: 6px; font-size: .68rem; color: #7d8a9c; text-align: center; } .ds-tip:empty { display: none; }
+    @media (max-width: 760px) { .ds-btns { gap: 6px; } .ds-btns button { font-size: .78rem; padding: 11px 4px; } }
+    .ds-cp { color: #1a1206; background: linear-gradient(135deg, #fff1c2, #f0c96a 55%, #c9932f); }
     .ds-btns button:disabled { opacity: .7; cursor: default; }
     .ds-msg { min-height: 1em; margin-top: 8px; font-size: .74rem; color: #b9c3d0; text-align: center; } .ds-msg b { color: #fff; }
     .nm-wrap { position: relative; display: block; flex: 1; min-width: 0; }
@@ -9238,7 +9241,10 @@ async function shareDayToKakao(day, btn) {
   ktToast('💾 결과 이미지를 저장했어요<br>카톡 대화방에 <b>파일을 끌어다 놓거나</b> 첨부해 주세요');
 }
 
-// 📤 당일 내전 공유하기: 결과 이미지를 먼저 보여주고 → 디스코드로 공유 / 이미지 복사
+// 📤 당일 내전 공유하기: 결과 이미지를 먼저 보여주고 → 디스코드 / 카톡(휴대폰: 공유 창 · PC: 이미지 복사) / 이미지 저장
+//   휴대폰 브라우저가 클립보드에 넣은 이미지는 카톡 입력창에 붙여넣기가 안 돼요 → 휴대폰은 공유 창으로 바로 카톡에 보내요
+const IS_MOBILE_UA = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 let _shareCtx = null;
 async function openDayShare(day, btn) {
   if (!IS_ADMIN) return;
@@ -9256,7 +9262,8 @@ async function openDayShare(day, btn) {
   el.innerHTML = `<div class="nj-pop-box ds-box"><button class="na-x" onclick="closeDayShare()" aria-label="닫기">✕</button>
     <div class="ds-h"><b>📤 당일 내전 공유하기</b><small>${escapeHtml(label)} · ${dayMs.length}판</small></div>
     <div class="ds-img"><img src="${_shareCtx.url}" alt="내전 결과 이미지"></div>
-    <div class="ds-btns"><button class="ds-dc" onclick="dayShareDiscord(this)">📣 디스코드로 공유하기</button><button class="ds-cp" onclick="dayShareCopy(this)">📋 이미지 복사하기</button></div>
+    <div class="ds-btns"><button class="ds-dc" onclick="dayShareDiscord(this)">📣 디스코드</button>${IS_MOBILE_UA ? '<button class="ds-cp" onclick="dayShareKakao(this)">💬 카톡으로 보내기</button>' : '<button class="ds-cp" onclick="dayShareCopy(this)">📋 이미지 복사</button>'}<button class="ds-sv" onclick="dayShareSave(this)">💾 이미지 저장</button></div>
+    <div class="ds-tip">${IS_MOBILE_UA ? '이미지를 길게 눌러도 저장할 수 있어요' : ''}</div>
     <div class="ds-msg" id="dsMsg"></div></div>`;
   el.classList.add('open'); layerOpen('dayShare', () => closeDayShare(true));
 }
@@ -9275,18 +9282,35 @@ async function dayShareDiscord(btn) {
   } catch (e) { btn.textContent = '⚠️ 실패'; dsSay('디스코드로 보내지 못했어요 · ' + escapeHtml(e.message)); }
   setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 2500);
 }
-async function dayShareCopy(btn) {
+async function dayShareCopy(btn) {        // PC: 이미지 복사 → 카톡 PC · 디스코드에서 Ctrl + V
   const c = _shareCtx; if (!c) return;
   try {
     if (!navigator.clipboard || typeof ClipboardItem === 'undefined') throw new Error('no clipboard');
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': c.img })]);
-    btn.textContent = '✅ 복사했어요'; dsSay('카톡 · 디스코드 대화창에 <b>붙여넣기</b>(Ctrl + V / 길게 눌러 붙여넣기) 하세요');
-  } catch (e) {                                                       // 휴대폰 등 복사가 안 되면 공유 창 → 그것도 안 되면 저장
-    const file = new File([c.img], c.file, { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: c.label }); dsSay(''); return; } catch (x) { if (x && x.name === 'AbortError') return; } }
-    downloadBlob(c.img, c.file); btn.textContent = '💾 저장했어요'; dsSay('이 기기에서는 복사가 안 돼서 이미지로 저장했어요');
+    btn.textContent = '✅ 복사했어요'; dsSay('카톡 · 디스코드 대화창에서 <b>Ctrl + V</b>로 붙여넣으세요');
+  } catch (e) { downloadBlob(c.img, c.file); btn.textContent = '💾 저장했어요'; dsSay('이 브라우저에서는 복사가 안 돼서 이미지로 저장했어요'); }
+  setTimeout(() => { btn.textContent = '📋 이미지 복사'; }, 2500);
+}
+async function dayShareKakao(btn) {       // 휴대폰: 공유 창 → 카카오톡 → 대화방 선택
+  const c = _shareCtx; if (!c) return;
+  const file = new File([c.img], c.file, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); dsSay(''); return; }
+    catch (x) { if (x && x.name === 'AbortError') return; }
   }
-  setTimeout(() => { btn.textContent = '📋 이미지 복사하기'; }, 2500);
+  dayShareSave(btn.parentNode.querySelector('.ds-sv'));
+  dsSay('이 브라우저에서는 바로 보내기가 안 돼요 · 저장한 이미지를 카톡에서 <b>사진 첨부</b>로 보내 주세요');
+}
+async function dayShareSave(btn) {        // 이미지 저장: 아이폰은 공유 창의 "이미지 저장" → 사진 앱 · 그 외는 바로 내려받기
+  const c = _shareCtx; if (!c || !btn) return;
+  const file = new File([c.img], c.file, { type: 'image/png' });
+  if (IS_IOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+    dsSay('공유 창에서 <b>이미지 저장</b>을 누르면 사진 앱에 저장돼요');
+    try { await navigator.share({ files: [file] }); return; } catch (x) { if (x && x.name === 'AbortError') return; }
+  }
+  downloadBlob(c.img, c.file);
+  btn.textContent = '✅ 저장했어요'; dsSay(IS_MOBILE_UA ? '<b>다운로드</b> 폴더(갤러리)에 저장했어요' : '<b>다운로드</b> 폴더에 저장했어요');
+  setTimeout(() => { btn.textContent = '💾 이미지 저장'; }, 2500);
 }
 
 async function sendDayToDiscord(day, btn) {
