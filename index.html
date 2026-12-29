@@ -3150,11 +3150,13 @@
     .stk.lose { color: #8fc7ff; } .stk.win { color: #ffb35c; }
     .stk.lose2 { font-size: .6rem; font-weight: 600; color: #7c8796; filter: grayscale(1); opacity: .85; }
     .stk { gap: 5px; }
-    .tkw { display: inline-flex; gap: 3px; margin-left: 6px; margin-right: auto; cursor: help; }
-    .tk { display: inline-flex; align-items: center; gap: 1px; padding: 2px 5px; border-radius: 999px; font-size: .66rem; font-weight: 800; }
-    .tk.star { background: rgba(255,200,80,.14); color: #ffd77a; box-shadow: inset 0 0 0 1px rgba(255,200,80,.35); }
-    .tk.bomb { background: rgba(120,130,150,.16); color: #c3cad6; box-shadow: inset 0 0 0 1px rgba(150,160,180,.35); }
-    @media (max-width: 760px) { #randGrid .rp-row .rp-no { flex-basis: 150px; width: 150px; } .stk { font-size: .64rem; gap: 3px; } .tk { font-size: .6rem; padding: 2px 4px; } .tkw { margin-left: 4px; } }
+    .tkw { display: inline-flex; gap: 8px; margin-left: 8px; margin-right: auto; cursor: help; }
+    .tk { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; }
+    .tk i { font-style: normal; font-size: 18px; line-height: 1; }
+    .tk b { position: absolute; right: -6px; top: -5px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box; border-radius: 8px; font: 900 10px/15px Arial, sans-serif; text-align: center; }
+    .tk.star { background: rgba(255,200,80,.14); box-shadow: inset 0 0 0 1.5px rgba(255,200,80,.5); } .tk.star b { background: #ffcc4d; color: #2a1a00; }
+    .tk.bomb { background: rgba(120,130,150,.16); box-shadow: inset 0 0 0 1.5px rgba(170,180,200,.45); } .tk.bomb b { background: #e2626a; color: #fff; }
+    @media (max-width: 760px) { #randGrid .rp-row .rp-no { flex-basis: 150px; width: 150px; } .stk { font-size: .64rem; gap: 3px; } .tk { width: 25px; height: 25px; } .tk i { font-size: 15px; } .tkw { margin-left: 5px; } }
     .rule-hint { color: #f0c96a; }
     @media (max-width: 760px) { .rule-cols { grid-template-columns: 1fr; } .rule-bar { padding: 10px 12px; gap: 10px; } .rb-t small { font-size: .66rem; } .rb-go { padding: 4px 9px; font-size: .7rem; } }
     /* ══ 챔프 티어 ══ */
@@ -4374,7 +4376,7 @@ function paintRuleBadges() {
     const r = streakRuleOf(inp.value.trim());
     if (!r) { if (b) b.remove(); if (w) w.remove(); return; }
     // ⭐/💣: 참가자 번호 바로 옆 고정 칸 · 연승·연패: 오른쪽 끝
-    const tks = (r.star ? `<span class="tk star">⭐${r.star}</span>` : '') + (r.bomb ? `<span class="tk bomb">💣${r.bomb}</span>` : '');
+    const tks = (r.star ? `<span class="tk star"><i>⭐</i><b>${r.star}</b></span>` : '') + (r.bomb ? `<span class="tk bomb"><i>💣</i><b>${r.bomb}</b></span>` : '');
     if (tks) { if (!w) { w = document.createElement('span'); w.className = 'tkw'; } if (b) holder.insertBefore(w, b); else holder.appendChild(w); w.innerHTML = tks; } else if (w) w.remove();
     if (!r.label) { if (b) b.remove(); }
     else { if (!b) { b = document.createElement('span'); holder.appendChild(b); }
