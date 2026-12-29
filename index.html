@@ -2502,6 +2502,49 @@
     .na-btns { display: flex; gap: 8px; margin-top: 8px; }
     .na-go { flex: 1; border: none; border-radius: 999px; padding: 9px 0; font-family: inherit; font-weight: 800; font-size: .82rem; color: #1a1206; background: linear-gradient(90deg, #ffe39a, #d9a63c); cursor: pointer; }
     .na-later { border: 1px solid #3a4658; background: transparent; color: #8a97a8; border-radius: 999px; padding: 9px 14px; font-family: inherit; font-size: .76rem; cursor: pointer; }
+    /* 📜 27 시즌 패치노트 (접속 시 팝업 · 대시보드 카드로 다시 열기) */
+    .pn-pop { display: none; position: fixed; inset: 0; z-index: 1650; background: rgba(2,5,10,.8); align-items: center; justify-content: center; padding: 20px 14px; }
+    .pn-pop.open { display: flex; animation: fadeUp .25s ease; }
+    .pn-box { position: relative; width: min(760px, 100%); max-height: calc(100vh - 40px); display: flex; flex-direction: column; border-radius: 18px; overflow: hidden;
+      background: linear-gradient(180deg, #1b2534, #10171f); border: 1px solid rgba(240,201,106,.5); box-shadow: 0 24px 60px rgba(0,0,0,.65), 0 0 40px rgba(240,190,80,.08); animation: naDrop .6s cubic-bezier(.2,.9,.3,1.2) both; }
+    .pn-hd { position: relative; padding: 22px 24px 18px; text-align: center; background: radial-gradient(120% 140% at 50% 0%, rgba(240,190,80,.22), transparent 60%); border-bottom: 1px solid rgba(240,201,106,.25); }
+    .pn-hd small { display: inline-block; font-size: .68rem; font-weight: 800; letter-spacing: 2px; color: #1a1206; background: linear-gradient(90deg, #ffe39a, #d9a63c); border-radius: 999px; padding: 3px 12px; }
+    .pn-hd h3 { margin: 10px 0 4px; font-size: 1.45rem; font-weight: 900; color: #ffe7a8; letter-spacing: -.3px; }
+    .pn-hd p { margin: 0; font-size: .8rem; color: #b9c3d2; }
+    .pn-x { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid #3a4658; background: rgba(14,20,29,.85); color: #d9e0ea; font-size: .95rem; cursor: pointer; }
+    .pn-x:hover { border-color: #f0c96a; color: #fff; }
+    .pn-body { overflow-y: auto; padding: 16px 18px 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; scrollbar-width: thin; scrollbar-color: rgba(240,201,106,.55) transparent; }
+    .pn-body::-webkit-scrollbar { width: 6px; } .pn-body::-webkit-scrollbar-thumb { background: rgba(240,201,106,.55); border-radius: 6px; }
+    .pn-c { border-radius: 12px; padding: 12px 14px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.06); }
+    .pn-c.wide { grid-column: 1 / -1; }
+    .pn-c h4 { margin: 0 0 7px; font-size: .92rem; font-weight: 800; color: #f3d58a; display: flex; align-items: center; gap: 6px; }
+    .pn-c h4 em { font-style: normal; font-size: .58rem; font-weight: 800; color: #1a1206; background: #8fe3a8; border-radius: 4px; padding: 1px 6px; }
+    .pn-c ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+    .pn-c li { position: relative; padding-left: 12px; font-size: .8rem; line-height: 1.55; color: #d6dde8; word-break: keep-all; }
+    .pn-c li::before { content: ''; position: absolute; left: 1px; top: .62em; width: 4px; height: 4px; border-radius: 50%; background: #c9a24e; }
+    .pn-c li b { color: #fff; } .pn-c li .g { color: #ffd77a; font-weight: 800; } .pn-c li .bl { color: #8fc7ff; font-weight: 800; }
+    .pn-tok { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 9px; }
+    .pn-tok div { border-radius: 10px; padding: 10px; text-align: center; font-size: .76rem; color: #c9d2de; line-height: 1.5; }
+    .pn-tok div b { display: block; font-size: 1.02rem; margin-bottom: 2px; }
+    .pn-tok .st { background: rgba(255,200,80,.1); box-shadow: inset 0 0 0 1px rgba(255,200,80,.35); } .pn-tok .st b { color: #ffd77a; }
+    .pn-tok .bm { background: rgba(120,130,150,.12); box-shadow: inset 0 0 0 1px rgba(150,160,180,.35); } .pn-tok .bm b { color: #d3d9e3; }
+    .pn-rule { display: flex; gap: 8px; } .pn-rule span { flex: 1; text-align: center; border-radius: 9px; padding: 8px 4px; background: rgba(70,110,200,.12); box-shadow: inset 0 0 0 1px rgba(110,160,255,.35); font-size: .76rem; color: #d6e4ff; line-height: 1.4; }
+    .pn-rule span b { display: block; color: #8fc7ff; font-size: .82rem; }
+    .pn-ft { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px 14px; border-top: 1px solid rgba(255,255,255,.06); background: rgba(0,0,0,.18); }
+    .pn-ft label { display: flex; align-items: center; gap: 7px; font-size: .78rem; color: #9aa6b6; cursor: pointer; user-select: none; }
+    .pn-ft input { width: 16px; height: 16px; accent-color: #d9a63c; cursor: pointer; }
+    .pn-ok { border: none; border-radius: 999px; padding: 9px 26px; font-family: inherit; font-weight: 800; font-size: .84rem; color: #1a1206; background: linear-gradient(90deg, #ffe39a, #d9a63c); cursor: pointer; }
+    .pn-card { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; border-radius: 12px; cursor: pointer; text-align: left; font-family: inherit; color: var(--text);
+      background: radial-gradient(120% 160% at 0% 0%, rgba(240,190,80,.16), transparent 55%), linear-gradient(100deg, #1b2434, #111925); border: 1px solid rgba(240,201,106,.45); transition: transform .15s, border-color .15s; }
+    .pn-card:hover { border-color: #f0c96a; transform: translateY(-1px); }
+    .pn-card .pc-ico { font-size: 1.7rem; flex-shrink: 0; }
+    .pn-card .pc-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .pn-card .pc-t small { font-size: .68rem; color: #c9a24e; font-weight: 700; letter-spacing: .5px; }
+    .pn-card .pc-t b { font-size: 1.04rem; font-weight: 900; color: #ffe7a8; }
+    .pn-card .pc-t span { font-size: .74rem; color: #9aa6b6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pn-card .pc-go { flex-shrink: 0; font-size: .76rem; font-weight: 700; color: #1a1206; background: linear-gradient(90deg, #ffe39a, #d9a63c); border-radius: 999px; padding: 6px 12px; }
+    @media (max-width: 760px) { .pn-pop { padding: 10px 8px; } .pn-box { max-height: calc(100vh - 20px); } .pn-body { grid-template-columns: 1fr; padding: 12px 12px 4px; } .pn-tok { grid-template-columns: 1fr; } .pn-hd { padding: 18px 44px 14px; } .pn-hd h3 { font-size: 1.2rem; }
+      .pn-ft { padding: 10px 12px 12px; } .pn-card { gap: 10px; padding: 10px 12px; } .pn-card .pc-t span { display: none; } .pn-card .pc-go { padding: 5px 10px; font-size: .7rem; } }
     /* 📰 대시보드 1면 카드 + 신문 팝업 */
     .news-card { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; border-radius: 12px; cursor: pointer; text-align: left; font-family: inherit; color: var(--text);
       background: radial-gradient(rgba(255,255,255,.03) 1px, transparent 1px) 0 0 / 4px 4px, linear-gradient(100deg, #182232, #111925); border: 1px solid #3a4658; box-shadow: inset 0 0 0 1px rgba(255,255,255,.02); transition: border-color .15s, transform .15s; }
@@ -3102,15 +3145,16 @@
     /* 연승·연패: 참가자 번호 칸(너비 고정) 안, 닉네임 쪽에 붙여서 "🧊 2연패" 한 줄만 */
     #randGrid .rp-row .rp-no { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex: 0 0 168px; width: 168px; min-width: 0; white-space: nowrap; }
     .ability-meta .stk { margin-left: auto; flex-shrink: 0; }
-    .ability-meta:has(.stk) .ability-hint { display: none; }
+    .ability-meta:has(.stk) .ability-hint, .ability-meta:has(.tkw) .ability-hint { display: none; }
     .stk { display: inline-flex; align-items: center; gap: 2px; font-size: .7rem; font-weight: 800; line-height: 1; white-space: nowrap; cursor: help; }
     .stk.lose { color: #8fc7ff; } .stk.win { color: #ffb35c; }
     .stk.lose2 { font-size: .6rem; font-weight: 600; color: #7c8796; filter: grayscale(1); opacity: .85; }
     .stk { gap: 5px; }
-    .stk .tk { display: inline-flex; align-items: center; gap: 1px; padding: 2px 5px; border-radius: 999px; font-size: .66rem; font-weight: 800; }
-    .stk .tk.star { background: rgba(255,200,80,.14); color: #ffd77a; box-shadow: inset 0 0 0 1px rgba(255,200,80,.35); }
-    .stk .tk.bomb { background: rgba(120,130,150,.16); color: #c3cad6; box-shadow: inset 0 0 0 1px rgba(150,160,180,.35); }
-    @media (max-width: 760px) { #randGrid .rp-row .rp-no { flex-basis: 150px; width: 150px; } .stk { font-size: .64rem; gap: 3px; } .stk .tk { font-size: .6rem; padding: 2px 4px; } }
+    .tkw { display: inline-flex; gap: 3px; margin-left: 6px; margin-right: auto; cursor: help; }
+    .tk { display: inline-flex; align-items: center; gap: 1px; padding: 2px 5px; border-radius: 999px; font-size: .66rem; font-weight: 800; }
+    .tk.star { background: rgba(255,200,80,.14); color: #ffd77a; box-shadow: inset 0 0 0 1px rgba(255,200,80,.35); }
+    .tk.bomb { background: rgba(120,130,150,.16); color: #c3cad6; box-shadow: inset 0 0 0 1px rgba(150,160,180,.35); }
+    @media (max-width: 760px) { #randGrid .rp-row .rp-no { flex-basis: 150px; width: 150px; } .stk { font-size: .64rem; gap: 3px; } .tk { font-size: .6rem; padding: 2px 4px; } .tkw { margin-left: 4px; } }
     .rule-hint { color: #f0c96a; }
     @media (max-width: 760px) { .rule-cols { grid-template-columns: 1fr; } .rule-bar { padding: 10px 12px; gap: 10px; } .rb-t small { font-size: .66rem; } .rb-go { padding: 4px 9px; font-size: .7rem; } }
     /* ══ 챔프 티어 ══ */
@@ -3487,7 +3531,7 @@
     <div class="nav-adm-h adm-only">관리자전용</div>
     <button class="nav-btn adm-only" onclick="switchPage('feedback',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><path d="M12 7.5a2.5 2.5 0 0 0-1.5 4.5v1h3v-1A2.5 2.5 0 0 0 12 7.5z"/></svg></span>개선사항<span class="nav-badge" id="fbBadge" hidden></span></button>
     <button class="nav-btn adm-only" onclick="switchPage('stats',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg></span>접속통계</button>
-    <button class="nav-btn adm-only" onclick="switchPage('news',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg></span>협곡일보</button>
+    <button class="nav-btn adm-only" style="display:none" onclick="switchPage('news',this)"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg></span>협곡일보</button>
   </nav>
 </aside>
 
@@ -3806,6 +3850,8 @@
     <div class="hp-box cp-box"><button class="hp-close" onclick="closeChampPop()">✕</button><div id="cpBody"></div></div>
 </div>
 <div class="news-alert" id="newsAlert" onclick="if (event.target === this || event.target.classList.contains('na-row')) closeNewsAlert()"><div class="na-row"><div class="na-box"></div><div class="nt-box"></div></div></div>
+<!-- 📜 27 시즌 패치노트 팝업 -->
+<div class="pn-pop" id="pnPop" onclick="if (event.target === this) closePatch()"><div class="pn-box" role="dialog" aria-label="27 시즌 패치노트"></div></div>
 <!-- 📰 협곡일보 팝업 (대시보드 1면 카드 · 새 호 배달) -->
 <div class="news-pop" id="newsPop" onclick="if (event.target === this) closeNews()">
   <div class="news-pop-box"><button class="news-x" onclick="closeNews()" aria-label="닫기">✕</button><div id="newsPopBody"></div></div>
@@ -4321,18 +4367,21 @@ function streakRuleOf(name) {
   return null;
 }
 function paintRuleBadges() {
-  // 참가자 번호 칸 오른쪽(닉네임 쪽)에 "🔥 3연승 ⭐2" 한 줄 — 룰 설명은 마우스를 올리면
+  // 참가자 번호 옆 ⭐/💣 · 오른쪽(닉네임 쪽)에 "🔥 3연승" — 룰 설명은 마우스를 올리면
   document.querySelectorAll('#randGrid .rp-row, #abilityGrid .ability-wrap').forEach(row => {
     const inp = row.querySelector('input[type=text]'), holder = row.querySelector('.rp-no, .ability-meta'); if (!inp || !holder) return;
-    let b = holder.querySelector('.stk');
+    let b = holder.querySelector('.stk'), w = holder.querySelector('.tkw');
     const r = streakRuleOf(inp.value.trim());
-    if (!r) { if (b) b.remove(); return; }
-    if (!b) { b = document.createElement('span'); holder.appendChild(b); }
-    b.className = 'stk ' + r.cls;
-    b.innerHTML = (r.label ? `<span class="stk-l">${r.ico ? r.ico + ' ' : ''}${r.label}</span>` : '')
-      + (r.star ? `<span class="tk star">⭐${r.star}</span>` : '') + (r.bomb ? `<span class="tk bomb">💣${r.bomb}</span>` : '');
+    if (!r) { if (b) b.remove(); if (w) w.remove(); return; }
+    // ⭐/💣: 참가자 번호 바로 옆 고정 칸 · 연승·연패: 오른쪽 끝
+    const tks = (r.star ? `<span class="tk star">⭐${r.star}</span>` : '') + (r.bomb ? `<span class="tk bomb">💣${r.bomb}</span>` : '');
+    if (tks) { if (!w) { w = document.createElement('span'); w.className = 'tkw'; } if (b) holder.insertBefore(w, b); else holder.appendChild(w); w.innerHTML = tks; } else if (w) w.remove();
+    if (!r.label) { if (b) b.remove(); }
+    else { if (!b) { b = document.createElement('span'); holder.appendChild(b); }
+      b.className = 'stk ' + r.cls; b.innerHTML = `<span class="stk-l">${r.ico ? r.ico + ' ' : ''}${r.label}</span>`; }
     const tk = r.star ? `⭐ 별 ${r.star}개 · ${TOKEN_GOAL - r.star}개 더 모으면 명예회원` : r.bomb ? `💣 폭탄 ${r.bomb}개 · ${TOKEN_GOAL - r.bomb}개 더 모이면 불명예회원` : '';
-    b.title = [r.label && r.label + (r.rule ? ' · ' + r.rule : ''), tk].filter(Boolean).join('\n') + '\n📜 내전 룰에서 전체 보기';
+    const t = [r.label && r.label + (r.rule ? ' · ' + r.rule : ''), tk].filter(Boolean).join('\n') + '\n📜 내전 룰에서 전체 보기';
+    [b, w].forEach(el => { if (el && el.isConnected) el.title = t; });
   });
 }
 
@@ -8340,10 +8389,10 @@ function renderDashboard() {
   const augTop = Object.entries(AU).sort((a, b) => b[1].g - a[1].g || b[1].w - a[1].w).slice(0, 10);
   const row5 = augTop.length ? `<div class="db-sec"><div class="db-box"><div class="db-h"><b>✨ 인기 증강</b><span>많이 고른 순 · 고른 사람 기준 승률</span></div>
     <div class="aug-grid">${augTop.map(([a, v], i) => `<div class="dl"><span class="dl-n">${i + 1}</span>${augIcon(a, 'big')}<div class="dl-main"><b>${escapeHtml(augInfo(a).name)}</b><small>${v.w}승 ${v.g - v.w}패</small></div><div class="dl-v">${v.g}회<small>승률 ${Math.round(v.w / v.g * 100)}%</small></div></div>`).join('')}</div></div></div>` : '';
-  box.innerHTML = (recMode === 'rift' ? newsCardHtml() : '') + kpi + (recMode === 'rift' ? `<div class="db-sec dmem side">${memberBoard('w', 1, memberChalHtml('w', undefined, true), true)}</div>` : `<div class="db-sec dmem-a">${aramMemberHtml()}</div>`) + row2 + row3 + row4 + row5;
+  box.innerHTML = (PATCH_ON ? patchCardHtml() : recMode === 'rift' ? newsCardHtml() : '') + kpi + (recMode === 'rift' ? `<div class="db-sec dmem side">${memberBoard('w', 1, memberChalHtml('w', undefined, true), true)}</div>` : `<div class="db-sec dmem-a">${aramMemberHtml()}</div>`) + row2 + row3 + row4 + row5;
   hofInit();
   initCarousel();
-  setTimeout(maybeDeliverNews, 700);
+  setTimeout(PATCH_ON ? maybeShowPatch : maybeDeliverNews, 700);   // 관리자: 협곡일보 대신 패치노트
 }
 
 // ── 칭호 캐러셀 ──
@@ -9002,6 +9051,68 @@ function newsCardHtml() {
       <span class="nc-t"><small>협곡일보 제 ${B.no}호 · ${B.when}</small>${B.kick ? `<i>${B.kick}</i>` : ''}<b>${B.head}</b></span>
       ${B.img ? `<span class="nc-img"><img src="${B.img}" alt="" loading="lazy" onerror="this.remove()"></span>` : ''}
       <span class="nc-go">신문 펼치기 ›</span></button></div>`;
+}
+// ══ 📜 27 시즌 패치노트: 접속하면 팝업 (하루 동안 보지 않기) · 대시보드 맨 위 카드로 다시 열기 · 협곡일보 대신 ══
+const PATCH_ON = IS_ADMIN;                       // 관리자 링크에서 먼저 → 확인 후 모두에게
+const PATCH_HIDE_KEY = 'uipgg_patch27_hide';     // 값 = 다시 보여 줄 시각(ms)
+function patchHtml() {
+  return `<button class="pn-x" onclick="closePatch()" aria-label="닫기">✕</button>
+  <div class="pn-hd"><small>PATCH NOTE</small><h3>📜 의P.GG 27 시즌 패치노트</h3><p>2027년 1월 1일 첫 경기부터 적용돼요</p></div>
+  <div class="pn-body">
+    <div class="pn-c"><h4>🔄 새 시즌 시작</h4><ul>
+      <li>27년 첫 경기부터 <b>순위 · 칭호 · 연승 · 연패 · 명예의 전당</b>이 모두 새로 시작돼요.</li>
+      <li>26년 기록은 <b>팀 배정 실력 참고용</b>으로만 쓰여요. 27년 경기가 더 크게 반영돼요.</li></ul></div>
+    <div class="pn-c"><h4>💯 의P 점수</h4><ul>
+      <li>실력 점수 이름이 <span class="g">의P 점수</span>로 바뀌어요.</li>
+      <li><b>70점이면 보통</b>, 80점이 넘으면 잘하는 편이에요.</li></ul></div>
+    <div class="pn-c"><h4>🔥 세트 방식</h4><ul>
+      <li>같은 팀으로 <b>무조건 3판</b>을 해요. 이 3판이 <b>한 세트</b>예요.</li>
+      <li>세트에서 이기면 <span class="g">연승 +1</span>, 지면 <span class="bl">연패 +1</span>이에요.</li>
+      <li>2판만 했다면 2판 결과로 정해요. 1승 1패면 무승부라서 연승·연패가 그대로 이어져요.</li></ul></div>
+    <div class="pn-c"><h4>🧹 2승 0패 후 3번째 판 <em>NEW</em></h4><ul>
+      <li><b>진 팀</b>: 3번째 판은 <b>라인을 마음대로</b> 골라 반격할 수 있어요!</li>
+      <li><b>이긴 팀</b>: 3승 0패면 <span class="g">스윕 보너스 의P 점수 +1점</span>. 횟수 제한 없이 쌓여요.</li>
+      <li>3번째 판도 일반 경기처럼 기록에 들어가요.</li></ul></div>
+    <div class="pn-c wide"><h4>⭐ 명예회원 · 💣 불명예회원 <em>개편</em></h4>
+      <div class="pn-tok"><div class="st"><b>⭐ 5연승마다 별 1개</b>별 5개를 모으면 명예회원!</div><div class="bm"><b>💣 5연패마다 폭탄 1개</b>폭탄 5개가 모이면 불명예회원…</div></div><ul>
+      <li>별을 받은 뒤에도 연승이 이어지면, 거기서부터 <b>5번 더 이길 때마다</b> 별을 또 받아요. (7연승이면 별 1개 + 다음 별까지 2승)</li>
+      <li>연승이 끊겨도 받은 별은 그대로예요. 나중에 다시 5연승을 하면 또 받아요. 폭탄도 똑같아요.</li>
+      <li><b>별과 폭탄은 서로 지워져요.</b> 폭탄이 있을 때 5연승을 하면 폭탄이 1개 없어지고, 별이 있을 때 5연패를 하면 별이 1개 없어져요.</li>
+      <li>명예회원이 된 뒤에도 별을 다시 모아 <b>제 Ⅱ대, 제 Ⅲ대</b>에 도전할 수 있어요. <b>칼바람도 같은 방식</b>이고 따로 세요.</li></ul></div>
+    <div class="pn-c"><h4>🧊 연패 혜택</h4>
+      <div class="pn-rule"><span><b>4연패</b>기피 포지션 2개 선택</span><span><b>5연패</b>팀 선택권<br>(랜덤 2팀 중 1팀)</span></div>
+      <ul style="margin-top:8px"><li>연승 페널티는 없어져요.</li></ul></div>
+    <div class="pn-c"><h4>🧭 라인 배정</h4><ul>
+      <li>27년에 한 라인을 <b>25% 넘게</b> 갔다면, 그 라인에는 한동안 배정되지 않아요.</li>
+      <li>대신 <b>덜 간 라인</b>에 먼저 배정돼요. 다섯 라인을 고르게 돌게 돼요!</li></ul></div>
+  </div>
+  <div class="pn-ft"><label><input type="checkbox" id="pnHide"> 하루 동안 보지 않기</label><button class="pn-ok" onclick="closePatch()">확인</button></div>`;
+}
+function patchDue() { if (!PATCH_ON) return false; try { return Date.now() >= +(localStorage.getItem(PATCH_HIDE_KEY) || 0); } catch (e) { return true; } }
+function openPatch() {
+  const pop = document.getElementById('pnPop'); if (!pop) return;
+  pop.querySelector('.pn-box').innerHTML = patchHtml();
+  pop.querySelector('.pn-body').scrollTop = 0;
+  pop.classList.add('open'); document.body.style.overflow = 'hidden';
+  layerOpen('patch', () => closePatch(true));
+}
+function closePatch(fromBack) {
+  const pop = document.getElementById('pnPop'); if (!pop || !pop.classList.contains('open')) return;
+  const cb = document.getElementById('pnHide');
+  if (cb && cb.checked) try { localStorage.setItem(PATCH_HIDE_KEY, String(Date.now() + 86400000)); } catch (e) {}
+  pop.classList.remove('open'); document.body.style.overflow = '';
+  if (!fromBack) layerClose('patch');
+}
+function patchCardHtml() {
+  return `<div class="db-sec"><button class="pn-card" onclick="openPatch()"><span class="pc-ico">📜</span>
+    <span class="pc-t"><small>PATCH NOTE · 2027.01.01부터</small><b>의P.GG 27 시즌 패치노트</b><span>세트 방식 · 별과 폭탄 · 스윕 보너스 · 연패 혜택 · 라인 배정</span></span>
+    <span class="pc-go">다시 보기 ›</span></button></div>`;
+}
+let _patchShown = false;
+function maybeShowPatch() {
+  if (_patchShown || navigator.webdriver || !patchDue()) return;
+  if (document.getElementById('newsPop').classList.contains('open') || document.getElementById('newsAlert').classList.contains('open')) return;
+  _patchShown = true; openPatch();
 }
 // 작은 알림: "새 협곡일보 도착" (관리자 링크 먼저) — 펼치기 누르면 전체 신문, ✕ · 바깥 · 뒤로가기로 닫힘
 function openNewsAlert(withNews = true, withNote = noticeDue()) {
