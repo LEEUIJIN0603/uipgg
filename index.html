@@ -5843,6 +5843,17 @@ let _mmOverride = null;                               // 잠깐 다른 경기 �
 const modeMatches = () => _mmOverride ? _mmOverride.slice() : matches.filter(m => modeOf(m) === recMode);
 function withMatches(list, fn) { const prev = _mmOverride; _mmOverride = list; try { return fn(); } finally { _mmOverride = prev; } }
 const normName = v => String(v || '').toLowerCase().replace(/\s+/g, '');
+// 닉네임을 바꾼 사람: 예전 닉네임 → 새 닉네임. 예전 전적도 새 닉네임으로 합쳐서 보여요 (같은 사람)
+const NAME_RENAME = {
+  'BackGetSetMeDown': '마파두부밥thatsmyguap',   // 2026.12.29 변경
+};
+const _renameN = Object.fromEntries(Object.entries(NAME_RENAME).map(([a, b]) => [normName(a), b]));
+function applyRenames(m) {
+  if (!m || !Array.isArray(m.players)) return m;
+  let ch = false;
+  const players = m.players.map(p => { const n = _renameN[normName(p && p.name)]; if (n && p.name !== n) { ch = true; return { ...p, name: n }; } return p; });
+  return ch ? { ...m, players } : m;
+}
 function switchRecMode(mode, silent) {
   if (!silent && typeof logVisit === 'function' && mode !== recMode) logVisit('탭 전환', MODE_NAME[mode]);
   recMode = mode;
@@ -5982,7 +5993,7 @@ async function parseRofl(file) {
 function addMatch(m) {
   if (!m || !m.id || !Array.isArray(m.players)) return 'bad';
   if (matches.some(x => x.id === m.id)) return 'dup';
-  matches.push({ ...m, src: 'local' });
+  matches.push({ ...applyRenames(m), src: 'local' });
   return 'ok';
 }
 async function handleRecFiles(fileList) {
@@ -6134,7 +6145,7 @@ function loadSharedMatches(quiet) {
   (DB_ON ? (quiet ? dbLoadRetry() : withTimeout(dbLoadMatches(), 10000)).then(list => { src = 'db'; return list; }).catch(() => { src = 'file'; return fromFile(); })
          : fromFile())
     .then(data => {
-      const shared = (Array.isArray(data) ? data : data.matches || []).filter(m => m && m.id && Array.isArray(m.players));
+      const shared = (Array.isArray(data) ? data : data.matches || []).filter(m => m && m.id && Array.isArray(m.players)).map(applyRenames);
       // 저장소 대신 예전 파일로 보여준 경우: 잠시 뒤 저장소를 다시 시도
       clearTimeout(_sharedRetryT);
       if (DB_ON && src === 'file') _sharedRetryT = setTimeout(() => loadSharedMatches(true), quiet ? 30000 : 4000);
