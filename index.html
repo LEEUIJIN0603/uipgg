@@ -4380,7 +4380,7 @@ function paintRuleBadges() {
     if (tks) { if (!w) { w = document.createElement('span'); w.className = 'tkw'; } if (b) holder.insertBefore(w, b); else holder.appendChild(w); w.innerHTML = tks; } else if (w) w.remove();
     if (!r.label) { if (b) b.remove(); }
     else { if (!b) { b = document.createElement('span'); holder.appendChild(b); }
-      b.className = 'stk ' + r.cls; b.innerHTML = `<span class="stk-l">${r.ico ? r.ico + ' ' : ''}${r.label}</span>`; }
+      b.className = 'stk ' + r.cls; b.innerHTML = `<span class="stk-l">${r.label}${r.ico ? ' ' + r.ico : ''}</span>`; }
     const tk = r.star ? `⭐ 별 ${r.star}개 · ${TOKEN_GOAL - r.star}개 더 모으면 명예회원` : r.bomb ? `💣 폭탄 ${r.bomb}개 · ${TOKEN_GOAL - r.bomb}개 더 모이면 불명예회원` : '';
     const t = [r.label && r.label + (r.rule ? ' · ' + r.rule : ''), tk].filter(Boolean).join('\n') + '\n📜 내전 룰에서 전체 보기';
     [b, w].forEach(el => { if (el && el.isConnected) el.title = t; });
