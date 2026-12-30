@@ -648,7 +648,7 @@
     .anim-modal-box {
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 16px; padding: 32px 28px 24px;
-      width: min(720px, 94vw); max-height: 88vh; overflow-x: hidden; overflow-y: auto; scrollbar-gutter: stable;   /* 스크롤바가 생겨도 화면이 밀리지 않게 */
+      width: min(880px, 94vw); max-height: 92vh; overflow-x: hidden; overflow-y: auto; scrollbar-gutter: stable;   /* 스크롤바가 생겨도 화면이 밀리지 않게 */
       box-shadow: 0 24px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(200,155,60,0.15);
       position: relative;
     }
@@ -821,6 +821,19 @@
     .kc-col button { width: 100%; margin-top: 6px; border: 0; border-radius: 9px; padding: var(--kc-pad); font: inherit; font-weight: 900; font-size: .8rem; color: #0a1630; background: linear-gradient(90deg, #8fc0ff, #4f8fe8); cursor: pointer; }
     .kc-col.on button { background: #2a3546; color: #c9d2de; }
     .kc-note { font-size: .68rem; color: #8a97a8; margin-top: 10px; } .kc-note b { color: #f3d58a; }
+    /* 팀 배정 창 크게 (PC) — 카드 · 글자 · 버튼을 함께 키워요 */
+    @media (min-width: 761px) {
+      .lv-card { max-width: 140px; max-height: 250px; } .lv-row { gap: 12px; }
+      .lv-nm b { font-size: 1.2rem; } .lv-ch { font-size: .66rem; } .lv-ro { font-size: .7rem; } .lv-back b { font-size: 2.8rem; } .lv-back i { font-size: .82rem; }
+      .lv-title { font-size: 3.6rem; } .lv-title small { font-size: .95rem; } .lv-vs { font-size: 4rem; }
+      .lv-card.fin .lv-nm { inset: 0 120px 0 14px; } .lv-card.fin .lv-nm b { font-size: 1.28rem; } .lv-card.fin .lv-ch { font-size: .76rem; max-width: 110px; right: 14px; }
+      .gc-fin b { font-size: 1.2rem; } .gc-fin b.vs { font-size: 1.45rem; } .gc-fin span { font-size: .9rem; }
+      .lv-pred { font-size: .95rem; } .lv-bar { height: 10px; }
+      #animModalTitle { font-size: 1.7rem; }
+      #modalResultSection.keep .modal-action-row button { font-size: .98rem !important; padding: 11px 0 !important; }
+      #modalResultSection.keep .modal-copy-row .btn-copy { font-size: .8rem; }
+      .kb-chip { font-size: .86rem; } .kb-chip b { font-size: .72rem; } .kb-cmp { font-size: .82rem; }
+    }
     .anim-modal-title {
       font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem;
       letter-spacing: 5px; color: var(--gold);
@@ -5980,12 +5993,12 @@ function teamSplit(g, stage, instant) {   // 카드 → 왼쪽 블루 · 가운�
   const pred = stage.querySelector('.lv-pred'); if (pred) pred.classList.add('abs');
   cards.forEach((c, i) => { const r = rects[i]; g.set(c, { clearProps: 'transform' });
     Object.assign(c.style, { position: 'absolute', left: (r.left - sr.left) + 'px', top: (r.top - sr.top) + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', maxWidth: 'none', maxHeight: 'none', aspectRatio: 'auto', zIndex: 2 }); });
-  const W = sr.width, mob = W < 520, pad = 6, laneW = vsMode() === 'aram' ? (mob ? 26 : 40) : mob ? 40 : 64, colW = (W - laneW - pad * 2 - 12) / 2, gap = mob ? 7 : 9, top0 = mob ? 62 : 70;
+  const W = sr.width, mob = W < 520, pad = 6, laneW = vsMode() === 'aram' ? (mob ? 26 : 44) : mob ? 40 : 76, colW = (W - laneW - pad * 2 - 12) / 2, gap = mob ? 7 : 10, top0 = mob ? 62 : 78;
   // 창 안에 스크롤 없이 다 보이게: 아래 버튼 영역 자리까지 빼고 남는 높이에 맞춰 카드 높이를 정해요
   const box = stage.closest('.anim-modal-box'), bs = getComputedStyle(box), br = box.getBoundingClientRect();
   const maxH = Math.min(parseFloat(bs.maxHeight) || 1e9, window.innerHeight * .96), above = sr.top - br.top + box.scrollTop;
   const resH = resRealH + 16, availStage = maxH - above - resH - parseFloat(bs.paddingBottom || 0) - 26;   // 실제 버튼 영역 높이를 재서 빼요
-  const rowH = Math.max(window.innerHeight <= 700 ? 24 : 34, Math.min(mob ? 50 : 60, Math.floor((availStage - top0 - 46) / 5 - gap)));
+  const rowH = Math.max(window.innerHeight <= 700 ? 24 : 34, Math.min(mob ? 50 : 72, Math.floor((availStage - top0 - 46) / 5 - gap)));
   const ORD = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'], xL = pad, xR = pad + colW + 6 + laneW + 6, xM = pad + colW + 6;
   const lab = document.createElement('div'); lab.className = 'gc-fin';
   lab.innerHTML = `<b class="b" style="left:${xL}px;width:${colW}px;top:${top0 - 26}px">블루팀</b><b class="vs" style="left:${xM}px;width:${laneW}px;top:${top0 - 28}px">VS</b><b class="r" style="left:${xR}px;width:${colW}px;top:${top0 - 26}px">레드팀</b>`
