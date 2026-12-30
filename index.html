@@ -742,6 +742,7 @@
     #modalResultSection.keep.reserve { display: block; opacity: 0; pointer-events: none; animation: none; }
     #modalResultSection.keep.active { animation: rsIn .6s ease both; }
     @keyframes rsIn { from { opacity: 0; } to { opacity: 1; } }
+    #modalResultSection.keep .modal-action-row { margin-top: 0 !important; }
     #modalResultSection.keep .modal-action-row button { padding: 9px 0 !important; font-size: .86rem !important; letter-spacing: 2px !important; min-height: 0 !important; }
     .lv-pred.abs { position: absolute; left: 10px; right: 10px; bottom: 10px; }
     .gc-fin { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
@@ -787,6 +788,7 @@
     .kb-chip i:hover { background: rgba(255,255,255,.1); color: #fff; }
     .kb-chip.on { border-color: #f3d58a; color: #1a1206; background: linear-gradient(90deg, #ffe39a, #d9a63c); } .kb-chip.on i { color: #5a3e0c; }
     .kb-cmp { margin-left: auto; border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .74rem; font-weight: 900; color: #1a1206; background: linear-gradient(90deg, #ffe39a, #d9a63c); cursor: pointer; }
+    @media (max-width: 760px) { .kb-l { display: none; } .keep-bar { gap: 4px; margin-bottom: 6px; } .kb-chip { padding: 3px 3px 3px 8px; font-size: .68rem; gap: 3px; } .kb-chip i { width: 16px; height: 16px; } .kb-cmp { padding: 4px 9px; font-size: .66rem; } .kb-cw { display: none; } }
     .kc-ov { position: absolute; inset: 0; z-index: 30; background: #0d131d; border-radius: 16px; overflow: hidden; box-sizing: border-box; padding: 16px 18px; --kc-pad: 9px; --kc-fs: 1rem; --kc-gap: 12px; animation: kcIn .25s ease; }
     @keyframes kcIn { from { opacity: 0; } to { opacity: 1; } }
     .kc-box { max-width: 900px; margin: 0 auto; }
@@ -5814,9 +5816,13 @@ function sfx(kind) {
       g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(.18, st + .01); g.gain.exponentialRampToValueAtTime(0.0001, st + .9); o.connect(g).connect(out); o.start(st); o.stop(st + 1); });
   }
 }
-function lvMost(name, role) {     // 협곡에서 그 라인으로 가장 많이 한 챔피언 (로딩 카드 그림) · 그 라인 기록이 없으면 null
+// 카드 자리 열쇠: 협곡은 라인(TOP…) · 칼바람(증바람)은 라인이 없어서 팀 안 순서(P0…P4)
+const slotKey = (m, i) => m.role || ('P' + i);
+const slotIdx = k => { const r = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'].indexOf(k); return r >= 0 ? r : (parseInt(String(k).slice(1), 10) || 0); };
+const vsMode = () => (_assignMode === 'aram' ? 'aram' : 'rift');
+function lvMost(name, role, mode = 'rift') {     // 그 라인(칼바람은 전체)에서 가장 많이 한 챔피언 (로딩 카드 그림) · 기록이 없으면 null
   const k = normName(name), cnt = {};
-  matches.forEach(m => { if (modeOf(m) !== 'rift') return; m.players.forEach(p => { if (normName(p.name) === k && (!role || p.pos === role)) cnt[p.champ] = (cnt[p.champ] || 0) + 1; }); });
+  matches.forEach(m => { if (modeOf(m) !== mode) return; m.players.forEach(p => { if (normName(p.name) === k && (!role || p.pos === role)) cnt[p.champ] = (cnt[p.champ] || 0) + 1; }); });
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
   return top ? top[0] : null;
 }
@@ -5824,17 +5830,18 @@ function runLoadingVs(members, onDone) {
   const tk = _animToken, stage = document.getElementById('lvStage');
   const ORD = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'];
   const sortT = t => t.slice().sort((a, b) => ORD.indexOf(a.role) - ORD.indexOf(b.role));
-  const t1 = sortT(members.slice(0, 5)), t2 = sortT(members.slice(5));
-  let pr = null; try { pr = predictWith(balTable('rift'), t1, t2); } catch (e) {}
+  const MODE = vsMode(), aram = MODE === 'aram';
+  const t1 = aram ? members.slice(0, 5) : sortT(members.slice(0, 5)), t2 = aram ? members.slice(5) : sortT(members.slice(5));
+  let pr = null; try { pr = predictWith(balTable(MODE), t1, t2); } catch (e) {}
   const pb = pr ? Math.round(pr.p * 100) : 50;
-  const card = (m, side, i) => { const ch = lvMost(m.name, m.role), ci = ch ? champInfo(ch) : null, first = !ch && !lvMost(m.name);
-    return `<div class="lv-card ${side}" data-side="${side}" data-i="${i}" data-role="${m.role}"><div class="lv-in">
+  const card = (m, side, i) => { const ch = lvMost(m.name, aram ? null : m.role, MODE), ci = ch ? champInfo(ch) : null, first = aram || (!ch && !lvMost(m.name));
+    return `<div class="lv-card ${side}" data-side="${side}" data-i="${i}" data-role="${slotKey(m, i)}"><div class="lv-in">
       <div class="lv-face lv-back"><i>${POS_KO[m.role] || ''}</i><b>?</b></div>
       <div class="lv-face lv-front${ch ? '' : ' no-art'}"><div class="lv-art"${ch ? ` style="background-image:url('${loadingArtOf(ch)}')"` : ''}></div><div class="lv-sh"></div><span class="lv-ro">${POS_KO[m.role] || ''}</span>
         <div class="lv-nm"><b>${escapeHtml(m.name)}</b></div><div class="lv-ch">${ci ? '모스트 · ' + escapeHtml(ci.name) : first ? '🔰 첫 출전' : '🔰 이 라인 첫 판'}</div></div></div></div>`; };
   _keepStage = true; stage.classList.remove('final'); stage.style.height = ''; stage.style.minHeight = '';
   stage.innerHTML = `${SFX_ENABLED ? `<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>` : ''}
-    <div class="lv-title">MATCH FOUND<small>소환사의 협곡에 오신 것을 환영합니다</small></div>
+    <div class="lv-title">MATCH FOUND<small>${aram ? '칼바람 나락에 오신 것을 환영합니다' : '소환사의 협곡에 오신 것을 환영합니다'}</small></div>
     <div class="lv-row b">${t1.map((m, i) => card(m, 'b', i)).join('')}</div>
     <div class="lv-mid"><div class="lv-vs">VS</div><div class="lv-flash"></div><div class="lv-sparks">${Array.from({ length: 18 }, () => '<i></i>').join('')}</div></div>
     <div class="lv-row r">${t2.map((m, i) => card(m, 'r', i)).join('')}</div>
@@ -5962,7 +5969,7 @@ function resReserve() {   // 아래 버튼 영역을 미리 자리만 잡아 두
   if (skip) skip.style.display = 'none';
   sec.classList.add('keep', 'reserve');
   const bar = document.getElementById('keepBar');
-  if (bar && _keepHist.length >= 1) bar.innerHTML = `<span class="kb-l">배정 기록</span>${_keepHist.map(k => `<span class="kb-chip">${k.id}<b>00:00</b><i>✕</i></span>`).join('')}<span class="kb-chip">?<b>00:00</b><i>✕</i></span><button class="kb-cmp">⚖️ 한 번에 비교</button>`;
+  if (bar && _keepHist.length >= 1) bar.innerHTML = `<span class="kb-l">배정 기록</span>${_keepHist.map(k => `<span class="kb-chip">${k.id}<b>00:00</b><i>✕</i></span>`).join('')}<span class="kb-chip">?<b>00:00</b><i>✕</i></span><button class="kb-cmp">⚖️ <span class="kb-cw">한 번에 </span>비교</button>`;
   else if (bar) bar.innerHTML = '';
   return sec.offsetHeight;
 }
@@ -5973,20 +5980,20 @@ function teamSplit(g, stage, instant) {   // 카드 → 왼쪽 블루 · 가운�
   const pred = stage.querySelector('.lv-pred'); if (pred) pred.classList.add('abs');
   cards.forEach((c, i) => { const r = rects[i]; g.set(c, { clearProps: 'transform' });
     Object.assign(c.style, { position: 'absolute', left: (r.left - sr.left) + 'px', top: (r.top - sr.top) + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', maxWidth: 'none', maxHeight: 'none', aspectRatio: 'auto', zIndex: 2 }); });
-  const W = sr.width, mob = W < 520, pad = 6, laneW = mob ? 40 : 64, colW = (W - laneW - pad * 2 - 12) / 2, gap = mob ? 7 : 9, top0 = mob ? 62 : 70;
+  const W = sr.width, mob = W < 520, pad = 6, laneW = vsMode() === 'aram' ? (mob ? 26 : 40) : mob ? 40 : 64, colW = (W - laneW - pad * 2 - 12) / 2, gap = mob ? 7 : 9, top0 = mob ? 62 : 70;
   // 창 안에 스크롤 없이 다 보이게: 아래 버튼 영역 자리까지 빼고 남는 높이에 맞춰 카드 높이를 정해요
   const box = stage.closest('.anim-modal-box'), bs = getComputedStyle(box), br = box.getBoundingClientRect();
   const maxH = Math.min(parseFloat(bs.maxHeight) || 1e9, window.innerHeight * .96), above = sr.top - br.top + box.scrollTop;
   const resH = resRealH + 16, availStage = maxH - above - resH - parseFloat(bs.paddingBottom || 0) - 26;   // 실제 버튼 영역 높이를 재서 빼요
-  const rowH = Math.max(window.innerHeight <= 700 ? 28 : 34, Math.min(mob ? 50 : 60, Math.floor((availStage - top0 - 46) / 5 - gap)));
+  const rowH = Math.max(window.innerHeight <= 700 ? 24 : 34, Math.min(mob ? 50 : 60, Math.floor((availStage - top0 - 46) / 5 - gap)));
   const ORD = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'], xL = pad, xR = pad + colW + 6 + laneW + 6, xM = pad + colW + 6;
   const lab = document.createElement('div'); lab.className = 'gc-fin';
   lab.innerHTML = `<b class="b" style="left:${xL}px;width:${colW}px;top:${top0 - 26}px">블루팀</b><b class="vs" style="left:${xM}px;width:${laneW}px;top:${top0 - 28}px">VS</b><b class="r" style="left:${xR}px;width:${colW}px;top:${top0 - 26}px">레드팀</b>`
-    + ORD.map((r, i) => `<span style="left:${xM}px;width:${laneW}px;top:${top0 + i * (rowH + gap)}px;height:${rowH}px">${POS_KO[r]}</span>`).join('');
+    + ORD.map((r, i) => `<span style="left:${xM}px;width:${laneW}px;top:${top0 + i * (rowH + gap)}px;height:${rowH}px">${vsMode() === 'aram' ? '' : POS_KO[r]}</span>`).join('');
   stage.appendChild(lab);
   const sub = g.timeline(); sub.timeScale(MOTION_SPEED);
   sub.to(stage.querySelectorAll('.gc-lab'), { opacity: 0, duration: .3 }, 0);
-  cards.forEach(c => { const sd = c.dataset.side, i = ORD.indexOf(c.dataset.role);
+  cards.forEach(c => { const sd = c.dataset.side, i = slotIdx(c.dataset.role);
     sub.to(c, { left: sd === 'b' ? xL : xR, top: top0 + i * (rowH + gap), width: colW, height: rowH, duration: 1.1, ease: 'power3.inOut', onStart: () => c.classList.add('fin') }, .1 + i * .09 + (sd === 'r' ? .05 : 0)); });
   sub.fromTo(lab.children, { opacity: 0 }, { opacity: 1, duration: .45, stagger: .04 }, .8);
   sub.to(stage, { height: top0 + 5 * (rowH + gap) + 46, duration: .8, ease: 'power2.inOut' }, .6);   // 남는 아래 공간 줄이기
@@ -5996,7 +6003,7 @@ function teamSplit(g, stage, instant) {   // 카드 → 왼쪽 블루 · 가운�
 // 결과(자리 바꾸기 · 원복)가 바뀌면 카드 화면도 같이 바꿔요
 // ══ 📌 배정 기록: 창을 닫기 전까지 모든 배정을 킵 → 칩으로 다시 보기 · ✕로 지우기 · ⚖️ 한 번에 비교 (팀 선택권 혜택용) ══
 let _keepHist = [], _keepSeq = 0;
-const keepPred = r => { try { return Math.round(predictWith(balTable('rift'), r.t1, r.t2).p * 100); } catch (e) { return 50; } };
+const keepPred = r => { try { return Math.round(predictWith(balTable(vsMode()), r.t1, r.t2).p * 100); } catch (e) { return 50; } };
 function keepPush() {
   if (!_keepHist.some(k => k.res === _lastResult)) _keepHist.push({ res: _lastResult, id: String.fromCharCode(65 + (_keepSeq++ % 26)) });
   keepBarRender();
@@ -6009,7 +6016,7 @@ function keepBarRender() {
   const bar = document.getElementById('keepBar'); if (!bar) return;
   if (!_keepStage || _keepHist.length < 2) { bar.innerHTML = ''; return; }
   bar.innerHTML = `<span class="kb-l">배정 기록</span>${_keepHist.map(k => `<span class="kb-chip${k.res === _lastResult ? ' on' : ''}" onclick="keepShow('${k.id}')">${k.id}<b>${keepPred(k.res)}:${100 - keepPred(k.res)}</b><i onclick="event.stopPropagation(); keepDel('${k.id}')" title="이 배정 지우기">✕</i></span>`).join('')}
-    <button class="kb-cmp" onclick="keepCmpOpen()">⚖️ 한 번에 비교</button>`;
+    <button class="kb-cmp" onclick="keepCmpOpen()">⚖️ <span class="kb-cw">한 번에 </span>비교</button>`;
 }
 function keepShow(id) {
   const k = _keepHist.find(x => x.id === id); if (!k) return;
@@ -6034,12 +6041,12 @@ function keepCmpFit(o) {
 function keepCmpClose() { const o = document.getElementById('keepCmp'); if (o) o.remove(); }
 function keepCmpOpen() {
   keepCmpClose(); if (_keepHist.length < 2) return;
-  const ORD = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'];
-  const at = (r, sd, role) => ((sd === 'b' ? r.t1 : r.t2).find(m => m.role === role) || {}).name || '';
+  const aram = vsMode() === 'aram', ORD = aram ? ['P0', 'P1', 'P2', 'P3', 'P4'] : ['TOP', 'JGL', 'MID', 'BOT', 'SPT'];
+  const at = (r, sd, key) => ((sd === 'b' ? r.t1 : r.t2).find((m, j) => slotKey(m, j) === key) || {}).name || '';
   const col = k => { const r = k.res, pb = keepPred(r);
     return `<div class="kc-col${r === _lastResult ? ' on' : ''}"><div class="kc-h"><b>📌 <span class="kc-w">배정 </span>${k.id} <small class="kc-pb">${pb}:${100 - pb}</small></b><span>블루 ${pb}% : ${100 - pb}% 레드</span><i onclick="keepDel('${k.id}')" title="지우기">✕</i></div>
       <div class="kc-hd"><span class="b">블루팀</span><span></span><span class="r">레드팀</span></div>
-      ${ORD.map(role => `<div class="kc-row"><span class="b">${escapeHtml(at(r, 'b', role))}</span><em>${POS_KO[role]}</em><span class="r">${escapeHtml(at(r, 'r', role))}</span></div>`).join('')}
+      ${ORD.map(role => `<div class="kc-row"><span class="b">${escapeHtml(at(r, 'b', role))}</span><em>${POS_KO[role] || ''}</em><span class="r">${escapeHtml(at(r, 'r', role))}</span></div>`).join('')}
       <button onclick="keepShow('${k.id}'); keepCmpClose();">${r === _lastResult ? '✔ 지금 보는 배정' : '✔ 이 배정으로 결정'}</button></div>`; };
   const who = keepChooser();
   const o = document.createElement('div'); o.id = 'keepCmp'; o.className = 'kc-ov';
@@ -6052,10 +6059,10 @@ function keepCmpOpen() {
 }
 function stageSync() {
   const stage = document.querySelector('.modal-section.active .final'); if (!stage || !_lastResult) return;
-  const SC = lvScoreMap();
-  [['b', _lastResult.t1], ['r', _lastResult.t2]].forEach(([sd, list]) => list.forEach(m => {
-    const c = stage.querySelector(`[data-side="${sd}"][data-role="${m.role}"]`); if (!c) return;
-    const ch = lvMost(m.name, m.role), ci = ch ? champInfo(ch) : null, first = !ch && !lvMost(m.name), sc = SC[normName(m.name)], [tc, tl] = lvTier(sc);
+  const SC = lvScoreMap(), MODE = vsMode(), aram = MODE === 'aram';
+  [['b', _lastResult.t1], ['r', _lastResult.t2]].forEach(([sd, list]) => list.forEach((m, idx) => {
+    const c = stage.querySelector(`[data-side="${sd}"][data-role="${slotKey(m, idx)}"]`); if (!c) return;
+    const ch = lvMost(m.name, aram ? null : m.role, MODE), ci = ch ? champInfo(ch) : null, first = aram || (!ch && !lvMost(m.name)), sc = SC[normName(m.name)], [tc, tl] = lvTier(sc);
     const nm = c.querySelector('.gc-nm b, .lv-nm b'); if (nm) nm.textContent = (m.moved ? '🔄 ' : '') + m.name;
     const art = c.querySelector('.gc-art, .lv-art'); if (art) art.style.backgroundImage = ch ? `url('${loadingArtOf(ch)}')` : '';
     const lch = c.querySelector('.lv-ch'); if (lch) lch.textContent = ci ? '모스트 · ' + ci.name : first ? '🔰 첫 출전' : '🔰 이 라인 첫 판';
@@ -6063,7 +6070,7 @@ function stageSync() {
     if (c.classList.contains('gc-card')) { c.className = c.className.replace(/\bt-\w+/, 't-' + tc); c.dataset.t = tc;
       const t = c.querySelector('.gc-tier'); if (t) t.textContent = tl; const s2 = c.querySelector('.gc-sc'); if (s2) s2.textContent = sc != null ? '의P ' + sc.toFixed(1) : '기록 없음'; }
   }));
-  try { const pr = predictWith(balTable('rift'), _lastResult.t1, _lastResult.t2), pb = Math.round(pr.p * 100);
+  try { const pr = predictWith(balTable(vsMode()), _lastResult.t1, _lastResult.t2), pb = Math.round(pr.p * 100);
     const P = stage.querySelector('.lv-pred'); if (P) { P.querySelector('.b').textContent = `블루 ${pb}%`; P.querySelector('.r').textContent = `${100 - pb}% 레드`; P.querySelector('.lv-bar i').style.width = pb + '%'; } } catch (e) {}
 }
 // 카드를 끌어 다른 카드 위에 놓으면 서로 자리가 바뀌어요 (라인은 그대로) — 기존 결과 화면과 같은 규칙
@@ -6079,7 +6086,7 @@ function stageDragInit(stage) {
   const end = () => { if (!d) return; const { c, over, moved } = d; d = null;
     c.classList.remove('dragging'); c.style.transform = ''; c.style.zIndex = 2; if (over) over.classList.remove('drop-target');
     if (!moved || !over || !_lastResult) return;
-    const key = el => { const team = el.dataset.side === 'b' ? 'blue' : 'red', list = team === 'blue' ? _lastResult.t1 : _lastResult.t2; return { team, idx: list.findIndex(m => m.role === el.dataset.role) }; };
+    const key = el => { const team = el.dataset.side === 'b' ? 'blue' : 'red', list = team === 'blue' ? _lastResult.t1 : _lastResult.t2; return { team, idx: list.findIndex((m, j) => slotKey(m, j) === el.dataset.role) }; };
     const a = key(c), b = key(over); if (a.idx < 0 || b.idx < 0) return;
     swapPeople(a, b); renderResultCards();
     [c, over].forEach(x => { x.classList.remove('swapped'); void x.offsetWidth; x.classList.add('swapped'); }); };
@@ -6474,7 +6481,7 @@ function doAbility() {
     t1 = g1.map(pi=>({name:players[pi].name,score:players[pi].score}));
     t2 = g2.map(pi=>({name:players[pi].name,score:players[pi].score}));
   }
-  if (recMode2) startAnim('rand-flip','btnAbility',[...t1,...t2],document.getElementById('resAbility'),doAbility,false);
+  if (recMode2 || IS_ADMIN || isS27()) startAnim('rand-flip','btnAbility',[...t1,...t2],document.getElementById('resAbility'),doAbility,!recMode2);   // 새 방식(로딩 화면 VS): 관리자는 지금부터 · 모두는 2027.01.01부터
   else startAnim('ability-scale','btnAbility',[...t1,...t2],document.getElementById('resAbility'),doAbility,true);
 }
 
