@@ -735,9 +735,6 @@
       .mp-pin { padding: 2px 6px 2px 2px; gap: 3px; } .mp-av { width: 16px; height: 16px; } .mp-pin b { font-size: .6rem; max-width: 64px; } .mp-pin i { display: none; } .mp-vs { font-size: 2.3rem; } }
     /* 새 모션 공통: 배경 영상 · 끝난 화면 그대로 결과 */
     .lv-stage, .gc-stage { isolation: isolate; }
-    .st-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; filter: saturate(1.1) blur(1px); }
-    .st-dim { position: absolute; inset: 0; z-index: -1; background: radial-gradient(80% 70% at 50% 50%, rgba(8,12,20,.45), rgba(8,12,20,.85)); }
-    #modalResultSection.keep .modal-hint, #modalResultSection.keep #btnModalRestore { display: none; }
     #modalResultSection.keep .match-board { position: absolute; left: -10000px; top: 0; width: 680px; }
     #modalResultSection.keep { margin-top: 12px; }
     .lv-pred.abs { position: absolute; left: 10px; right: 10px; bottom: 10px; }
@@ -750,7 +747,18 @@
     .gc-card.fin .gc-ro { display: none; }
     .gc-card.fin .gc-sc { left: auto; right: 10px; bottom: auto; top: 50%; translate: 0 -50%; font-size: .74rem; }
     .gc-card.fin .gc-art { background-position: center 22%; }
-    @media (max-width: 760px) { .gc-card.fin .gc-nm { inset: 12px 52px 2px 8px; } .gc-card.fin .gc-nm b { font-size: .78rem; } .gc-card.fin .gc-sc { font-size: .56rem; right: 6px; } .gc-card.fin .gc-tier { font-size: .44rem; left: 8px; } }
+    .lv-card.fin .lv-nm { inset: 0 96px 0 10px; justify-content: flex-start; text-align: left; }
+    .lv-card.fin .lv-nm b { font-size: 1.05rem; -webkit-line-clamp: 1; white-space: nowrap; display: block; overflow: hidden; text-overflow: ellipsis; }
+    .lv-card.fin .lv-ro { display: none; }
+    .lv-card.fin .lv-ch { left: auto; right: 10px; bottom: auto; top: 50%; translate: 0 -50%; max-width: 86px; text-align: right; font-size: .62rem; }
+    .lv-card.fin .lv-art { background-position: center 22%; }
+    .final [data-side][data-role] { cursor: grab; touch-action: none; user-select: none; }
+    .final [data-side][data-role].dragging { cursor: grabbing; opacity: .92; filter: drop-shadow(0 10px 18px rgba(0,0,0,.6)); }
+    .final [data-side][data-role].drop-target { outline: 2px dashed #f3d58a; outline-offset: 2px; border-radius: 10px; }
+    .final [data-side][data-role].swapped { animation: stSwap .9s ease; }
+    @keyframes stSwap { 0% { filter: brightness(1.8); } 100% { filter: none; } }
+    .gc-fin b.vs { color: #f3d58a; font-size: 1.2rem; }
+    @media (max-width: 760px) { .lv-card.fin .lv-nm { inset: 0 64px 0 8px; } .lv-card.fin .lv-nm b { font-size: .78rem; } .lv-card.fin .lv-ch { font-size: .48rem; max-width: 58px; right: 6px; } .gc-card.fin .gc-nm { inset: 12px 52px 2px 8px; } .gc-card.fin .gc-nm b { font-size: .78rem; } .gc-card.fin .gc-sc { font-size: .56rem; right: 6px; } .gc-card.fin .gc-tier { font-size: .44rem; left: 8px; } }
     .anim-modal-title {
       font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem;
       letter-spacing: 5px; color: var(--gold);
@@ -5579,6 +5587,7 @@ function renderResultCards() {
   const hint = document.getElementById('modalHint');
   if (hint) hint.innerHTML = (t1[0] && t1[0].role ? '<b class="rule-hint">✋ 팀 배정 후 한 라인 변경 가능</b> · ' : '') + '이름을 끌어 다른 이름 위에 놓으면 서로 자리가 바뀌어요 (' + (t1[0] && t1[0].role ? '라인은 그대로 · ' : '') + '바뀐 이름엔 🔄)';
   if (typeof renderPrediction === 'function') renderPrediction();
+  if (_keepStage) stageSync();   // 새 모션: 끝난 카드 화면에도 반영
   if (_lastResult.measure) {                                // 승률 측정: 결과에서 바꾼 자리를 입력칸에도 반영
     const ins = t => [...document.querySelectorAll(`#msGrid input[data-team="${t}"]`)];
     ins('blue').forEach((inp, i) => { if (t1[i]) inp.value = t1[i].name; });
@@ -5749,12 +5758,12 @@ function runLoadingVs(members, onDone) {
   let pr = null; try { pr = predictWith(balTable('rift'), t1, t2); } catch (e) {}
   const pb = pr ? Math.round(pr.p * 100) : 50;
   const card = (m, side, i) => { const ch = lvMost(m.name), ci = ch ? champInfo(ch) : null;
-    return `<div class="lv-card ${side}" data-i="${i}"><div class="lv-in">
+    return `<div class="lv-card ${side}" data-side="${side}" data-i="${i}" data-role="${m.role}"><div class="lv-in">
       <div class="lv-face lv-back"><i>${POS_KO[m.role] || ''}</i><b>?</b></div>
       <div class="lv-face lv-front"><div class="lv-art"${ch ? ` style="background-image:url('${loadingArtOf(ch)}')"` : ''}></div><div class="lv-sh"></div><span class="lv-ro">${POS_KO[m.role] || ''}</span>
         <div class="lv-nm"><b>${escapeHtml(m.name)}</b></div><div class="lv-ch">${ci ? '모스트 · ' + escapeHtml(ci.name) : '첫 출전'}</div></div></div></div>`; };
-  _keepStage = true;
-  stage.innerHTML = `${bgVid()}<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>
+  _keepStage = true; stage.classList.remove('final'); stage.style.height = '';
+  stage.innerHTML = `<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>
     <div class="lv-title">MATCH FOUND<small>소환사의 협곡에 오신 것을 환영합니다</small></div>
     <div class="lv-row b">${t1.map((m, i) => card(m, 'b', i)).join('')}</div>
     <div class="lv-mid"><div class="lv-vs">VS</div><div class="lv-flash"></div><div class="lv-sparks">${Array.from({ length: 18 }, () => '<i></i>').join('')}</div></div>
@@ -5765,6 +5774,7 @@ function runLoadingVs(members, onDone) {
     if (tk !== _animToken) return;
     if (_lvTl) _lvTl.kill();
     const q = sel => stage.querySelectorAll(sel), tl = _lvTl = g.timeline({ onComplete: () => { if (tk === _animToken) onDone(); } });
+    tl.timeScale(MOTION_SPEED);
     const at = (fn, pos) => tl.call(() => { if (tk === _animToken) fn(); }, null, pos);
     g.set(q('.lv-card.b'), { xPercent: -160, opacity: 0, rotate: -8 }); g.set(q('.lv-card.r'), { xPercent: 160, opacity: 0, rotate: 8 });
     g.set(q('.lv-vs'), { scale: 5, opacity: 0 }); g.set(q('.lv-pred'), { opacity: 0, y: 20 }); g.set(q('.lv-bar i'), { scaleX: 0 });
@@ -5790,16 +5800,19 @@ function runLoadingVs(members, onDone) {
       .fromTo(stage, { x: 0 }, { x: 10, duration: .05, repeat: 7, yoyo: true, ease: 'none', clearProps: 'x' }, vsAt + .3);
     q('.lv-sparks i').forEach((el, i) => { const a = (i / 18) * Math.PI * 2 + Math.random() * .3, r = 90 + Math.random() * 90;
       tl.fromTo(el, { x: 0, y: 0, opacity: 1, scale: 1 }, { x: Math.cos(a) * r, y: Math.sin(a) * r * .6, opacity: 0, scale: .3, duration: .8, ease: 'power3.out', immediateRender: false }, vsAt + .3); });
-    tl.to(q('.lv-pred'), { opacity: 1, y: 0, duration: .4, ease: 'power2.out' }, vsAt + .9)
-      .to(q('.lv-bar i'), { scaleX: 1, duration: 1.1, ease: 'power3.out' }, vsAt + 1.1);
-    at(() => sfx('shine'), vsAt + 1.2);
-    tl.to({}, { duration: 1.6 });
+    // VS 다음엔 카드가 왼쪽 블루 · 오른쪽 레드로 갈라서요 → 이 화면이 그대로 결과
+    tl.to(q('.lv-mid'), { opacity: 0, scale: .6, duration: .5, ease: 'power2.in' }, vsAt + 1.4);
+    at(() => teamSplit(g, stage, SFX.skip), vsAt + 1.6);
+    tl.to(q('.lv-pred'), { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, vsAt + 3.0)
+      .to(q('.lv-bar i'), { scaleX: 1, duration: 1.1, ease: 'power3.out' }, vsAt + 3.2);
+    at(() => sfx('shine'), vsAt + 3.3);
+    tl.to({}, { duration: .8 });
   }).catch(() => { if (tk === _animToken) onDone(); });   // GSAP를 못 불러오면 바로 결과로
 }
 let _admMotion = 0;
-let _keepStage = false;   // 새 모션: 끝난 화면을 그대로 결과로 써요 (다음 화면으로 안 넘어가요)
-const BG_VID = 'https://cdn.pixabay.com/video/2020/04/26/37255-413536427_large.mp4';   // 테스트 배경 영상 (Pixabay · 무료) → 확정되면 사이트에 파일로 올려요
-const bgVid = () => `<video class="st-vid" src="${BG_VID}" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video><div class="st-dim"></div>`;
+let _keepStage = false;
+const MOTION_SPEED = .78;   // 새 모션 전체 속도 (1 = 원래 · 낮을수록 느리게)   // 새 모션: 끝난 화면을 그대로 결과로 써요 (다음 화면으로 안 넘어가요)
+
 function lvScoreMap() {   // 의P 점수(화면 점수) — 카드 등급용
   const M = {}; try { rankRowsFor('ALL', { nj: NJ_ON }).forEach(r => { M[normName(r.name)] = r.g >= 3 ? dSc(r.score) : null; }); } catch (e) {}
   return M;
@@ -5813,13 +5826,13 @@ function runGacha(members, onDone) {
   let pr = null; try { pr = predictWith(balTable('rift'), t1, t2); } catch (e) {}
   const pb = pr ? Math.round(pr.p * 100) : 50;
   const card = (m, side, i) => { const ch = lvMost(m.name), sc = SC[normName(m.name)], [tc, tl] = lvTier(sc);
-    return `<div class="gc-card ${side} t-${tc}" data-side="${side}" data-i="${i}" data-t="${tc}"><div class="gc-in">
+    return `<div class="gc-card ${side} t-${tc}" data-side="${side}" data-i="${i}" data-role="${m.role}" data-t="${tc}"><div class="gc-in">
       <div class="gc-face gc-back"><b>의P</b></div>
       <div class="gc-face gc-front"><div class="gc-art"${ch ? ` style="background-image:url('${loadingArtOf(ch)}')"` : ''}></div><div class="gc-sh"></div>
         <span class="gc-tier">${tl}</span><span class="gc-ro">${POS_KO[m.role] || ''}</span>
         <div class="gc-nm"><b>${escapeHtml(m.name)}</b></div><div class="gc-sc">${sc != null ? '의P ' + sc.toFixed(1) : '기록 없음'}</div></div></div></div>`; };
-  _keepStage = true; stage.style.height = '';
-  stage.innerHTML = `${bgVid()}<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>
+  _keepStage = true; stage.classList.remove('final'); stage.style.height = '';
+  stage.innerHTML = `<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>
     <div class="gc-pack"><div class="gc-pk-top"></div><div class="gc-pk-body"><span>의P.GG</span><small>내전 카드팩 · 10장</small></div><div class="gc-glow"></div></div>
     <div class="gc-burst"></div>
     <div class="gc-lab b">블루팀</div><div class="gc-row b">${t1.map((m, i) => card(m, 'b', i)).join('')}</div>
@@ -5830,6 +5843,7 @@ function runGacha(members, onDone) {
     if (tk !== _animToken) return;
     if (_lvTl) _lvTl.kill();
     const q = sel => stage.querySelectorAll(sel), tl = _lvTl = g.timeline({ onComplete: () => { if (tk === _animToken) onDone(); } });
+    tl.timeScale(MOTION_SPEED);
     const at = (fn, pos) => tl.call(() => { if (tk === _animToken) fn(); }, null, pos);
     const pack = stage.querySelector('.gc-pack'), sr = stage.getBoundingClientRect(), pr0 = pack.getBoundingClientRect();
     const cards = [...q('.gc-card')];
@@ -5858,30 +5872,67 @@ function runGacha(members, onDone) {
     }
     // 다 뽑으면 카드가 스스로 움직여 왼쪽 블루 · 오른쪽 레드로 갈라서요 (라인은 가운데) → 이 화면이 그대로 결과
     tt += .5;
-    at(() => gcFinal(g, stage, SFX.skip), tt);
+    at(() => teamSplit(g, stage, SFX.skip), tt);
     tl.to(q('.lv-pred'), { opacity: 1, duration: .4 }, tt + 1.3).to(q('.lv-bar i'), { scaleX: 1, duration: 1, ease: 'power3.out' }, tt + 1.45);
     at(() => sfx('shine'), tt + 1.5);
     tl.to({}, { duration: .8 });
   }).catch(() => { if (tk === _animToken) onDone(); });
 }
-function gcFinal(g, stage, instant) {
-  const sr = stage.getBoundingClientRect(), cards = [...stage.querySelectorAll('.gc-card')], rects = cards.map(c => c.getBoundingClientRect());
+function teamSplit(g, stage, instant) {   // 카드 → 왼쪽 블루 · 가운데 라인 · 오른쪽 레드 (가로로 긴 카드로 바뀌며 이동)
+  const sr = stage.getBoundingClientRect(), cards = [...stage.querySelectorAll('[data-side][data-role]')], rects = cards.map(c => c.getBoundingClientRect());
   stage.style.height = sr.height + 'px';
-  const pred = stage.querySelector('.lv-pred'); pred.classList.add('abs');
+  const pred = stage.querySelector('.lv-pred'); if (pred) pred.classList.add('abs');
   cards.forEach((c, i) => { const r = rects[i]; g.set(c, { clearProps: 'transform' });
-    Object.assign(c.style, { position: 'absolute', left: (r.left - sr.left) + 'px', top: (r.top - sr.top) + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', maxWidth: 'none', aspectRatio: 'auto', zIndex: 2 }); });
+    Object.assign(c.style, { position: 'absolute', left: (r.left - sr.left) + 'px', top: (r.top - sr.top) + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', maxWidth: 'none', maxHeight: 'none', aspectRatio: 'auto', zIndex: 2 }); });
   const W = sr.width, mob = W < 520, pad = 6, laneW = mob ? 40 : 64, colW = (W - laneW - pad * 2 - 12) / 2, rowH = mob ? 50 : 60, gap = mob ? 7 : 9, top0 = mob ? 62 : 70;
   const ORD = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'], xL = pad, xR = pad + colW + 6 + laneW + 6, xM = pad + colW + 6;
   const lab = document.createElement('div'); lab.className = 'gc-fin';
-  lab.innerHTML = `<b class="b" style="left:${xL}px;width:${colW}px;top:${top0 - 26}px">블루팀</b><b class="r" style="left:${xR}px;width:${colW}px;top:${top0 - 26}px">레드팀</b>`
+  lab.innerHTML = `<b class="b" style="left:${xL}px;width:${colW}px;top:${top0 - 26}px">블루팀</b><b class="vs" style="left:${xM}px;width:${laneW}px;top:${top0 - 28}px">VS</b><b class="r" style="left:${xR}px;width:${colW}px;top:${top0 - 26}px">레드팀</b>`
     + ORD.map((r, i) => `<span style="left:${xM}px;width:${laneW}px;top:${top0 + i * (rowH + gap)}px;height:${rowH}px">${POS_KO[r]}</span>`).join('');
   stage.appendChild(lab);
-  const sub = g.timeline();
+  const sub = g.timeline(); sub.timeScale(MOTION_SPEED);
   sub.to(stage.querySelectorAll('.gc-lab'), { opacity: 0, duration: .3 }, 0);
-  cards.forEach(c => { const sd = c.dataset.side, i = +c.dataset.i;
-    sub.to(c, { left: sd === 'b' ? xL : xR, top: top0 + i * (rowH + gap), width: colW, height: rowH, duration: 1, ease: 'power3.inOut', onStart: () => c.classList.add('fin') }, .1 + i * .07 + (sd === 'r' ? .04 : 0)); });
-  sub.fromTo(lab.children, { opacity: 0 }, { opacity: 1, duration: .4, stagger: .04 }, .7);
-  if (instant) sub.progress(1); else { sfx('whoosh'); setTimeout(() => sfx('whoosh'), 250); }
+  cards.forEach(c => { const sd = c.dataset.side, i = ORD.indexOf(c.dataset.role);
+    sub.to(c, { left: sd === 'b' ? xL : xR, top: top0 + i * (rowH + gap), width: colW, height: rowH, duration: 1.1, ease: 'power3.inOut', onStart: () => c.classList.add('fin') }, .1 + i * .09 + (sd === 'r' ? .05 : 0)); });
+  sub.fromTo(lab.children, { opacity: 0 }, { opacity: 1, duration: .45, stagger: .04 }, .8);
+  sub.to(stage, { height: top0 + 5 * (rowH + gap) + 46, duration: .8, ease: 'power2.inOut' }, .6);   // 남는 아래 공간 줄이기
+  sub.call(() => { stage.classList.add('final'); stageDragInit(stage); });
+  if (instant) sub.progress(1); else { sfx('whoosh'); setTimeout(() => sfx('whoosh'), 300); }
+}
+// 결과(자리 바꾸기 · 원복)가 바뀌면 카드 화면도 같이 바꿔요
+function stageSync() {
+  const stage = document.querySelector('.modal-section.active .final'); if (!stage || !_lastResult) return;
+  const SC = lvScoreMap();
+  [['b', _lastResult.t1], ['r', _lastResult.t2]].forEach(([sd, list]) => list.forEach(m => {
+    const c = stage.querySelector(`[data-side="${sd}"][data-role="${m.role}"]`); if (!c) return;
+    const ch = lvMost(m.name), ci = ch ? champInfo(ch) : null, sc = SC[normName(m.name)], [tc, tl] = lvTier(sc);
+    const nm = c.querySelector('.gc-nm b, .lv-nm b'); if (nm) nm.textContent = (m.moved ? '🔄 ' : '') + m.name;
+    const art = c.querySelector('.gc-art, .lv-art'); if (art) art.style.backgroundImage = ch ? `url('${loadingArtOf(ch)}')` : '';
+    const lch = c.querySelector('.lv-ch'); if (lch) lch.textContent = ci ? '모스트 · ' + ci.name : '첫 출전';
+    if (c.classList.contains('gc-card')) { c.className = c.className.replace(/\bt-\w+/, 't-' + tc); c.dataset.t = tc;
+      const t = c.querySelector('.gc-tier'); if (t) t.textContent = tl; const s2 = c.querySelector('.gc-sc'); if (s2) s2.textContent = sc != null ? '의P ' + sc.toFixed(1) : '기록 없음'; }
+  }));
+  try { const pr = predictWith(balTable('rift'), _lastResult.t1, _lastResult.t2), pb = Math.round(pr.p * 100);
+    const P = stage.querySelector('.lv-pred'); if (P) { P.querySelector('.b').textContent = `블루 ${pb}%`; P.querySelector('.r').textContent = `${100 - pb}% 레드`; P.querySelector('.lv-bar i').style.width = pb + '%'; } } catch (e) {}
+}
+// 카드를 끌어 다른 카드 위에 놓으면 서로 자리가 바뀌어요 (라인은 그대로) — 기존 결과 화면과 같은 규칙
+function stageDragInit(stage) {
+  if (stage._dragInit) return; stage._dragInit = true;
+  let d = null;
+  const under = (x, y, self) => { self.style.pointerEvents = 'none'; const el = document.elementFromPoint(x, y); self.style.pointerEvents = ''; const c = el && el.closest('[data-side][data-role]'); return c && c !== self && stage.contains(c) ? c : null; };
+  stage.addEventListener('pointerdown', e => { if (e.button || !stage.classList.contains('final')) return; const c = e.target.closest('[data-side][data-role]'); if (!c) return;
+    d = { c, x: e.clientX, y: e.clientY, moved: false, over: null }; try { stage.setPointerCapture(e.pointerId); } catch (_) {} });
+  stage.addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (!d.moved && Math.hypot(dx, dy) < 6) return;
+    d.moved = true; d.c.classList.add('dragging'); d.c.style.transform = `translate(${dx}px, ${dy}px) scale(1.04)`; d.c.style.zIndex = 10;
+    const o = under(e.clientX, e.clientY, d.c); if (d.over && d.over !== o) d.over.classList.remove('drop-target'); if (o) o.classList.add('drop-target'); d.over = o; e.preventDefault(); });
+  const end = () => { if (!d) return; const { c, over, moved } = d; d = null;
+    c.classList.remove('dragging'); c.style.transform = ''; c.style.zIndex = 2; if (over) over.classList.remove('drop-target');
+    if (!moved || !over || !_lastResult) return;
+    const key = el => { const team = el.dataset.side === 'b' ? 'blue' : 'red', list = team === 'blue' ? _lastResult.t1 : _lastResult.t2; return { team, idx: list.findIndex(m => m.role === el.dataset.role) }; };
+    const a = key(c), b = key(over); if (a.idx < 0 || b.idx < 0) return;
+    swapPeople(a, b); renderResultCards();
+    [c, over].forEach(x => { x.classList.remove('swapped'); void x.offsetWidth; x.classList.add('swapped'); }); };
+  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
 }
 // ══ 🗺️ 협곡 낙하 (관리자 테스트) ══ 소환사의 협곡 미니맵 위로 10명이 한 명씩 떨어져 각자 라인에 꽂혀요
 const MP_POS = { b: { TOP: [14, 24], JGL: [26, 47], MID: [40, 62], SPT: [54, 80], BOT: [72, 90] }, r: { TOP: [30, 10], JGL: [50, 26], MID: [62, 40], SPT: [78, 56], BOT: [86, 72] } };
