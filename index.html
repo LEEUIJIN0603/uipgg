@@ -5933,8 +5933,8 @@ function startAnim(mode, btnId, members, resEl, rerollFn, showScore) {
     _lastRandMode = picked;
     _animDoneCallback = done;
 
-    if (IS_ADMIN) {   // 🎬 관리자 테스트: 새 모션 3가지를 차례대로 (로딩 화면 VS → 카드팩 개봉 → 협곡 낙하)
-      const mo = ['load', 'gacha', 'map'][_admMotion++ % 3];
+    if (IS_ADMIN) {   // 🎬 관리자 테스트: 새 모션을 차례대로 (로딩 화면 VS → 카드팩 개봉)
+      const mo = ['load', 'gacha'][_admMotion++ % 2];   // 협곡 낙하는 뺐어요
       if (mo === 'load') { openModal('modalLoad', '▸ 매치 찾는 중...'); runLoadingVs(members, done); }
       else if (mo === 'gacha') { openModal('modalGacha', '▸ 카드팩 개봉 중...'); runGacha(members, done); }
       else { openModal('modalMap', '▸ 협곡으로 떨어지는 중...'); runMapDrop(members, done); }
