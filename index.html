@@ -5558,6 +5558,7 @@ function captureResultBlob() {
     if (typeof html2canvas !== 'function') { reject(new Error('html2canvas 로드 실패')); return; }
     const target = document.getElementById('matchBoard') || document.getElementById('modalTeamsRow');
     html2canvas(target, {
+      ignoreElements: h2cOnly(target),
       backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#121c2d',
       scale: Math.max(2, window.devicePixelRatio || 1),   // 선명하게
       useCORS: true,                                       // 챔피언 일러스트/라인 아이콘 포함
@@ -10187,6 +10188,8 @@ function dkMemberHtml(list) {
         <div class="dk-hof-st">${r.s27 ? `<em>${r.type === 'l' ? '💣 폭탄' : '⭐ 별'} ${TOKEN_GOAL}개</em> 모아 달성` : `<em>${r.n}${t[2]}</em> 달성 · ${r.start.slice(5).replace('.', '/')} – ${r.end.slice(5, 10).replace('.', '/')}`}</div>
         <div class="dk-hof-q">${t[4]}</div></div></div>`; }).join('');
 }
+// 캡처 속도: 캡처 도구가 페이지 전체(전적 목록 등 수천 개 요소)를 복제하느라 느려요 → 찍을 부분과 그 조상만 남기고 나머지는 건너뛰어요
+const h2cOnly = target => n => n.nodeType === 1 && n !== target && !n.contains(target) && !target.contains(n) && !/^(HEAD|STYLE|LINK|META|TITLE|SCRIPT)$/.test(n.tagName) && !n.closest('head');
 async function dayCardBlob(g, d0, target) {
   if (typeof html2canvas !== 'function') throw new Error('html2canvas 없음');
   const WD = ['일', '월', '화', '수', '목', '금', '토'];
@@ -10212,7 +10215,7 @@ async function dayCardBlob(g, d0, target) {
     ...g.upsets.map(u => `😱 ${gameNo(u.m)}번째 판 · 예측 <b>${u.pct}%</b>였던 ${u.w === 'blue' ? '블루팀' : '레드팀'} 역전승`)
   ];
   const xHtml = lines.length ? `<div class="dk-box dk-ex"><div class="dk-ch">📢 그 밖의 변동</div>${lines.map(l => `<div class="dk-ln">${l}</div>`).join('')}</div>` : '';
-  const nf = IS_ADMIN ? newsFrontOf(g.day || dayKey(dayMs[0])) : null;   // 📰 그날 신문 1면 (관리자 미리보기)
+  const nf = null;   // 📰 협곡일보는 없앴어요 (공유 이미지에서도 빼서 더 빨리 만들어요)
   const nwHtml = nf ? `<div class="dk-box dk-nw"><div class="dk-nwm"><b>협곡 일보</b><small>제 ${nf.no}호 · 1면</small></div>
       <div class="dk-nwb${nf.img ? '' : ' noimg'}"><div>${nf.kick ? `<span class="dk-nwk">${escapeHtml(nf.kick)}</span>` : ''}<div class="dk-nwh">${nf.head}</div>${nf.text ? `<p class="dk-nwt">${escapeHtml(nf.text)}</p>` : ''}</div>
       ${nf.img ? `<figure class="dk-nwp"><img src="${nf.img}" crossorigin="anonymous" alt="">${nf.stamp ? `<span class="dk-nws">${nf.stamp}</span>` : ''}${nf.cap ? `<figcaption>${escapeHtml(nf.cap)}</figcaption>` : ''}</figure>` : ''}</div></div>` : '';
@@ -10247,7 +10250,7 @@ async function dayCardBlob(g, d0, target) {
     if (bgUrl) await new Promise(r => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = i.onerror = r; i.src = bgUrl; setTimeout(r, 4000); });
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const shot = async () => {
-      const canvas = await html2canvas(el.firstElementChild, { scale: 2, useCORS: true, backgroundColor: null, logging: false });
+      const tgt = el.firstElementChild, canvas = await html2canvas(tgt, { scale: 2, useCORS: true, backgroundColor: null, logging: false, ignoreElements: h2cOnly(tgt) });
       return await new Promise((res, rej) => { try { canvas.toBlob(b => b ? res(b) : rej(new Error('이미지 변환 실패')), 'image/png'); } catch (e) { rej(e); } });
     };
     try { return await shot(); }
