@@ -2612,6 +2612,27 @@
     .dk-sc b.lv3 { font-size: 15.5px; } .dk-sc b.lv4 { font-size: 17px; padding: 5px 14px; } .dk-sc b.lv5 { font-size: 19px; padding: 6px 16px; }
     .dk-sc.hot b.lv4, .dk-sc.hot b.lv5 { background: rgba(255,120,40,.5); box-shadow: 0 0 14px rgba(255,120,40,.6); }
     .dk-sc.cold b.lv4, .dk-sc.cold b.lv5 { background: rgba(90,130,210,.5); box-shadow: 0 0 14px rgba(110,160,255,.6); }
+    /* 🧊 대시보드 '지금 분위기' 연패: 움직임 없이 꽁꽁 얼어붙은 느낌 (서리 · 고드름 · 얼음 숫자) */
+    .hc.lose { position: relative; overflow: hidden; border: 1px solid rgba(200,225,255,.55);
+      background: radial-gradient(120% 80% at 0% 0%, rgba(235,245,255,.2), transparent 45%),
+        repeating-linear-gradient(62deg, transparent 0 22px, rgba(225,240,255,.05) 22px 23px, transparent 23px 47px),
+        repeating-linear-gradient(-38deg, transparent 0 31px, rgba(225,240,255,.045) 31px 32px, transparent 32px 61px),
+        linear-gradient(180deg, rgba(110,160,235,.22), rgba(30,60,130,.16));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 0 24px rgba(150,200,255,.22), 0 0 18px rgba(110,170,255,.12); }
+    .hc-list.lose { padding-top: 20px; }
+    .hc.lose::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 18px; pointer-events: none; z-index: 1;
+      background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='22' viewBox='0 0 160 22'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23f4faff' stop-opacity='.95'/><stop offset='1' stop-color='%239cc6ff' stop-opacity='.4'/></linearGradient></defs><path fill='url(%23g)' d='M0 0 H160 V3 L157.0 6 L154.0 3 L150.5 16 L147.0 3 L145.0 5 L143.0 3 L139.0 5 L135.0 3 L132.0 13 L129.0 3 L127.0 13 L125.0 3 L122.5 5 L120.0 3 L118.0 10 L116.0 3 L112.5 5 L109.0 3 L106.5 5 L104.0 3 L100.0 10 L96.0 3 L94.0 20 L92.0 3 L88.0 5 L84.0 3 L81.5 16 L79.0 3 L75.0 5 L71.0 3 L67.0 13 L63.0 3 L59.5 5 L56.0 3 L53.5 5 L51.0 3 L47.0 20 L43.0 3 L40.5 8 L38.0 3 L34.5 6 L31.0 3 L27.0 5 L23.0 3 L19.0 8 L15.0 3 L11.0 20 L7.0 3 L4.5 5 L2.0 3 L1.0 13 L0.0 3 Z'/></svg>") repeat-x top / 130px 18px; filter: drop-shadow(0 2px 3px rgba(120,180,255,.4)); }
+    .hc.lose .hc-head { color: #e6f1ff; text-shadow: 0 0 8px rgba(140,190,255,.7); position: relative; z-index: 2; }
+    .hc.lose .hcl { position: relative; z-index: 2; border-top-color: rgba(210,230,255,.12); }
+    .hc.lose .hcl .ch-box { filter: grayscale(.85) brightness(.9) sepia(.25) hue-rotate(175deg) saturate(1.6); box-shadow: 0 0 0 1.5px rgba(210,232,255,.75), 0 0 8px rgba(140,190,255,.5); border-radius: 50%; }
+    .hc.lose .hc-v { color: transparent !important; background: linear-gradient(180deg, #ffffff 0%, #dcecff 45%, #8fbaf5 78%, #eaf4ff 100%); -webkit-background-clip: text; background-clip: text;
+      -webkit-text-stroke: .6px rgba(230,244,255,.85); text-shadow: none !important; filter: drop-shadow(0 0 6px rgba(120,175,255,.75)); }
+    .hc.lose .hc-v small { -webkit-text-fill-color: #cfe2ff; -webkit-text-stroke: 0; }
+    .hc.lose .hcl.lv3 { background: linear-gradient(90deg, rgba(200,225,255,.14), rgba(200,225,255,.02) 70%); }
+    .hc.lose .hcl.lv4 { background: linear-gradient(90deg, rgba(200,225,255,.22), rgba(200,225,255,.04) 75%); box-shadow: inset 0 0 0 1px rgba(220,238,255,.25); }
+    .hc.lose .hcl.lv5 { background: linear-gradient(90deg, rgba(220,238,255,.32), rgba(200,225,255,.06)); box-shadow: inset 0 0 0 1px rgba(230,244,255,.45), inset 0 0 14px rgba(170,210,255,.3); }
+    .hc.lose .hcl.lv4 .hc-n, .hc.lose .hcl.lv5 .hc-n { text-shadow: 0 0 8px rgba(150,200,255,.55); }
+    .hc.lose .hc-none { position: relative; z-index: 2; color: #b9cdee; }
     /* 명예/불명예 바로가기 */
     .hx-jump { display: flex; gap: 8px; justify-content: center; margin: 0 0 14px; }
     .hx-jump button { padding: 8px 18px; border-radius: 999px; font-family: 'Noto Sans KR', sans-serif; font-weight: 700; font-size: .82rem; cursor: pointer;
