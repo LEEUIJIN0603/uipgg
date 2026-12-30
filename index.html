@@ -6962,7 +6962,7 @@ function rankRowsFor(lane, opts) {
   });
   // 🧹 27 스플릿 1 스윕 보너스: 3승 0패 세트마다 총 순위 의P 점수 +1 (계산 점수 +0.5) · 횟수 제한 없음
   const ml = modeMatches();
-  if (lane === 'ALL' && isS27() && ml.length && modeOf(ml[0]) === 'rift' && inS27(ml[0])) {
+  if (lane === 'ALL' && !(opts && opts.noSweep) && isS27() && ml.length && modeOf(ml[0]) === 'rift' && inS27(ml[0])) {
     const { P: SP } = season27('rift');
     rows.forEach(r => { const x = Object.values(SP).find(v => normName(v.name) === normName(r.name)); r.sweep = x ? x.sweep : 0; if (r.sweep) r.score += .5 * r.sweep; });
   }
@@ -9639,8 +9639,8 @@ const NJ_BAL_SCALE = 3;
 function ratingTableFrom(list, mode) {
   return withMatches(list, () => {
     const T = {};
-    // 관리자: 의P 스코어(8가지 능력 + 승률, 평균 50)를 라인별로 · 평균 50과의 차이를 3배로 늘려 예전 점수와 같은 폭으로 맞춰요
-    const add = lane => rankRowsFor(lane, { nj: NJ_ON }).forEach(r => { const k = normName(r.name), e = (T[k] = T[k] || { name: r.name }); e[lane] = NJ_ON ? 50 + (r.score - 50) * NJ_BAL_SCALE : r.score; e[lane + '_g'] = r.g; });
+    // 팀 배정 · 승부 예측은 스윕 보너스를 빼고 순수 실력만 · 관리자: 의P 스코어(8가지 능력 + 승률, 평균 50)를 라인별로 · 평균 50과의 차이를 3배로 늘려 예전 점수와 같은 폭으로 맞춰요
+    const add = lane => rankRowsFor(lane, { nj: NJ_ON, noSweep: true }).forEach(r => { const k = normName(r.name), e = (T[k] = T[k] || { name: r.name }); e[lane] = NJ_ON ? 50 + (r.score - 50) * NJ_BAL_SCALE : r.score; e[lane + '_g'] = r.g; });
     add('ALL');
     if (mode === 'rift') ['TOP', 'JGL', 'MID', 'BOT', 'SPT'].forEach(add);
     return T;
