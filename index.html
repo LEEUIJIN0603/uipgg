@@ -652,6 +652,37 @@
       box-shadow: 0 24px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(200,155,60,0.15);
       position: relative;
     }
+    /* 🎬 롤 로딩 화면 VS */
+    .lv-stage { position: relative; padding: 36px 0 4px; display: flex; flex-direction: column; gap: 14px; min-height: 470px; overflow: hidden; border-radius: 12px;
+      background: radial-gradient(70% 50% at 50% 50%, rgba(200,155,60,.12), transparent 70%), linear-gradient(180deg, rgba(30,80,170,.18), transparent 35%, transparent 65%, rgba(190,40,40,.18)); }
+    .lv-snd { position: absolute; top: 2px; right: 6px; z-index: 6; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: rgba(10,16,26,.8); cursor: pointer; font-size: .95rem; }
+    .lv-title { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none;
+      font-family: 'Bebas Neue', sans-serif; font-size: 3rem; letter-spacing: 8px; color: #f3d58a; text-shadow: 0 0 30px rgba(240,190,80,.7); }
+    .lv-title small { font-family: 'Noto Sans KR', sans-serif; font-size: .8rem; letter-spacing: 1px; color: #c9d2de; text-shadow: none; margin-top: 4px; }
+    .lv-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 0 4px; }
+    .lv-card { perspective: 900px; aspect-ratio: 308 / 560; max-height: 200px; justify-self: center; width: 100%; max-width: 112px; }
+    .lv-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+    .lv-face { position: absolute; inset: 0; border-radius: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+    .lv-back { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      background: repeating-linear-gradient(60deg, rgba(255,255,255,.03) 0 6px, transparent 6px 12px), linear-gradient(160deg, #1d2a40, #0c1320); }
+    .lv-card.b .lv-back { box-shadow: inset 0 0 0 2px #3f7fe0, 0 0 14px rgba(70,140,255,.35); } .lv-card.r .lv-back { box-shadow: inset 0 0 0 2px #d84a4a, 0 0 14px rgba(230,70,70,.35); }
+    .lv-back b { font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; color: #c9a24e; line-height: 1; } .lv-back i { font-style: normal; font-size: .7rem; font-weight: 800; color: #8fa0b8; }
+    .lv-front { transform: rotateY(180deg); background: #182233 center 15% / cover no-repeat; }
+    .lv-card.b .lv-front { box-shadow: inset 0 0 0 2px #6aa6ff, 0 0 18px rgba(70,140,255,.5); } .lv-card.r .lv-front { box-shadow: inset 0 0 0 2px #ff6a6a, 0 0 18px rgba(230,70,70,.5); }
+    .lv-sh { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(4,8,14,.92) 85%); }
+    .lv-ro { position: absolute; top: 6px; left: 6px; font-size: .6rem; font-weight: 800; padding: 1px 6px; border-radius: 4px; background: rgba(0,0,0,.6); color: #e6ebf2; }
+    .lv-nm { position: absolute; left: 6px; right: 6px; bottom: 20px; font-size: .74rem; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px #000; }
+    .lv-ch { position: absolute; left: 6px; right: 6px; bottom: 6px; font-size: .6rem; color: #c9a24e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lv-mid { position: relative; height: 54px; display: flex; align-items: center; justify-content: center; }
+    .lv-vs { font-family: 'Bebas Neue', sans-serif; font-size: 3.4rem; line-height: 1; color: #fff; letter-spacing: 4px; z-index: 2;
+      background: linear-gradient(180deg, #fff3c4, #f0b84a 60%, #b87a1e); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 18px rgba(255,190,70,.8)); }
+    .lv-flash { position: absolute; width: 160px; height: 160px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, #fff, rgba(255,220,140,.6) 35%, transparent 70%); }
+    .lv-sparks { position: absolute; left: 50%; top: 50%; } .lv-sparks i { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, #fff, #ffc24a 60%, transparent); }
+    .lv-pred { display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: .78rem; font-weight: 800; }
+    .lv-pred .b { color: #7fb2ff; } .lv-pred .r { color: #ff8a8a; }
+    .lv-bar { flex: 1; height: 8px; border-radius: 6px; background: rgba(232,64,64,.55); overflow: hidden; } .lv-bar i { display: block; height: 100%; background: linear-gradient(90deg, #3f7fe0, #8fc0ff); transform-origin: left; }
+    @media (max-width: 760px) { .lv-stage { min-height: 380px; gap: 10px; } .lv-row { gap: 5px; } .lv-title { font-size: 2.2rem; } .lv-vs { font-size: 2.6rem; }
+      .lv-nm { font-size: .6rem; bottom: 16px; left: 4px; right: 4px; } .lv-ch { font-size: .52rem; left: 4px; } .lv-ro { font-size: .5rem; padding: 0 4px; } .lv-back b { font-size: 1.7rem; } }
     .anim-modal-title {
       font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem;
       letter-spacing: 5px; color: var(--gold);
@@ -4034,6 +4065,9 @@
       </div>
 
       <!-- 밴픽 드래프트 (올 랜덤) -->
+      <!-- 🎬 롤 로딩 화면 VS (관리자 테스트) -->
+      <div class="modal-section" id="modalLoad"><div class="lv-stage" id="lvStage"></div></div>
+
       <div class="modal-section" id="modalDraft">
         <div class="ax-dr" id="axDr"><div class="ax-side b" id="axDrB"></div>
           <div class="ax-center"><div class="ax-timer" id="axDrT">30</div><div class="ax-phase" id="axDrP">픽 준비</div><div id="axDrK"></div><div class="ax-cand" id="axDrC">?</div><div class="ax-lock" id="axDrL">LOCK IN</div></div>
@@ -5571,7 +5605,112 @@ function rowUnder(x, y) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && _drag) cleanupDrag(); });
 })();
 
+// ══ 🎬 롤 로딩 화면 VS (관리자 테스트) ══
+//   움직임: GSAP (jsDelivr에서 처음 한 번만 불러와요) · 효과음: 브라우저 WebAudio로 직접 만든 소리 (파일 없음 · 저작권 걱정 없음)
+const GSAP_SRC = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js';
+let _gsapP = null, _lvTl = null;
+function loadGsap() {
+  if (window.gsap) return Promise.resolve(window.gsap);
+  if (!_gsapP) _gsapP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = GSAP_SRC; sc.onload = () => res(window.gsap); sc.onerror = () => { _gsapP = null; rej(new Error('gsap')); }; document.head.appendChild(sc); });
+  return _gsapP;
+}
+const SFX = { ctx: null, on: (() => { try { return localStorage.getItem('uipgg_sfx') !== '0'; } catch (e) { return true; } })() };
+function sfxCtx() {
+  if (!SFX.on) return null;
+  try { SFX.ctx = SFX.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (SFX.ctx.state === 'suspended') SFX.ctx.resume(); return SFX.ctx; } catch (e) { return null; }
+}
+function sfxToggle(btn) { SFX.on = !SFX.on; try { localStorage.setItem('uipgg_sfx', SFX.on ? '1' : '0'); } catch (e) {} if (btn) btn.textContent = SFX.on ? '🔊' : '🔇'; if (SFX.on) sfxCtx(); }
+function sfx(kind) {
+  const c = sfxCtx(); if (!c) return;
+  const t = c.currentTime, out = c.createGain(); out.gain.value = .6; out.connect(c.destination);
+  const noise = dur => { const b = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = c.createBufferSource(); n.buffer = b; return n; };
+  const env = (g, a, peak, dcy) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dcy); };
+  if (kind === 'whoosh') {          // 카드가 휙 날아드는 소리
+    const n = noise(.5), f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; f.Q.value = 1.4;
+    f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2800, t + .32); env(g, .09, .45, .34);
+    n.connect(f).connect(g).connect(out); n.start(t); n.stop(t + .5);
+  } else if (kind === 'flip') {     // 카드 뒤집는 '착'
+    const n = noise(.08), f = c.createBiquadFilter(), g = c.createGain(); f.type = 'highpass'; f.frequency.value = 1800; env(g, .004, .7, .06);
+    n.connect(f).connect(g).connect(out); n.start(t); n.stop(t + .08);
+    const o = c.createOscillator(), g2 = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(420, t + .08); env(g2, .004, .25, .09);
+    o.connect(g2).connect(out); o.start(t); o.stop(t + .12);
+  } else if (kind === 'riser') {    // 긴장감 올라가는 소리
+    const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(620, t + 1.5);
+    f.type = 'lowpass'; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(4000, t + 1.5);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + 1.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+    o.connect(f).connect(g).connect(out); o.start(t); o.stop(t + 1.65);
+  } else if (kind === 'impact') {   // VS 쾅
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(32, t + .7); env(g, .005, 1, .8);
+    o.connect(g).connect(out); o.start(t); o.stop(t + .9);
+    const n = noise(.6), f = c.createBiquadFilter(), g2 = c.createGain(); f.type = 'lowpass'; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(200, t + .5); env(g2, .004, .8, .5);
+    n.connect(f).connect(g2).connect(out); n.start(t); n.stop(t + .6);
+  } else if (kind === 'shine') {    // 반짝 (마지막 예측)
+    [1320, 1760, 2640].forEach((fq, i) => { const o = c.createOscillator(), g = c.createGain(), st = t + i * .07; o.type = 'sine'; o.frequency.value = fq;
+      g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(.18, st + .01); g.gain.exponentialRampToValueAtTime(0.0001, st + .9); o.connect(g).connect(out); o.start(st); o.stop(st + 1); });
+  }
+}
+function lvMost(name) {           // 협곡에서 가장 많이 한 챔피언 (로딩 카드 그림)
+  const k = normName(name), cnt = {};
+  matches.forEach(m => { if (modeOf(m) !== 'rift') return; m.players.forEach(p => { if (normName(p.name) === k) cnt[p.champ] = (cnt[p.champ] || 0) + 1; }); });
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+  return top ? top[0] : null;
+}
+function runLoadingVs(members, onDone) {
+  const tk = _animToken, stage = document.getElementById('lvStage');
+  const ORD = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'];
+  const sortT = t => t.slice().sort((a, b) => ORD.indexOf(a.role) - ORD.indexOf(b.role));
+  const t1 = sortT(members.slice(0, 5)), t2 = sortT(members.slice(5));
+  let pr = null; try { pr = predictWith(balTable('rift'), t1, t2); } catch (e) {}
+  const pb = pr ? Math.round(pr.p * 100) : 50;
+  const card = (m, side, i) => { const ch = lvMost(m.name), ci = ch ? champInfo(ch) : null;
+    return `<div class="lv-card ${side}" data-i="${i}"><div class="lv-in">
+      <div class="lv-face lv-back"><i>${POS_KO[m.role] || ''}</i><b>?</b></div>
+      <div class="lv-face lv-front"${ch ? ` style="background-image:url('${loadingArtOf(ch)}')"` : ''}><div class="lv-sh"></div><span class="lv-ro">${POS_KO[m.role] || ''}</span>
+        <div class="lv-nm">${escapeHtml(m.name)}</div><div class="lv-ch">${ci ? escapeHtml(ci.name) : '첫 출전'}</div></div></div></div>`; };
+  stage.innerHTML = `<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>
+    <div class="lv-title">MATCH FOUND<small>소환사의 협곡에 오신 것을 환영합니다</small></div>
+    <div class="lv-row b">${t1.map((m, i) => card(m, 'b', i)).join('')}</div>
+    <div class="lv-mid"><div class="lv-vs">VS</div><div class="lv-flash"></div><div class="lv-sparks">${Array.from({ length: 18 }, () => '<i></i>').join('')}</div></div>
+    <div class="lv-row r">${t2.map((m, i) => card(m, 'r', i)).join('')}</div>
+    <div class="lv-pred"><span class="b">블루 ${pb}%</span><div class="lv-bar"><i style="width:${pb}%"></i></div><span class="r">${100 - pb}% 레드</span></div>`;
+  sfxCtx();   // 클릭한 순간에 소리 준비 (휴대폰은 첫 터치 때만 소리를 켤 수 있어요)
+  loadGsap().then(g => {
+    if (tk !== _animToken) return;
+    if (_lvTl) _lvTl.kill();
+    const q = sel => stage.querySelectorAll(sel), tl = _lvTl = g.timeline({ onComplete: () => { if (tk === _animToken) onDone(); } });
+    const at = (fn, pos) => tl.call(() => { if (tk === _animToken) fn(); }, null, pos);
+    g.set(q('.lv-card.b'), { xPercent: -160, opacity: 0, rotate: -8 }); g.set(q('.lv-card.r'), { xPercent: 160, opacity: 0, rotate: 8 });
+    g.set(q('.lv-vs'), { scale: 5, opacity: 0 }); g.set(q('.lv-pred'), { opacity: 0, y: 20 }); g.set(q('.lv-bar i'), { scaleX: 0 });
+    at(() => sfx('riser'), 0);
+    tl.fromTo(q('.lv-title'), { scale: .6, opacity: 0, letterSpacing: '22px' }, { scale: 1, opacity: 1, letterSpacing: '8px', duration: .7, ease: 'back.out(2)' }, 0)
+      .to(q('.lv-title'), { opacity: 0, y: -20, duration: .35 }, 1.25);
+    tl.to(q('.lv-card.b'), { xPercent: 0, opacity: 1, rotate: 0, duration: .55, ease: 'power3.out', stagger: .09 }, 1.35)
+      .to(q('.lv-card.r'), { xPercent: 0, opacity: 1, rotate: 0, duration: .55, ease: 'power3.out', stagger: .09 }, 1.55);
+    at(() => sfx('whoosh'), 1.35); at(() => sfx('whoosh'), 1.6);
+    for (let i = 0; i < 5; i++) {   // 라인별로 블루 → 레드 순서로 한 장씩 공개
+      const s0 = 2.45 + i * .62;
+      [['b', 0], ['r', .24]].forEach(([sd, d]) => {
+        tl.to(stage.querySelector(`.lv-card.${sd}[data-i="${i}"] .lv-in`), { rotateY: 180, duration: .42, ease: 'power2.inOut' }, s0 + d)
+          .fromTo(stage.querySelector(`.lv-card.${sd}[data-i="${i}"]`), { y: 0 }, { y: -8, duration: .21, yoyo: true, repeat: 1, ease: 'power1.out' }, s0 + d);
+        at(() => sfx('flip'), s0 + d + .12);
+      });
+    }
+    const vsAt = 2.45 + 5 * .62 + .25;
+    tl.to(q('.lv-vs'), { scale: 1, opacity: 1, duration: .32, ease: 'expo.in' }, vsAt);
+    at(() => { sfx('impact'); stage.classList.add('hit'); }, vsAt + .3);
+    tl.fromTo(q('.lv-flash'), { opacity: .9, scale: .4 }, { opacity: 0, scale: 2.4, duration: .6, ease: 'power2.out', immediateRender: false }, vsAt + .3)
+      .fromTo(stage, { x: 0 }, { x: 10, duration: .05, repeat: 7, yoyo: true, ease: 'none', clearProps: 'x' }, vsAt + .3);
+    q('.lv-sparks i').forEach((el, i) => { const a = (i / 18) * Math.PI * 2 + Math.random() * .3, r = 90 + Math.random() * 90;
+      tl.fromTo(el, { x: 0, y: 0, opacity: 1, scale: 1 }, { x: Math.cos(a) * r, y: Math.sin(a) * r * .6, opacity: 0, scale: .3, duration: .8, ease: 'power3.out', immediateRender: false }, vsAt + .3); });
+    tl.to(q('.lv-pred'), { opacity: 1, y: 0, duration: .4, ease: 'power2.out' }, vsAt + .9)
+      .to(q('.lv-bar i'), { scaleX: 1, duration: .8, ease: 'power3.out' }, vsAt + 1.05);
+    at(() => sfx('shine'), vsAt + 1.1);
+    tl.to({}, { duration: .9 });
+  }).catch(() => { if (tk === _animToken) onDone(); });   // GSAP를 못 불러오면 바로 결과로
+}
 function skipAnim() {
+  if (_lvTl) { _lvTl.kill(); _lvTl = null; }
   if (!_animSkipData) return;
   const { t1, t2, rerollFn, showScore, btnId } = _animSkipData;
   document.getElementById(btnId).disabled = false;
@@ -5617,7 +5756,10 @@ function startAnim(mode, btnId, members, resEl, rerollFn, showScore) {
     _lastRandMode = picked;
     _animDoneCallback = done;
 
-    if (picked === 'flip') {
+    if (IS_ADMIN) {   // 🎬 관리자 테스트: 롤 로딩 화면 VS
+      openModal('modalLoad', '▸ 매치 찾는 중...');
+      runLoadingVs(members, done);
+    } else if (picked === 'flip') {
       openModal('modalFlip', '▸ 카드를 뽑는 중...');
       runFlipAnimation('flipGridRand', 'progRand', 'progTxtRand', members, done);
     } else if (picked === 'slot') {
