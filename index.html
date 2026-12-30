@@ -648,7 +648,7 @@
     .anim-modal-box {
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 16px; padding: 32px 28px 24px;
-      width: min(720px, 94vw); max-height: 88vh; overflow-x: hidden; overflow-y: auto;
+      width: min(720px, 94vw); max-height: 88vh; overflow-x: hidden; overflow-y: auto; scrollbar-gutter: stable;   /* 스크롤바가 생겨도 화면이 밀리지 않게 */
       box-shadow: 0 24px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(200,155,60,0.15);
       position: relative;
     }
@@ -736,7 +736,9 @@
     /* 새 모션 공통: 배경 영상 · 끝난 화면 그대로 결과 */
     .lv-stage, .gc-stage { isolation: isolate; }
     #modalResultSection.keep .match-board { position: absolute; left: -10000px; top: 0; width: 680px; }
-    #modalResultSection.keep { margin-top: 12px; }
+    #modalResultSection.keep { margin-top: 16px; padding: 14px 14px 10px; border-radius: 14px; background: rgba(10,16,26,.55); border: 1px solid rgba(201,162,78,.28); }
+    #modalResultSection.keep.active { animation: rsIn .7s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes rsIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
     .lv-pred.abs { position: absolute; left: 10px; right: 10px; bottom: 10px; }
     .gc-fin { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
     .gc-fin b { position: absolute; text-align: center; font-family: 'Bebas Neue', 'Noto Sans KR', sans-serif; letter-spacing: 3px; font-size: 1rem; } .gc-fin b.b { color: #7fb2ff; } .gc-fin b.r { color: #ff8a8a; }
@@ -5567,6 +5569,10 @@ function showResultInModal(t1, t2, rerollFn, showScore) {
 
   const resSection = document.getElementById('modalResultSection');
   resSection.classList.add('active');
+  if (_keepStage) setTimeout(() => {   // 새 영역이 화면 밖이면 부드럽게 내려 보여 줘요
+    const box = resSection.closest('.anim-modal-box'), r = resSection.getBoundingClientRect(), br = box.getBoundingClientRect();
+    if (r.bottom > br.bottom) box.scrollTo({ top: box.scrollTop + (r.bottom - br.bottom) + 12, behavior: 'smooth' });
+  }, 650);
 }
 
 // 결과 카드(블루/레드) 그리기
@@ -5727,6 +5733,9 @@ function sfx(kind) {
     o.connect(g).connect(out); o.start(t); o.stop(t + .9);
     const n = noise(.6), f = c.createBiquadFilter(), g2 = c.createGain(); f.type = 'lowpass'; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(200, t + .5); env(g2, .004, .8, .5);
     n.connect(f).connect(g2).connect(out); n.start(t); n.stop(t + .6);
+  } else if (kind === 'tick') {     // 두근 (다음 라인 공개 전)
+    [0, .16].forEach((d, k) => { const o = c.createOscillator(), g = c.createGain(), st = t + d; o.type = 'sine'; o.frequency.setValueAtTime(k ? 62 : 70, st); o.frequency.exponentialRampToValueAtTime(40, st + .12);
+      g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(k ? .35 : .5, st + .01); g.gain.exponentialRampToValueAtTime(0.0001, st + .16); o.connect(g).connect(out); o.start(st); o.stop(st + .2); });
   } else if (kind === 'thud') {     // 쿵 (협곡에 착지)
     const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(48, t + .25); env(g, .004, .8, .3);
     o.connect(g).connect(out); o.start(t); o.stop(t + .4);
@@ -5784,16 +5793,20 @@ function runLoadingVs(members, onDone) {
     tl.to(q('.lv-card.b'), { xPercent: 0, opacity: 1, rotate: 0, duration: .8, ease: 'power3.out', stagger: .16 }, 2.2)
       .to(q('.lv-card.r'), { xPercent: 0, opacity: 1, rotate: 0, duration: .8, ease: 'power3.out', stagger: .16 }, 2.6);
     at(() => sfx('whoosh'), 2.2); at(() => sfx('whoosh'), 2.65);
-    const F0 = 4.0, GAP = 1.15;
-    for (let i = 0; i < 5; i++) {   // 라인별로 블루 → 레드 순서로 한 장씩 공개 (천천히)
+    const F0 = 4.0, GAP = 2.3;   // 라인마다: 블루 공개 → 레드 공개 → 한 템포 쉬고 다음 라인 (긴장감)
+    for (let i = 0; i < 5; i++) {
       const s0 = F0 + i * GAP;
-      [['b', 0], ['r', .45]].forEach(([sd, d]) => {
+      const lc = [...q(`.lv-card[data-i="${i}"]`)];   // 이번 라인 카드는 살짝 떠오르며 빛나요 (뜸 들이기)
+      tl.to(lc, { y: -6, filter: 'drop-shadow(0 0 14px rgba(243,213,138,.65))', duration: .45, ease: 'power1.out' }, s0 - .55)
+        .to(lc, { y: 0, filter: 'drop-shadow(0 0 0px rgba(243,213,138,0))', duration: .5, ease: 'power1.in', clearProps: 'filter' }, s0 + 1.35);
+      at(() => sfx('tick'), s0 - .5);
+      [['b', 0], ['r', .7]].forEach(([sd, d]) => {
         tl.to(stage.querySelector(`.lv-card.${sd}[data-i="${i}"] .lv-in`), { rotateY: 180, duration: .55, ease: 'power2.inOut' }, s0 + d)
           .fromTo(stage.querySelector(`.lv-card.${sd}[data-i="${i}"]`), { y: 0 }, { y: -10, duration: .27, yoyo: true, repeat: 1, ease: 'power1.out' }, s0 + d);
         at(() => sfx('flip'), s0 + d + .15);
       });
     }
-    const vsAt = F0 + 5 * GAP + .4;
+    const vsAt = F0 + 4 * GAP + 1.9;
     tl.to(q('.lv-vs'), { scale: 1, opacity: 1, duration: .32, ease: 'expo.in' }, vsAt);
     at(() => { sfx('impact'); stage.classList.add('hit'); }, vsAt + .3);
     tl.fromTo(q('.lv-flash'), { opacity: .9, scale: .4 }, { opacity: 0, scale: 2.4, duration: .6, ease: 'power2.out', immediateRender: false }, vsAt + .3)
@@ -6033,11 +6046,8 @@ function startAnim(mode, btnId, members, resEl, rerollFn, showScore) {
     _lastRandMode = picked;
     _animDoneCallback = done;
 
-    if (IS_ADMIN) {   // 🎬 관리자 테스트: 새 모션을 차례대로 (로딩 화면 VS → 카드팩 개봉)
-      const mo = ['load', 'gacha'][_admMotion++ % 2];   // 협곡 낙하는 뺐어요
-      if (mo === 'load') { openModal('modalLoad', '▸ 매치 찾는 중...'); runLoadingVs(members, done); }
-      else if (mo === 'gacha') { openModal('modalGacha', '▸ 카드팩 개봉 중...'); runGacha(members, done); }
-      else { openModal('modalMap', '▸ 협곡으로 떨어지는 중...'); runMapDrop(members, done); }
+    if (IS_ADMIN) {   // 🎬 관리자 테스트: 롤 로딩 화면 VS
+      openModal('modalLoad', '▸ 매치 찾는 중...'); runLoadingVs(members, done);   // 카드팩 · 협곡 낙하는 뺐어요
     } else if (picked === 'flip') {
       openModal('modalFlip', '▸ 카드를 뽑는 중...');
       runFlipAnimation('flipGridRand', 'progRand', 'progTxtRand', members, done);
