@@ -7628,8 +7628,9 @@ const TITLES = [
   { k: 'multi',  ico: '🎯', name: '최다 멀티킬',      desc: '더블킬 이상 멀티킬 총 횟수 1위', v: r => r.xg ? r.multiCnt : null, f: v => v + '회' },
   { k: 'pot',    ico: '💊', name: '포션 중독자',      desc: '물약 · 엘릭서 등 소모품 구매 판당 1위 (제어 와드 제외)', v: r => r.xg ? r.cons / r.xg : null, f: v => v.toFixed(1) + '개/판' },
   { k: 'roller', ico: '🎢', name: '롤러코스터',       desc: '판마다 KDA 기복이 가장 큼', v: r => stdev(r.kdas), f: v => '기복 ' + v.toFixed(2) },
-  { k: 'ksteal', ico: '🧹', name: '막타 도둑',        desc: '킬관여 중 킬 비중이 가장 높음 (어시보다 킬)', v: r => r.ka >= 10 ? r.k / r.ka : null, f: v => '킬 비중 ' + pctFmt(v) },
+  { k: 'ksteal', ico: '🥷', name: '막타 도둑',        desc: '킬관여 중 킬 비중이 가장 높음 (어시보다 킬)', v: r => r.ka >= 10 ? r.k / r.ka : null, f: v => '킬 비중 ' + pctFmt(v) },
   { k: 'lucky',  ico: '🎲', name: '럭키 가이',        desc: '질 거라고 예측된 팀으로 이긴 횟수 1위', rift: true, v: r => r.lucky, f: v => v + '번' },
+  { k: 'sweep',  ico: '🧹', name: '스윕 장인',        desc: '3승 0패 스윕을 가장 많이 함 (27 스플릿 1부터)', rift: true, s27: true, v: r => r.sweep || null, f: v => v + '번', txt: (r, v) => `3:0 스윕 ${v}번 · ${r.g}판 참가` },
   { k: 'qping',  ico: '❓', name: '물음표 살인마',     desc: "'?' 핑을 가장 많이 찍음 (판당)", v: r => r.x3g ? r.qping / r.x3g : null, f: v => v.toFixed(1) + '회/판' },
   // ── 명예의 전당에서 옮겨 온 기록 (한 판 최고 기록 · 누적 기록) ──
   { k: 'hk',    ico: '⚔️', name: '한 판 최다 킬',     desc: '한 판에 가장 많은 킬을 기록', any: true, v: r => r.best.k ? r.best.k.v : null, f: v => v + '킬', txt: (r, v) => `${v}킬 · ${champInfo(r.best.k.p.champ).name} · ${hallWhen(r.best.k.m)}` },
@@ -7649,7 +7650,7 @@ const TITLE_BASIS = {
   blind: '판당 평균', nocw: '판당 평균', cwbuy: '판당 평균', wardrich: '판당 평균', ej: '판당 평균', early: '판당 평균', omw: '판당 평균', bld: '판당 평균', wp: '판당 평균', pot: '판당 평균', mage: '판당 평균', die: '판당 평균',
   cs: '분당 평균', gold: '분당 평균', vis: '분당 평균', apm: '분당 평균', tank: '분당 평균', rock: '분당 평균',
   eff: '골드 대비', carry: '평균 비중', bus: '평균 비중', lost: '평균 비율', duoBest: '함께한 판 승률', duoWorst: '함께한 판 승률',
-  ksteal: '킬관여 비율', angel: '킬관여 비율', lucky: '누적 합계', zombie: '판당 6데스 이상', qping: '판당 평균', nag: '판당 평균', flash: '판당 평균', ccking: '판당 평균', healer: '판당 평균',
+  ksteal: '킬관여 비율', angel: '킬관여 비율', lucky: '누적 합계', sweep: '누적 합계', zombie: '판당 6데스 이상', qping: '판당 평균', nag: '판당 평균', flash: '판당 평균', ccking: '판당 평균', healer: '판당 평균',
   multi: '누적 합계', pool: '누적 합계', attend: '누적 합계', hk: '한 판 최고', hd: '한 판 최고', gg: '누적 합계', hkda: '한 판 최고', kpg: '판당 평균', main: '누적 합계', mvpc: '누적 합계', acec: '누적 합계', roller: '판별 기복', river: '판별 기복'
 };
 const titleBasis = t => TITLE_BASIS[t.k] || '';
@@ -7716,12 +7717,15 @@ function computeTitles() {
   if (recMode !== 'rift') return { titles: [], byKey: {}, rows: [] };
   const rows = titleStats();
   if (!rows.length) return { titles: [], byKey: {}, rows };
+  const S27 = isS27();
+  if (S27) { const { P: SP } = season27('rift'), sw = {}; Object.values(SP).forEach(x => { sw[normName(x.name)] = x.sweep; }); rows.forEach(r => { r.sweep = sw[normName(r.name)] || 0; }); }
   const maxG = Math.max(...rows.map(r => r.g));
   const minG = Math.min(3, maxG);                        // 판수가 쌓이면 3판 이상 한 사람만 대상
   const byKey = {};                                       // 소환사 → 받은 칭호 목록
   const give = (key, t) => { (byKey[key] = byKey[key] || []).push(t); };
   const out = [];
   TITLES.forEach(t => {
+    if (t.s27 && !S27) return;                            // 🧹 스윕 장인: 27 스플릿 1부터
     if (t.rift && recMode !== 'rift') return;
     if (t.duo) {
       const { list, name } = duoStats();
