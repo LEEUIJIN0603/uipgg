@@ -739,8 +739,10 @@
     #modalResultSection.keep .match-board { position: absolute; left: -10000px; top: 0; width: 680px; }
     #modalResultSection.keep .modal-hint { font-size: .68rem; margin-bottom: 8px; }
     #modalResultSection.keep { margin-top: 16px; padding: 14px 14px 10px; border-radius: 14px; background: rgba(10,16,26,.55); border: 1px solid rgba(201,162,78,.28); }
-    #modalResultSection.keep.active { animation: rsIn .7s cubic-bezier(.2,.8,.2,1) both; }
-    @keyframes rsIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+    #modalResultSection.keep.reserve { display: block; opacity: 0; pointer-events: none; animation: none; }
+    #modalResultSection.keep.active { animation: rsIn .6s ease both; }
+    @keyframes rsIn { from { opacity: 0; } to { opacity: 1; } }
+    #modalResultSection.keep .modal-action-row button { padding: 9px 0 !important; font-size: .86rem !important; letter-spacing: 2px !important; min-height: 0 !important; }
     .lv-pred.abs { position: absolute; left: 10px; right: 10px; bottom: 10px; }
     .gc-fin { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
     .gc-fin b { position: absolute; text-align: center; font-family: 'Bebas Neue', 'Noto Sans KR', sans-serif; letter-spacing: 3px; font-size: 1rem; } .gc-fin b.b { color: #7fb2ff; } .gc-fin b.r { color: #ff8a8a; }
@@ -790,15 +792,18 @@
     .kc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; } .kc-top b { color: #f3d58a; font-size: 1.05rem; letter-spacing: 2px; }
     .kc-top button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #3a4658; background: #121a27; color: #d9e0ea; cursor: pointer; }
     .kc-who { display: inline-block; font-size: .78rem; font-weight: 800; color: #8fc7ff; background: rgba(70,110,200,.14); border: 1px solid rgba(110,160,255,.35); border-radius: 999px; padding: 4px 12px; margin-bottom: 10px; } .kc-who b { color: #fff; }
-    .kc-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
-    .kc-col { border: 1px solid #2c3850; border-radius: 12px; padding: 10px; background: #121a27; } .kc-col.on { border-color: #f3d58a; }
-    .kc-h { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; } .kc-h b { color: #f3d58a; font-size: .9rem; } .kc-h span { font-size: .68rem; color: #8a97a8; flex: 1; text-align: right; }
-    .kc-h i { font-style: normal; cursor: pointer; color: #8a97a8; font-size: .75rem; padding: 2px 5px; } .kc-h i:hover { color: #fff; }
-    .kc-hd, .kc-row { display: grid; grid-template-columns: 1fr 40px 1fr; gap: 4px; } .kc-hd { font-size: .66rem; font-weight: 900; text-align: center; margin-bottom: 3px; } .kc-hd .b { color: #7fb2ff; } .kc-hd .r { color: #ff8a8a; }
-    .kc-row { margin-bottom: 4px; } .kc-row em { font-style: normal; font-size: .66rem; font-weight: 800; color: #c9a24e; display: flex; align-items: center; justify-content: center; }
-    .kc-row span { border-radius: 8px; padding: 7px 8px; font-size: .8rem; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .kc-row span.b { background: #1a2b4c; box-shadow: inset 0 0 0 1px #3f7fe0; } .kc-row span.r { background: #3e1a22; box-shadow: inset 0 0 0 1px #d84a4a; }
-    .kc-row span.diff { box-shadow: inset 0 0 0 2px #f3d58a, 0 0 8px rgba(243,213,138,.35); }
+    .kc-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .kc-cols.two { grid-template-columns: 1fr; gap: 14px; }
+    .kc-col { border-radius: 14px; padding: 12px 14px; background: #141c2a; } .kc-col.on { box-shadow: inset 0 0 0 1.5px #f3d58a; }
+    .kc-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .kc-h b { color: #f3d58a; font-size: .95rem; } .kc-h span { font-size: .74rem; color: #9aa6b6; flex: 1; text-align: right; font-weight: 700; }
+    .kc-h i { font-style: normal; cursor: pointer; color: #8a97a8; font-size: .8rem; padding: 2px 6px; } .kc-h i:hover { color: #fff; }
+    .kc-hd, .kc-row { display: grid; grid-template-columns: 1fr 48px 1fr; } .kc-hd { font-size: .7rem; font-weight: 900; letter-spacing: 1px; margin-bottom: 4px; padding: 0 10px; } .kc-hd .b { color: #7fb2ff; } .kc-hd .r { color: #ff8a8a; text-align: right; }
+    .kc-row { align-items: center; } .kc-row:nth-child(odd) { background: rgba(255,255,255,.025); } .kc-row { border-radius: 8px; }
+    .kc-row em { font-style: normal; font-size: .7rem; font-weight: 800; color: #c9a24e; text-align: center; }
+    .kc-row span { padding: 8px 10px; font-size: .92rem; font-weight: 800; color: #eef2f8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kc-row span.b { border-left: 3px solid rgba(79,143,232,.7); } .kc-row span.r { text-align: right; border-right: 3px solid rgba(224,84,84,.7); }
+    .kc-row span.diff { color: #ffd77a; } .kc-row span.b.diff::after { content: ' ●'; font-size: .5rem; vertical-align: middle; } .kc-row span.r.diff::before { content: '● '; font-size: .5rem; vertical-align: middle; }
+    .kc-cols.two .kc-row span { padding: 8px 14px; font-size: 1.02rem; } .kc-cols.two .kc-col { padding: 10px 14px; } .kc-cols.two .kc-col button { margin-top: 4px; padding: 8px; } .kc-cols.two .kc-row em { font-size: .8rem; } .kc-cols.two .kc-hd, .kc-cols.two .kc-row { grid-template-columns: 1fr 64px 1fr; }
     .kc-col button { width: 100%; margin-top: 6px; border: 0; border-radius: 9px; padding: 9px; font: inherit; font-weight: 900; font-size: .8rem; color: #0a1630; background: linear-gradient(90deg, #8fc0ff, #4f8fe8); cursor: pointer; }
     .kc-col.on button { background: #2a3546; color: #c9d2de; }
     .kc-note { font-size: .68rem; color: #8a97a8; margin-top: 10px; } .kc-note b { color: #f3d58a; }
@@ -5565,7 +5570,8 @@ function openModal(sectionId, title) {
 }
 
 function closeModal(keepLayer) {
-  if (!keepLayer) { layerClose('assign'); _lvIntroShown = false; _keepHist = []; _keepSeq = 0; keepCmpClose(); }   // 창을 닫으면 다음엔 MATCH FOUND부터
+  if (!keepLayer) { layerClose('assign'); _lvIntroShown = false; _keepHist = []; _keepSeq = 0; keepCmpClose(); }
+  document.getElementById('modalResultSection').classList.remove('reserve');   // 창을 닫으면 다음엔 MATCH FOUND부터
   _keepStage = false; if (_lvTl) { _lvTl.kill(); _lvTl = null; }
   document.getElementById('animModal').classList.remove('open');
   _randSeen = new Set();                 // 창을 닫으면 '한 번씩 다 보기'를 처음부터
@@ -5596,6 +5602,7 @@ function showResultInModal(t1, t2, rerollFn, showScore) {
   document.getElementById('animSections').style.display = _keepStage ? 'block' : 'none';
   document.getElementById('animSkipBtn').style.display  = 'none';
   document.getElementById('modalResultSection').classList.toggle('keep', _keepStage);
+  document.getElementById('modalResultSection').classList.remove('reserve');
   document.getElementById('animModalTitle').textContent = rerollFn ? '▸ 팀 배정 완료' : '▸ 승률 측정 결과';
 
   document.getElementById('modalTeamsRow').classList.remove('no-anim');
@@ -5613,10 +5620,7 @@ function showResultInModal(t1, t2, rerollFn, showScore) {
   const resSection = document.getElementById('modalResultSection');
   if (_keepStage) keepPush(); else document.getElementById('keepBar').innerHTML = '';
   resSection.classList.add('active');
-  if (_keepStage) setTimeout(() => {   // 새 영역이 화면 밖이면 부드럽게 내려 보여 줘요
-    const box = resSection.closest('.anim-modal-box'), r = resSection.getBoundingClientRect(), br = box.getBoundingClientRect();
-    if (r.bottom > br.bottom) box.scrollTo({ top: box.scrollTop + (r.bottom - br.bottom) + 12, behavior: 'smooth' });
-  }, 650);
+
 }
 
 // 결과 카드(블루/레드) 그리기
@@ -5941,7 +5945,17 @@ function runGacha(members, onDone) {
     tl.to({}, { duration: .8 });
   }).catch(() => { if (tk === _animToken) onDone(); });
 }
+function resReserve() {   // 아래 버튼 영역을 미리 자리만 잡아 두기 (투명) → 나중에 나타나도 화면이 안 움직여요
+  const sec = document.getElementById('modalResultSection'), skip = document.getElementById('animSkipBtn');
+  if (skip) skip.style.display = 'none';
+  sec.classList.add('keep', 'reserve');
+  const bar = document.getElementById('keepBar');
+  if (bar && _keepHist.length >= 1) bar.innerHTML = `<span class="kb-l">배정 기록</span>${_keepHist.map(k => `<span class="kb-chip">${k.id}<b>00:00</b><i>✕</i></span>`).join('')}<span class="kb-chip">?<b>00:00</b><i>✕</i></span><button class="kb-cmp">⚖️ 한 번에 비교</button>`;
+  else if (bar) bar.innerHTML = '';
+  return sec.offsetHeight;
+}
 function teamSplit(g, stage, instant) {   // 카드 → 왼쪽 블루 · 가운데 라인 · 오른쪽 레드 (가로로 긴 카드로 바뀌며 이동)
+  const resRealH = resReserve();
   const sr = stage.getBoundingClientRect(), cards = [...stage.querySelectorAll('[data-side][data-role]')], rects = cards.map(c => c.getBoundingClientRect());
   stage.style.height = sr.height + 'px'; stage.style.minHeight = '0';
   const pred = stage.querySelector('.lv-pred'); if (pred) pred.classList.add('abs');
@@ -5951,7 +5965,7 @@ function teamSplit(g, stage, instant) {   // 카드 → 왼쪽 블루 · 가운�
   // 창 안에 스크롤 없이 다 보이게: 아래 버튼 영역 자리까지 빼고 남는 높이에 맞춰 카드 높이를 정해요
   const box = stage.closest('.anim-modal-box'), bs = getComputedStyle(box), br = box.getBoundingClientRect();
   const maxH = Math.min(parseFloat(bs.maxHeight) || 1e9, window.innerHeight * .96), above = sr.top - br.top + box.scrollTop;
-  const resH = (mob ? 170 : 196) - (window.innerHeight <= 700 ? 34 : 0) - 26 + (_keepHist.length ? 40 : 0), availStage = maxH - above - resH - parseFloat(bs.paddingBottom || 0) - 22;
+  const resH = resRealH + 16, availStage = maxH - above - resH - parseFloat(bs.paddingBottom || 0) - 26;   // 실제 버튼 영역 높이를 재서 빼요
   const rowH = Math.max(window.innerHeight <= 700 ? 28 : 34, Math.min(mob ? 50 : 60, Math.floor((availStage - top0 - 46) / 5 - gap)));
   const ORD = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'], xL = pad, xR = pad + colW + 6 + laneW + 6, xM = pad + colW + 6;
   const lab = document.createElement('div'); lab.className = 'gc-fin';
@@ -6002,7 +6016,7 @@ function keepCmpOpen() {
   const at = (r, sd, role) => ((sd === 'b' ? r.t1 : r.t2).find(m => m.role === role) || {}).name || '';
   const col = k => { const r = k.res, pb = keepPred(r);
     return `<div class="kc-col${r === _lastResult ? ' on' : ''}"><div class="kc-h"><b>📌 배정 ${k.id}</b><span>블루 ${pb}% : ${100 - pb}% 레드</span><i onclick="keepDel('${k.id}')" title="지우기">✕</i></div>
-      <div class="kc-hd"><span class="b">블루</span><span></span><span class="r">레드</span></div>
+      <div class="kc-hd"><span class="b">블루팀</span><span></span><span class="r">레드팀</span></div>
       ${ORD.map(role => { const b = at(r, 'b', role), rd = at(r, 'r', role), db = k.res !== base && b !== at(base, 'b', role), dr = k.res !== base && rd !== at(base, 'r', role);
         return `<div class="kc-row"><span class="b${db ? ' diff' : ''}">${escapeHtml(b)}</span><em>${POS_KO[role]}</em><span class="r${dr ? ' diff' : ''}">${escapeHtml(rd)}</span></div>`; }).join('')}
       <button onclick="keepShow('${k.id}'); keepCmpClose();">${r === _lastResult ? '✔ 지금 보는 배정' : '✔ 이 배정으로 결정'}</button></div>`; };
@@ -6010,8 +6024,8 @@ function keepCmpOpen() {
   const o = document.createElement('div'); o.id = 'keepCmp'; o.className = 'kc-ov';
   o.innerHTML = `<div class="kc-box"><div class="kc-top"><b>⚖️ 배정 비교</b><button onclick="keepCmpClose()">✕</button></div>
     ${who.length ? `<div class="kc-who">🧊 연패 혜택 · <b>${who.map(escapeHtml).join(', ')}</b> 님이 하나를 골라요</div>` : ''}
-    <div class="kc-cols">${_keepHist.map(col).join('')}</div>
-    <div class="kc-note"><b>금색 테두리</b> = 배정 ${_keepHist[0].id}와 달라진 자리 · 고르면 그 배정으로 복사·캡처·디스코드가 나가요</div></div>`;
+    <div class="kc-cols${_keepHist.length === 2 ? ' two' : ''}">${_keepHist.map(col).join('')}</div>
+    <div class="kc-note"><b>금색 이름</b> = 배정 ${_keepHist[0].id}와 달라진 자리 · 고르면 그 배정으로 복사·캡처·디스코드가 나가요</div></div>`;
   const bx = document.querySelector('#animModal .anim-modal-box'); bx.scrollTop = 0; bx.appendChild(o);
 }
 function stageSync() {
