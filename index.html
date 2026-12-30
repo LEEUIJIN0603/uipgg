@@ -5701,6 +5701,7 @@ function loadGsap() {
   if (!_gsapP) _gsapP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = GSAP_SRC; sc.onload = () => res(window.gsap); sc.onerror = () => { _gsapP = null; rej(new Error('gsap')); }; document.head.appendChild(sc); });
   return _gsapP;
 }
+const SFX_ENABLED = false;
 const SFX = { ctx: null, on: (() => { try { return localStorage.getItem('uipgg_sfx') !== '0'; } catch (e) { return true; } })() };
 function sfxCtx() {
   if (!SFX.on) return null;
@@ -5708,7 +5709,7 @@ function sfxCtx() {
 }
 function sfxToggle(btn) { SFX.on = !SFX.on; try { localStorage.setItem('uipgg_sfx', SFX.on ? '1' : '0'); } catch (e) {} if (btn) btn.textContent = SFX.on ? '🔊' : '🔇'; if (SFX.on) sfxCtx(); }
 function sfx(kind) {
-  if (SFX.skip) return;
+  if (SFX.skip || !SFX_ENABLED) return;   // 효과음은 꺼 두었어요 (다시 쓰려면 SFX_ENABLED = true)
   const c = sfxCtx(); if (!c) return;
   const t = c.currentTime, out = c.createGain(); out.gain.value = .6; out.connect(c.destination);
   const noise = dur => { const b = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = c.createBufferSource(); n.buffer = b; return n; };
@@ -5772,13 +5773,13 @@ function runLoadingVs(members, onDone) {
       <div class="lv-face lv-front"><div class="lv-art"${ch ? ` style="background-image:url('${loadingArtOf(ch)}')"` : ''}></div><div class="lv-sh"></div><span class="lv-ro">${POS_KO[m.role] || ''}</span>
         <div class="lv-nm"><b>${escapeHtml(m.name)}</b></div><div class="lv-ch">${ci ? '모스트 · ' + escapeHtml(ci.name) : '첫 출전'}</div></div></div></div>`; };
   _keepStage = true; stage.classList.remove('final'); stage.style.height = '';
-  stage.innerHTML = `<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>
+  stage.innerHTML = `${SFX_ENABLED ? `<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>` : ''}
     <div class="lv-title">MATCH FOUND<small>소환사의 협곡에 오신 것을 환영합니다</small></div>
     <div class="lv-row b">${t1.map((m, i) => card(m, 'b', i)).join('')}</div>
     <div class="lv-mid"><div class="lv-vs">VS</div><div class="lv-flash"></div><div class="lv-sparks">${Array.from({ length: 18 }, () => '<i></i>').join('')}</div></div>
     <div class="lv-row r">${t2.map((m, i) => card(m, 'r', i)).join('')}</div>
     <div class="lv-pred"><span class="b">블루 ${pb}%</span><div class="lv-bar"><i style="width:${pb}%"></i></div><span class="r">${100 - pb}% 레드</span></div>`;
-  sfxCtx();   // 클릭한 순간에 소리 준비 (휴대폰은 첫 터치 때만 소리를 켤 수 있어요)
+  if (SFX_ENABLED) sfxCtx();   // 클릭한 순간에 소리 준비 (휴대폰은 첫 터치 때만 소리를 켤 수 있어요)
   loadGsap().then(g => {
     if (tk !== _animToken) return;
     if (_lvTl) _lvTl.kill();
@@ -9660,7 +9661,7 @@ function patchHtml() {
       <li>27년에 한 라인을 <b>25% 넘게</b> 갔다면, 그 라인에는 한동안 배정되지 않아요.</li>
       <li>대신 <b>덜 간 라인</b>에 먼저 배정돼요. 다섯 라인을 고르게 돌게 돼요!</li></ul></div>
   </div>
-  <div class="pn-ft"><label><input type="checkbox" id="pnHide"> 하루 동안 보지 않기</label><button class="pn-ok" onclick="closePatch()">확인</button></div>`;
+  <div class="pn-ft"><label><input type="checkbox" id="pnHide"> 일주일 동안 보지 않기</label><button class="pn-ok" onclick="closePatch()">확인</button></div>`;
 }
 function patchDue() { if (!PATCH_ON) return false; try { return Date.now() >= +(localStorage.getItem(PATCH_HIDE_KEY) || 0); } catch (e) { return true; } }
 function openPatch() {
@@ -9673,7 +9674,7 @@ function openPatch() {
 function closePatch(fromBack) {
   const pop = document.getElementById('pnPop'); if (!pop || !pop.classList.contains('open')) return;
   const cb = document.getElementById('pnHide');
-  if (cb && cb.checked) try { localStorage.setItem(PATCH_HIDE_KEY, String(Date.now() + 86400000)); } catch (e) {}
+  if (cb && cb.checked) try { localStorage.setItem(PATCH_HIDE_KEY, String(Date.now() + 7 * 86400000)); } catch (e) {}   // 일주일
   pop.classList.remove('open'); document.body.style.overflow = '';
   if (!fromBack) layerClose('patch');
 }
