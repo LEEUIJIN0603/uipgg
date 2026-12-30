@@ -3151,6 +3151,8 @@
     .stk.lose { color: #8fc7ff; } .stk.win { color: #ffb35c; }
     .stk.lose2 { font-size: .6rem; font-weight: 600; color: #7c8796; filter: grayscale(1); opacity: .85; }
     .stk { gap: 5px; }
+    .hch-tok { display: flex; gap: 2px; justify-content: center; } .hch-tok i { font-style: normal; font-size: .82rem; filter: grayscale(1); opacity: .2; } .hch-tok i.on { filter: none; opacity: 1; }
+    .hfa-lists { display: flex; flex-direction: column; gap: 10px; min-width: 0; } .nj-sw { color: #ffd77a !important; font-weight: 800; }
     .tkw { display: inline-flex; gap: 8px; margin-left: 8px; margin-right: auto; cursor: help; }
     .tk { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex-shrink: 0; }
     .tk i { font-style: normal; font-size: 16px; line-height: 1; }
@@ -4295,7 +4297,19 @@ rg.addEventListener('click', e => {
 });
 rg.addEventListener('input', () => paintAutoLanes());
 // ── 내전 룰: 참가자 이름 옆에 지금 연승/연패에 맞는 룰 표시 (협곡 · 날짜 기준) ──
-function openRules() { document.getElementById('rulePop').classList.add('open'); layerOpen('rules', () => closeRules(true)); }
+const RULES_S27 = `<div class="rule-col lose"><div class="rule-ch">🧊 연패 혜택</div>
+    <div class="rule-st"><b>4연패</b><span>기피 포지션 2개 선택</span></div>
+    <div class="rule-st"><b>5연패</b><span>팀 선택권 · 랜덤 2팀 중 1팀</span></div>
+    <div class="rule-st top"><b>💣</b><span>5연패마다 폭탄 1개 · 5개면 불명예회원</span></div></div>
+  <div class="rule-col win"><div class="rule-ch">⭐ 세트 · 보너스</div>
+    <div class="rule-st"><b>2승 0패</b><span>진 팀은 3번째 판 라인 자유</span></div>
+    <div class="rule-st"><b>3승 0패</b><span>🧹 스윕 보너스 의P 점수 +1</span></div>
+    <div class="rule-st top"><b>⭐</b><span>5연승마다 별 1개 · 5개면 명예회원</span></div></div>`;
+function openRules() {
+  if (isS27()) { const b = document.querySelector('#rulePop .rule-cols'); if (b && !b.dataset.s27) { b.dataset.s27 = 1; b.innerHTML = RULES_S27;
+    const c = document.querySelector('#rulePop .rule-common'); if (c) c.innerHTML = '<b>공통</b><span>같은 팀으로 <em>무조건 협곡 3판</em> = 한 세트</span><span>팀 배정 후 <em>한 라인 변경 가능</em></span>';
+    const f = document.querySelector('#rulePop .rule-foot'); if (f) f.textContent = '연승·연패는 세트 기준 (2판만 하면 2판으로 · 1승 1패는 무승부) · 별과 폭탄은 서로 지워져요 · 칼바람도 따로 같은 방식'; } }
+  document.getElementById('rulePop').classList.add('open'); layerOpen('rules', () => closeRules(true)); }
 function closeRules(fromBack) { document.getElementById('rulePop').classList.remove('open'); if (!fromBack) layerClose('rules'); }
 let _ruleCache = { key: '', map: {} };
 // ══ 27 시즌: 세트 기준 연승·연패 + ⭐ 별 / 💣 폭탄 ══
@@ -4305,10 +4319,12 @@ let _ruleCache = { key: '', map: {} };
 const S27_START = '2027.01.01', TOKEN_STEP = 5, TOKEN_GOAL = 5;
 const isS27 = () => (window._s27Force != null ? !!window._s27Force : fmtDate(Date.now()).slice(0, 10) >= S27_START);
 const pKey = p => p.puuid || normName(p.name);
+const inS27 = m => dateOf(dayKey(m)) >= S27_START;            // 27 스플릿 1 경기 (2027.01.01부터)
+const teamSig = m => m.players.map(p => pKey(p) + ':' + p.team).sort().join('|');
 function setUnits(list) {
   const units = []; let cur = null;
   list.forEach(m => {
-    const day = dayKey(m), sig = m.players.map(p => pKey(p) + ':' + p.team).sort().join('|');
+    const day = dayKey(m), sig = teamSig(m);
     if (!cur || cur.day !== day || cur.sig !== sig) units.push(cur = { day, sig, ms: [] });
     cur.ms.push(m);
   });
@@ -4327,10 +4343,11 @@ function season27(mode = 'rift') {
       const k = pKey(p0); let w = 0, l = 0;
       u.ms.forEach(m => { const p = m.players.find(x => pKey(x) === k); if (p) { if (p.win) w++; else l++; } });
       const res = w > l ? 'w' : l > w ? 'l' : 'd';
-      const s = P[k] || (P[k] = { key: k, name: p0.name, kind: '', run: 0, star: 0, bomb: 0, gen: { w: 0, l: 0 }, lastDay: '', units: [] });
+      const s = P[k] || (P[k] = { key: k, name: p0.name, kind: '', run: 0, star: 0, bomb: 0, gen: { w: 0, l: 0 }, lastDay: '', units: [], sweep: 0 });
       // 연승은 마지막 내전일로부터 WIN_EXPIRE_DAYS일 동안 불참하면 사라져요 (기존 규칙 그대로)
       if (s.kind === 'w' && s.lastDay && dayMs(u.day) - dayMs(s.lastDay) > WIN_EXPIRE_DAYS * 86400000) { s.kind = ''; s.run = 0; }
       s.name = p0.name; s.lastDay = u.day; s.units.push({ day: u.day, res, w, l, n: u.ms.length });
+      if (u.ms.length === 3 && w === 3) s.sweep++;   // 🧹 3승 0패 스윕
       if (res === 'd') return;
       if (s.kind === res) s.run++; else { s.kind = res; s.run = 1; }
       if (s.run % TOKEN_STEP) return;
@@ -4402,16 +4419,18 @@ function syncAssignSide() {
 window.addEventListener('resize', syncAssignSide);
 if (window.ResizeObserver) { const ro = new ResizeObserver(() => syncAssignSide()); document.querySelectorAll('#view-assign .tabs, #view-assign .panel > .card').forEach(el => ro.observe(el)); }
 // ── 자주 간 라인 자동 제외: 협곡에서 그 라인 비율이 40% 이상이면 배정하지 않아요 (5판 이상 한 사람만) ──
-const AUTO_LANE_MAX = .4, AUTO_LANE_MIN_G = 5;
+const AUTO_LANE_MAX = .4, AUTO_LANE_MIN_G = 5, AUTO_LANE_S27 = .25;
 function laneShares(name) {
   const k = normName(name); if (!k) return null;
   const pos = {}; let g = 0;
-  (typeof matches !== 'undefined' ? matches : []).forEach(m => { if (modeOf(m) !== 'rift') return; m.players.forEach(p => { if (normName(p.name) === k && p.pos) { g++; pos[p.pos] = (pos[p.pos] || 0) + 1; } }); });
-  return g >= AUTO_LANE_MIN_G ? { g, pos } : null;
+  const S = isS27();   // 27 스플릿 1: 27년 경기만 · 첫 판부터
+  (typeof matches !== 'undefined' ? matches : []).forEach(m => { if (modeOf(m) !== 'rift' || (S && !inS27(m))) return; m.players.forEach(p => { if (normName(p.name) === k && p.pos) { g++; pos[p.pos] = (pos[p.pos] || 0) + 1; } }); });
+  return g >= (S ? 1 : AUTO_LANE_MIN_G) ? { g, pos } : null;
 }
 function autoExcluded(name) {
   const sh = laneShares(name); if (!sh) return [];
-  return ROLES.filter(r => (sh.pos[r] || 0) / sh.g >= AUTO_LANE_MAX).map(r => ({ r, pct: Math.round((sh.pos[r] || 0) / sh.g * 100) }));
+  const S = isS27();   // 27 스플릿 1: 25%를 넘으면 (딱 25%는 괜찮아요)
+  return ROLES.filter(r => S ? (sh.pos[r] || 0) / sh.g > AUTO_LANE_S27 : (sh.pos[r] || 0) / sh.g >= AUTO_LANE_MAX).map(r => ({ r, pct: Math.round((sh.pos[r] || 0) / sh.g * 100) }));
 }
 function paintAutoLanes() {
   document.querySelectorAll('#randGrid .rp-row').forEach(row => {
@@ -4608,7 +4627,25 @@ const _balState = { random: 'rec', ability: 'rec' };
 try { localStorage.removeItem(BAL_KEY); } catch (e) {}
 function balMode(tab) { return _balState[tab] || 'rec'; }
 function setBalMode(tab, v) { _balState[tab] = v; paintBal(); }
-function balTable(mode) { return ratingTableFrom(matches.filter(m => modeOf(m) === mode), mode); }
+let _balCache = {};
+function balTable(mode) {
+  const list = matches.filter(m => modeOf(m) === mode);
+  if (!isS27()) return ratingTableFrom(list, mode);
+  // 27 스플릿 1: 라인별 점수 = 26년 기록(한 판을 0.5판으로) + 27년 기록 · 27년 경기가 더 크게 반영돼요
+  const key = matches.length + '|' + (matches[matches.length - 1] || {}).id;
+  if (_balCache[mode] && _balCache[mode].key === key) return _balCache[mode].T;
+  const A = ratingTableFrom(list.filter(m => !inS27(m)), mode), B = ratingTableFrom(list.filter(inS27), mode), T = {};
+  const lanes = mode === 'rift' ? ['ALL', ...ROLES] : ['ALL'];
+  new Set([...Object.keys(A), ...Object.keys(B)]).forEach(k => {
+    const a = A[k] || {}, b = B[k] || {}, e = T[k] = { name: b.name || a.name };
+    lanes.forEach(L => {
+      const wa = a[L] != null ? .5 * (a[L + '_g'] || 1) : 0, wb = b[L] != null ? (b[L + '_g'] || 1) : 0;
+      if (wa + wb) e[L] = ((wa ? wa * a[L] : 0) + (wb ? wb * b[L] : 0)) / (wa + wb);
+    });
+  });
+  _balCache[mode] = { key, T };
+  return T;
+}
 function paintBal() {
   // 증바람 탭 + 전적 기반이면 능력치 입력칸을 잠가요 (전적으로 자동 계산)
   const ag = document.getElementById('abilityGrid');
@@ -4650,13 +4687,16 @@ function laneGaps(T, t1, t2) {
 const LANE_GAP_MAX = 25;
 function pickBalanced(gen, mode, tries, first) {
   const T = balTable(mode), cands = [];
+  // 27 스플릿 1: 덜 간 라인 우대 (27년 기준 5판 이상 · 평균 20%보다 덜 간 라인에 배정될수록 비용을 크게 깎아요)
+  const PRI = mode === 'rift' && isS27(), shM = {}, shOf = n => (n in shM ? shM[n] : (shM[n] = laneShares(n)));
+  const priOf = r => !PRI || !r.t1[0] || !r.t1[0].role ? 0 : [...r.t1, ...r.t2].reduce((t, m) => { const sh = shOf(m.name); return !sh || sh.g < 5 ? t : t + Math.max(0, .2 - (sh.pos[m.role] || 0) / sh.g); }, 0);
   for (let i = 0; i < tries; i++) {
     const r = i === 0 && first ? first : gen();
     if (!r || r.error) continue;
     const pr = predictWith(T, r.t1, r.t2);
     const gaps = mode === 'rift' && r.t1[0] && r.t1[0].role ? laneGaps(T, r.t1, r.t2) : [0];
     const maxGap = Math.max(...gaps), sumGap = gaps.reduce((t, g) => t + g, 0);
-    cands.push({ r, p: pr.p, maxGap, cost: Math.abs(pr.p - 0.5) * 100 + sumGap * 0.25 });
+    cands.push({ r, p: pr.p, maxGap, cost: Math.abs(pr.p - 0.5) * 100 + sumGap * 0.25 - priOf(r) * 60 });
   }
   if (!cands.length) return first;
   let pool = [];
@@ -5841,7 +5881,8 @@ let recMode = 'rift';                                 // 'rift' 소환사 협곡
 const MODE_NAME = { rift: '소환사 협곡', aram: '칼바람 증바람' };
 const modeOf = m => m.mode === 'aram' ? 'aram' : 'rift';
 let _mmOverride = null;                               // 잠깐 다른 경기 목록으로 계산할 때 사용
-const modeMatches = () => _mmOverride ? _mmOverride.slice() : matches.filter(m => modeOf(m) === recMode);
+// 27 스플릿 1부터는 화면의 모든 기록(순위 · 칭호 · 연승 · 명예의 전당 · 전적)이 27년 경기만 · 26년은 팀 배정 점수에만 (0.5배)
+const modeMatches = () => { if (_mmOverride) return _mmOverride.slice(); const S = isS27(); return matches.filter(m => modeOf(m) === recMode && (!S || inS27(m))); };
 function withMatches(list, fn) { const prev = _mmOverride; _mmOverride = list; try { return fn(); } finally { _mmOverride = prev; } }
 const normName = v => String(v || '').toLowerCase().replace(/\s+/g, '');
 // 닉네임을 바꾼 사람: 예전 닉네임 → 새 닉네임. 예전 전적도 새 닉네임으로 합쳐서 보여요 (같은 사람)
@@ -6437,7 +6478,7 @@ function smRankBlock(nm) {
     const best = NJ_AXES.map(a => [a, val(a)]).filter(x => x[1] != null).sort((x, y) => y[1] - x[1])[0];
     const rk = rkRanked.findIndex(x => x === r), tot = Object.values(r.pos || {}).reduce((t, v) => t + v, 0);
     const L5 = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'], main = L5.filter(l => (r.pos || {})[l] >= 2 && ls[l]).sort((a, b) => ls[b].score - ls[a].score)[0];
-    return `<div class="smk"><div class="smk-h"><span>순위 점수</span>${gradeHtml(r.score)}<b>${dSc(r.score).toFixed(1)}</b><span>평균 70</span><em>${rk >= 0 ? `${rk < 3 ? ['🥇', '🥈', '🥉'][rk] + ' ' : ''}${rk + 1}위` : `순위 외 · ${r.g}/${RANK_MIN}판`}</em></div>
+    return `<div class="smk"><div class="smk-h"><span>${isS27() ? '의P 점수' : '순위 점수'}</span>${gradeHtml(r.score)}<b>${dSc(r.score).toFixed(1)}</b><span>평균 70</span><em>${rk >= 0 ? `${rk < 3 ? ['🥇', '🥈', '🥉'][rk] + ' ' : ''}${rk + 1}위` : `순위 외 · ${r.g}/${RANK_MIN}판`}</em></div>
       <div class="smk-axw" onclick="event.stopPropagation();openNjAx(${pi})" title="눌러서 항목별 점수 보기"><div class="smk-ax">${NJ_AXES.map(a => { const x = val(a); return `<i class="${best && a === best[0] ? 'best' : ''}" style="height:${x == null ? 2 : Math.max(3, Math.round(x * 30))}px"></i>`; }).join('')}</div>
         <div class="smk-al">${NJ_AXES.map(a => `<span>${a.slice(0, 2)}</span>`).join('')}</div></div>
       <div class="smkB" onclick="event.stopPropagation();openLaneScores(${pi})" title="눌러서 라인별 점수 보기">${L5.map(l => { const n = (r.pos || {})[l] || 0, v = ls[l]; return `<div class="${l === main ? 'main' : ''}${n ? '' : ' none'}"><b>${POS_KO[l]}</b><em>${v ? dSc(v.score).toFixed(1) + laneGradeHtml(v.score) : '-'}</em><small>${n}판 · ${Math.round(n / Math.max(1, tot) * 100)}%</small></div>`; }).join('')}</div></div>`;
@@ -6485,21 +6526,21 @@ function winExpiry(lastDay) {                                     // → { until
   return { until: `${u.getMonth() + 1}/${u.getDate()}`, left, expired: left < 0 };
 }
 function calcStreaks() {
-  const P = {};
+  const P = {}, S27 = isS27();   // 27 스플릿 1: 같은 날 같은 10명이 같은 팀으로 연달아 한 경기들(세트)이 연승·연패 1번
   modeMatches().sort((a, b) => (a.date || 0) - (b.date || 0)).forEach(m => {
-    const badges = matchBadges(m), day = dayKey(m);
+    const badges = matchBadges(m), day = dayKey(m), unit = S27 ? day + '#' + teamSig(m) : day;
     m.players.forEach((p, i) => {
       const key = p.puuid || p.name;
       const s = P[key] || (P[key] = { key, games: [] });
       s.name = p.name; s.tag = p.tag;
-      s.games.push({ m, p, badge: badges[i], day });
+      s.games.push({ m, p, badge: badges[i], day, unit });
     });
   });
   return Object.values(P).map(s => {
     const days = [];
     s.games.forEach(g => {
       let d = days[days.length - 1];
-      if (!d || d.day !== g.day) days.push(d = { day: g.day, w: 0, l: 0, games: [] });
+      if (!d || d.unit !== g.unit) days.push(d = { day: g.day, unit: g.unit, w: 0, l: 0, games: [] });
       if (g.p.win) d.w++; else d.l++;
       d.games.push(g);
     });
@@ -6900,7 +6941,12 @@ function rankRowsFor(lane, opts) {
     }, 0);
     if (nj) { const f = njFinal(r.nj || [], r.w, r.g); r.score = f.score; r.play = f.play; r.wadj = f.wadj; }   // 관리자: 의P 스코어
   });
-
+  // 🧹 27 스플릿 1 스윕 보너스: 3승 0패 세트마다 총 순위 의P 점수 +1 (계산 점수 +0.5) · 횟수 제한 없음
+  const ml = modeMatches();
+  if (lane === 'ALL' && isS27() && ml.length && modeOf(ml[0]) === 'rift' && inS27(ml[0])) {
+    const { P: SP } = season27('rift');
+    rows.forEach(r => { const x = Object.values(SP).find(v => normName(v.name) === normName(r.name)); r.sweep = x ? x.sweep : 0; if (r.sweep) r.score += .5 * r.sweep; });
+  }
   return rows;
 }
 // 주 라인: 2판 이상 뛴 라인 중 점수가 가장 높은 라인 → [라인, 판수, 점수]
@@ -6931,7 +6977,7 @@ function njCardHtml(lane) {
   const bar = (n, c) => `<span class="njb"><i style="width:${n * 2.8}%;background:${c}"></i><em>${n}</em></span>`;
   const wrow = sty => `<tr><td class="njt-s ${sty}">${sty}</td>${NJ_AXES.map(a => `<td>${NJ_W[sty][a] ? bar(pf(NJ_W[sty][a]), NJ_COL[a]) : '<span class="njb0">-</span>'}</td>`).join('')}${all ? `<td class="njt-win">${bar(NJ_WIN * 100, '#c9d3e0')}</td>` : ''}</tr>`;
   return `<details class="nj-card"${_njOpen ? ' open' : ''} ontoggle="_njOpen=this.open">
-    <summary><span class="nj-ico">📐</span><span class="nj-sum"><b>순위는 이렇게 매겨요</b><small>순위 점수 = <em>8가지 플레이 능력</em> + <em>승률</em> · 평균 70점${lane !== 'ALL' ? ' · 이 라인으로 뛴 판만' : ''}</small></span><span class="nj-go">자세히 ▾</span></summary>
+    <summary><span class="nj-ico">📐</span><span class="nj-sum"><b>순위는 이렇게 매겨요</b><small>${isS27() ? '의P 점수' : '순위 점수'} = <em>8가지 플레이 능력</em> + <em>승률</em> · 평균 70점${lane !== 'ALL' ? ' · 이 라인으로 뛴 판만' : ''}</small></span><span class="nj-go">자세히 ▾</span></summary>
     <div class="nj-body">
       <div class="nj-sec nj-wide"><h5>① 플레이 능력<small class="nj-share">순위 점수의 총 90%</small></h5>
         <p class="nj-lead">한 판마다 <b>그 판 같은 라인을 간 모든 판</b>과 비교해서 8가지를 얼마나 잘했는지 봐요. <b>이기고 지는 것은 둘째, 내 플레이만 봐요.</b></p>
@@ -7005,7 +7051,7 @@ function openNjAx(i) {
   let el = document.getElementById('njAx');
   if (!el) { el = document.createElement('div'); el.id = 'njAx'; el.className = 'nj-pop'; el.onclick = e => { if (e.target === el) closeNjAx(); }; document.body.appendChild(el); }
   el.innerHTML = `<div class="nj-pop-box"><button class="na-x" onclick="closeNjAx()" aria-label="닫기">✕</button>
-    <div class="njp-h"><b>${escapeHtml(r.name)}</b><span>순위 점수 ${gradeHtml(r.score, 1)} <em>${dSc(r.score).toFixed(1)}</em> · 평균 70</span><small>${r.g}판 · ${sty}</small></div>
+    <div class="njp-h"><b>${escapeHtml(r.name)}</b><span>${isS27() ? '의P 점수' : '순위 점수'} ${gradeHtml(r.score, 1)} <em>${dSc(r.score).toFixed(1)}</em> · ${r.sweep ? `🧹 스윕 보너스 +${r.sweep} 포함` : '평균 70'}</span><small>${r.g}판 · ${sty}</small></div>
     <div class="njp-list">${NJ_AXES.map(a => { const x = val(a), sc = x == null ? null : Math.round(dAx(x)), top = x == null ? null : Math.max(1, 100 - Math.round(x * 100));
       return `<div class="njp-row${best && a === best[0] ? ' best' : ''}"><div class="njp-t"><b style="color:${NJ_COL[a]}">${NJ_ICO[a]} ${a}</b>${best && a === best[0] ? '<i>강점</i>' : ''}
         <span class="njp-sc">${sc == null ? '기록 없음' : `<em>${sc}</em>점 <small>상위 ${top}%</small>`}</span></div>
@@ -7023,7 +7069,7 @@ function njScoreCell(r) {
   const pi = _njPopRows.push(r) - 1;
   const val = a => (r.ax && r.ax[a] != null ? r.ax[a] / ((r.axn && r.axn[a]) || 1) : null);
   const best = NJ_AXES.map(a => [a, val(a)]).filter(x => x[1] != null).sort((x, y) => y[1] - x[1])[0];
-  return `<div class="nj-sc${r.out ? ' out' : ''}" onclick="event.stopPropagation();openNjAx(${pi})" title="눌러서 항목별 점수 보기"><div class="nj-sc-t">${gradeHtml(r.score)}<b>${dSc(r.score).toFixed(1)}</b><small>평균 70</small></div>
+  return `<div class="nj-sc${r.out ? ' out' : ''}" onclick="event.stopPropagation();openNjAx(${pi})" title="눌러서 항목별 점수 보기"><div class="nj-sc-t">${gradeHtml(r.score)}<b>${dSc(r.score).toFixed(1)}</b>${r.sweep ? `<small class="nj-sw" title="3승 0패 스윕 ${r.sweep}번 · 의P 점수 +${r.sweep}">🧹 스윕 +${r.sweep}</small>` : '<small>평균 70</small>'}</div>
     <div class="vb">${NJ_AXES.map(a => { const x = val(a); return `<i class="${best && a === best[0] ? 'best' : ''}" title="${a} ${x == null ? '기록 없음' : '상위 ' + Math.max(1, Math.round((1 - x) * 100)) + '%'}" style="height:${x == null ? 2 : Math.max(3, Math.round(x * 30))}px"></i>`; }).join('')}</div>
     <div class="vbl">${NJ_AXES.map(a => `<span>${NJ_SH[a]}</span>`).join('')}</div></div>`;
 }
@@ -7102,9 +7148,9 @@ function renderRank() {
           지표마다 참가자 중 가장 낮은 사람 0 ~ 가장 높은 사람 1로 맞춰 더해요 · 승률은 판수가 적으면 50% 쪽으로 보정 · 표시된 값이 같으면 같은 순위</div>`
       : '';
   box.innerHTML = `${noteHtml}
-  ${NJ_ON ? `<div class="rk-hint"><span class="rk-hint-i">👆</span><span><b>순위 점수</b>를 누르면 <em>8가지 능력 점수</em>, <b>주 라인</b>을 누르면 <em>라인별 점수</em>를 볼 수 있어요</span></div>` : ''}
+  ${NJ_ON ? `<div class="rk-hint"><span class="rk-hint-i">👆</span><span><b>${isS27() ? '의P 점수' : '순위 점수'}</b>를 누르면 <em>8가지 능력 점수</em>, <b>주 라인</b>을 누르면 <em>라인별 점수</em>를 볼 수 있어요</span></div>` : ''}
   <div class="rk-wrap"><table class="rk-table">
-    <tr><th>#</th><th class="l">플레이어</th><th title="위 설명 참고">${NJ_ON ? '순위 점수<span class="th-tap">👆 클릭</span>' : '종합 점수'}</th><th class="rk-c-g">판수</th><th>승률</th><th class="rk-c-kda">평균 K / D / A</th>${recMode === 'aram' ? '' : `<th class="rk-opt">${lane === 'SPT' ? '분당 시야' : '분당 CS'}</th>`}${showVis ? `<th class="rk-opt">판당 시야</th><th>${NJ_ON ? '강점' : '판당 제어와드'}</th>` : ''}<th class="rk-opt">MVP·ACE</th>${showPos ? '<th>주 라인<span class="th-tap">👆 클릭</span></th>' : ''}<th class="l">모스트 챔피언</th></tr>
+    <tr><th>#</th><th class="l">플레이어</th><th title="위 설명 참고">${NJ_ON ? (isS27() ? '의P 점수' : '순위 점수') + '<span class="th-tap">👆 클릭</span>' : '종합 점수'}</th><th class="rk-c-g">판수</th><th>승률</th><th class="rk-c-kda">평균 K / D / A</th>${recMode === 'aram' ? '' : `<th class="rk-opt">${lane === 'SPT' ? '분당 시야' : '분당 CS'}</th>`}${showVis ? `<th class="rk-opt">판당 시야</th><th>${NJ_ON ? '강점' : '판당 제어와드'}</th>` : ''}<th class="rk-opt">MVP·ACE</th>${showPos ? '<th>주 라인<span class="th-tap">👆 클릭</span></th>' : ''}<th class="l">모스트 챔피언</th></tr>
     ${rows.map((r, ri) => {
       const wrp = Math.round(r.wr * 100);
       const outHead = r.out && (ri === 0 || !rows[ri - 1].out)
@@ -7878,9 +7924,9 @@ function _renderHall(box) {
   const sparkH = n => '<div class="hx-spark">' + Array.from({ length: n }, (_, i) => `<i style="left:${(i * 37 + 11) % 100}%;animation-delay:${((i * .61) % 4).toFixed(2)}s;animation-duration:${(4 + (i % 5) * .7).toFixed(1)}s"></i>`).join('') + '</div>';
   box.innerHTML = `<div class="hx hx-top"><div class="hx-rays"></div>${sparkH(26)}${dhStars(0)}${dhStars(3)}
       <div class="hx-hero"><div class="hx-laurel">🏆</div><div class="hx-title">HALL OF FAME</div>
-        <div class="hx-sub">${MEMBER_MIN}연승의 영광도, ${MEMBER_MIN}연패의 굴욕도 영원히 새겨지는 곳</div>
+        <div class="hx-sub">${isS27() ? `5연승마다 ⭐, 5연패마다 💣 · ${TOKEN_GOAL}개를 모으면 영원히 새겨지는 곳` : `${MEMBER_MIN}연승의 영광도, ${MEMBER_MIN}연패의 굴욕도 영원히 새겨지는 곳`}</div>
         <div class="hx-chips"><span>👑 명예회원 <b>${nw}</b>명</span><span>💀 불명예회원 <b>${nl}</b>명</span>
-          ${lw ? `<span>🔥 역대 최장 연승 <b>${lw.n}</b>일 · ${escapeHtml(lw.name)}</span>` : ''}${ll ? `<span>🧊 역대 최장 연패 <b>${ll.n}</b>일 · ${escapeHtml(ll.name)}</span>` : ''}</div></div></div>
+          ${lw ? `<span>🔥 역대 최장 연승 <b>${lw.n}</b>${isS27() ? '연승' : '일'} · ${escapeHtml(lw.name)}</span>` : ''}${ll ? `<span>🧊 역대 최장 연패 <b>${ll.n}</b>${isS27() ? '연패' : '일'} · ${escapeHtml(ll.name)}</span>` : ''}</div></div></div>
     <div class="hof-top stack single">${memberBoard('w', 1, chal('w'), true, true)}${memberBoard('l', 1, chal('l'), true, true)}</div>${aramMemberHtml()}`;
 }
 // ❄️ 칼바람 명예회원: 칼바람도 내전 날짜 기준 10연승이면 은빛 액자에 (협곡 명예회원보다 한 단계 차분하게)
@@ -7898,6 +7944,14 @@ function aramMemberHtml() {   // 명예의 전당 · 대시보드 칼바람 탭 
       const ch = r.lastChamp || r.champ;
       return `<div class="hfa-fr full"><div class="hof-art">${ch ? `<img src="${splashOf(ch)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<div class="hof-eng"><span class="g">${gen}</span><b>${escapeHtml(r.name)}</b><small>${r.n}연승 · ${r.start.slice(2)} – ${r.end.slice(5)}${best[r.key] > r.n ? ` · 최고 ${best[r.key]}연승` : ''}</small></div></div><img class="hof-f" src="img/frame-gold.webp" alt=""></div>`;
     };
+    if (isS27()) {   // 27 스플릿 1: 칼바람도 ⭐ 별 / 💣 폭탄 (협곡과 따로)
+      const fr2 = (r, i) => !r ? fr(null, i).replace(`첫 ${M}연승의 주인공은?`, `⭐ ${TOKEN_GOAL}개의 첫 주인공은?`)
+        : fr(r, i).replace(/<small>[^<]*<\/small><\/div><\/div><img/, `<small>⭐ ${TOKEN_GOAL}개 달성 · ${r.reached.slice(2)}</small></div></div><img`);
+      const all2 = streakRuns('w');
+      return `<div class="hfa"><div class="hfa-h"><div class="lat">MEMBRA · GLACIALIS</div><h4>❄️ 칼바람 명예회원</h4><span>칼바람 나락 <b>5연승마다 ⭐</b> · 별 ${TOKEN_GOAL}개면 이름이 새겨져요 · 협곡과 따로</span></div>
+        <div class="hfa-b"><div class="hfa-frs">${all2.map(fr2).join('') + fr2(null, all2.length)}</div>
+          <div class="hfa-lists">${memberChalS27('w', st).replace('class="hch w"', 'class="hch w hfa-ch"')}${memberChalS27('l', st).replace('class="hch l"', 'class="hch l hfa-ch"')}</div></div></div>`;
+    }
     const frames = members.map(fr).join('') + fr(null, members.length);
     const L = st.filter(x => x.kind === 'win' && x.n >= 2).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 6);
     const row = x => `<div class="hch-r"><div class="hch-who">${x.last ? champIcon(x.last.m, x.last.p.champ) : ''}<b>${escapeHtml(x.name)}</b></div>
@@ -7923,6 +7977,7 @@ const hofWinN = x => {   // 지금 연승 중 명예의 전당에 쳐 주는 승
   return n;
 };
 function streakRuns(kind, MIN = MEMBER_MIN) {                                     // kind: 'w' 연승 / 'l' 연패
+  if (isS27()) return s27Members(kind);
   const out = [];
   calcStreaks().forEach(s => {
     let n = 0, start = null, last = null, days = [];
@@ -7946,12 +8001,23 @@ function streakRuns(kind, MIN = MEMBER_MIN) {                                   
   });
   return out.sort((a, b) => b.n - a.n || (b.end > a.end ? 1 : -1));
 }
+// 27 스플릿 1: ⭐ 별(💣 폭탄) 5개를 모은 순서대로 제 Ⅰ대, 제 Ⅱ대 … · 같은 사람이 다시 모으면 다음 대로 또 새겨져요
+function s27Members(kind) {
+  const mode = recMode === 'aram' ? 'aram' : 'rift', { members } = season27(mode);
+  const by = {}; calcStreaks().forEach(s => { by[normName(s.name)] = s; });
+  return members.filter(x => x.kind === kind).map(x => {
+    const s = by[normName(x.name)], g = s ? s.games.filter(g => g.day <= x.day).pop() : null;
+    return { key: x.key, name: x.name, tag: s && s.tag, n: TOKEN_GOAL, start: x.day, end: x.day, reached: x.day, champ: g && g.p.champ, m: g && g.m, lastChamp: g && g.p.champ, gen: x.gen, s27: true };
+  });
+}
+const tokIco = kind => (kind === 'w' ? '⭐' : '💣');
 // 명예회원 · 불명예회원: 처음 6연승(6연패)을 달성한 순서대로 1대, 2대 … 액자에 새겨요
 //   한 사람은 한 자리 (처음 달성한 기록) · 지금은 1대 액자부터, 다음 사람이 생기면 옆에 이어 붙어요
 const nameW = t => [...String(t)].reduce((w, c) => w + (/[\u3131-\uD79D]/.test(c) ? 1 : .6), 0);   // 한글 1칸 · 영문/숫자 0.6칸
 const ROMAN = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ'];
 // 명예회원 도전 중 · 불명예회원 위기 목록 (명예의 전당 · 대시보드 공통)
 function memberChalHtml(kind, st = calcStreaks(), merge2 = false) {   // merge2: 대시보드처럼 2연승을 한 줄로 압축
+  if (isS27()) return memberChalS27(kind, st);
   const win = kind === 'w', U = win ? '연승' : '연패';
   const all = st.filter(x => x.kind === (win ? 'win' : 'lose') && x.n >= 2).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
   const M = MEMBER_MIN;
@@ -7965,6 +8031,19 @@ function memberChalHtml(kind, st = calcStreaks(), merge2 = false) {   // merge2:
   return `<div class="hch ${win ? 'w' : 'l'}"><div class="hch-h">${win ? '🔥 명예회원 도전 중' : '🧊 불명예회원 위기'}<small>내전 날짜 기준 · ${M}${U}이면 액자에 이름이 새겨져요</small></div>
     ${all.length ? big.map(row).join('') + twoRow : `<div class="hch-e">${win ? '지금 2연승 이상인 사람이 없어요. 오늘 이기면 도전 시작!' : '지금 2연패 이상인 사람이 없어요. 다행히도…'}</div>`}</div>`;
 }
+// 27 스플릿 1: ⭐ 별 / 💣 폭탄 모으는 중 (5칸) · 지금 연승·연패와 다음 개수까지 남은 판
+function memberChalS27(kind, st = calcStreaks()) {
+  const win = kind === 'w', U = win ? '연승' : '연패', ico = tokIco(kind), mode = recMode === 'aram' ? 'aram' : 'rift';
+  const { P } = season27(mode), by = {}; st.forEach(s => { by[normName(s.name)] = s; });
+  const L = Object.values(P).map(s => { const tok = win ? s.star : s.bomb, run = s.kind === (win ? 'w' : 'l') ? s.n : 0; return { s, tok, run, need: TOKEN_STEP - (run % TOKEN_STEP), opp: win ? s.bomb : s.star }; })
+    .filter(x => x.tok > 0 || x.run >= 2).sort((a, b) => b.tok - a.tok || b.run - a.run || a.s.name.localeCompare(b.s.name)).slice(0, 6);
+  const row = x => { const c = by[normName(x.s.name)], last = c && c.last;
+    const next = x.opp ? `${x.need}${win ? '승' : '패'} 더 하면 ${tokIco(win ? 'l' : 'w')} 1개 지워져요` : `다음 ${ico}까지 ${x.need}${win ? '승' : '패'}`;
+    return `<div class="hch-r"><div class="hch-who">${last ? champIcon(last.m, last.p.champ) : ''}<span class="hch-nm"><b>${escapeHtml(x.s.name)}</b><small class="hch-exp">${x.run ? x.run + U + ' 중 · ' : ''}${next}</small></span></div>
+      <div class="hch-tok">${Array.from({ length: TOKEN_GOAL }, (_, i) => `<i class="${i < x.tok ? 'on' : ''}">${ico}</i>`).join('')}</div><div class="hch-n"><em>${x.tok}</em>개</div></div>`; };
+  return `<div class="hch ${win ? 'w' : 'l'}"><div class="hch-h">${win ? '⭐ 명예회원 도전 중' : '💣 불명예회원 위기'}<small>5${U}마다 ${win ? '별' : '폭탄'} 1개 · ${TOKEN_GOAL}개 모으면 액자에 이름이 새겨져요</small></div>
+    ${L.length ? L.map(row).join('') : `<div class="hch-e">${win ? '아직 별을 모은 사람이 없어요. 5연승하면 첫 별!' : '아직 폭탄을 받은 사람이 없어요. 다행히도…'}</div>`}</div>`;
+}
 function hofShow(btn, kind, j) {   // 역대 회원 버튼 → 같은 크기 액자 안만 그 사람으로
   const box = btn.closest('.hof'), fx = box && box.querySelector('.hof-fx.one'), f = (window._hofF || {})[kind];
   if (!fx || !f || !f[j]) return;
@@ -7972,20 +8051,20 @@ function hofShow(btn, kind, j) {   // 역대 회원 버튼 → 같은 크기 액
   btn.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
 }
 function memberBoard(kind, slots = 0, extra = '', one = false, roster = false) {   // roster: 명예의 전당 — 역대 회원 버튼으로 액자 안만 바꿔 보기   // one: 대시보드 — 액자 하나에 가장 최근 명예회원 (없으면 공석)   // slots: 빈 자리까지 몇 대 액자를 걸지 (대시보드 3대)
-  const win = kind === 'w', unit = win ? '연승' : '연패', M = MEMBER_MIN;
+  const win = kind === 'w', unit = win ? '연승' : '연패', M = MEMBER_MIN, S27 = isS27();
   const all = streakRuns(kind);
   const seen = new Set(), members = all.slice().sort((a, b) => (a.reached > b.reached ? 1 : a.reached < b.reached ? -1 : a.name.localeCompare(b.name)))
-    .filter(r => !seen.has(r.key) && seen.add(r.key));
+    .filter(r => S27 || (!seen.has(r.key) && seen.add(r.key)));
   const best = {}; all.forEach(r => { best[r.key] = Math.max(best[r.key] || 0, r.n); });
   const d8 = d => d.slice(2);                                    // '2026.11.04' → '26.11.04'
   const frameSrc = win ? 'img/frame-gold.webp' : 'img/frame-iron.webp';
   const frame = (r, i) => {
     const gen = `제 ${ROMAN[i] || (i + 1)} 대`;
     const shine = win ? '<i class="hof-shine"></i>' : '';
-    if (!r) return `<div class="hof-fx empty"><div class="hof-fr"><div class="hof-art"><div class="hof-eng"><span class="g">${gen}</span><b>공 석</b><small>${win ? (i ? '그다음 주인공은?' : `다음 ${M}연승의 주인공은?`) : '아직 아무도… 다행히도'}</small></div></div><img class="hof-f" src="${frameSrc}" alt="">${shine}</div></div>`;
+    if (!r) return `<div class="hof-fx empty"><div class="hof-fr"><div class="hof-art"><div class="hof-eng"><span class="g">${gen}</span><b>공 석</b><small>${win ? (i ? '그다음 주인공은?' : S27 ? `⭐ ${TOKEN_GOAL}개의 첫 주인공은?` : `다음 ${M}연승의 주인공은?`) : '아직 아무도… 다행히도'}</small></div></div><img class="hof-f" src="${frameSrc}" alt="">${shine}</div></div>`;
     const ch = r.lastChamp || r.champ;
     return `<div class="hof-fx"><div class="hof-fr"><div class="hof-art">${ch ? `<img src="${splashOf(ch)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
-        <div class="hof-eng"><span class="g">${gen}</span><b class="${nameW(r.name) > 9 ? 'xl' : nameW(r.name) > 6 ? 'l' : ''}">${escapeHtml(r.name)}</b><small>${r.n}${unit} · ${d8(r.start)} – ${r.end.slice(5)}${best[r.key] > r.n ? ` · 최고 ${best[r.key]}${unit}` : ''}</small></div></div>
+        <div class="hof-eng"><span class="g">${gen}</span><b class="${nameW(r.name) > 9 ? 'xl' : nameW(r.name) > 6 ? 'l' : ''}">${escapeHtml(r.name)}</b><small>${r.s27 ? `${tokIco(kind)} ${TOKEN_GOAL}개 달성 · ${d8(r.reached)}` : `${r.n}${unit} · ${d8(r.start)} – ${r.end.slice(5)}${best[r.key] > r.n ? ` · 최고 ${best[r.key]}${unit}` : ''}`}</small></div></div>
       <img class="hof-f" src="${frameSrc}" alt="">${shine}</div></div>`;
   };
   let frames = members.map(frame);
@@ -8133,7 +8212,8 @@ let _sxIdx = -1, _sxRows = [];
 function sxPeople() {
   // 판수 · 승률 · 챔피언은 소환사 협곡 기준 (칼바람만 한 사람도 검색은 되게 따로 셈)
   const P = {};
-  matches.slice().sort((a, b) => (a.date || 0) - (b.date || 0)).forEach(m => m.players.forEach(p => {
+  const S27 = isS27();
+  matches.filter(m => !S27 || inS27(m)).sort((a, b) => (a.date || 0) - (b.date || 0)).forEach(m => m.players.forEach(p => {
     const k = normName(p.name); const x = P[k] || (P[k] = { name: p.name, g: 0, w: 0, rift: 0, aram: 0 });
     const md = modeOf(m); x.name = p.name; x[md]++;
     if (md === 'rift') { x.g++; if (p.win) x.w++; x.m = m; x.c = p.champ; }
@@ -8312,9 +8392,9 @@ function renderDashboard() {
   });
   const dayKing = Object.values(dayWin).sort((a, b) => b.w - a.w || b.mvp - a.mvp || b.sc - a.sc)[0];
   const row2 = `<div class="db-sec db-row">
-    <div class="db-box"><div class="db-h"><b>🏆 종합 TOP 3</b><span>${NJ_ON ? '순위 점수 기준 · <em class="db-avg">평균 70점</em>' : '개인 순위 종합 점수 기준'} · ${RANK_MIN}판 이상</span></div>
+    <div class="db-box"><div class="db-h"><b>🏆 종합 TOP 3</b><span>${NJ_ON ? (isS27() ? '의P 점수' : '순위 점수') + ' 기준 · <em class="db-avg">평균 70점</em>' : '개인 순위 종합 점수 기준'} · ${RANK_MIN}판 이상</span></div>
       <div class="podium">${pdCard(rk[1], 2)}${pdCard(rk[0], 1)}${pdCard(rk[2], 3)}</div></div>
-    <div class="db-box"><div class="db-h"><b>🌡 지금 분위기</b><span>내전 날짜 기준</span></div>
+    <div class="db-box"><div class="db-h"><b>🌡 지금 분위기</b><span>${isS27() ? '세트 기준' : '내전 날짜 기준'}</span></div>
       ${hcRow(cold, 'lose')}
       ${dayKing ? `<div class="hc" style="background:rgba(200,155,60,.08);border:1px solid rgba(200,155,60,.3)">${champIcon(lastMs[lastMs.length - 1], dayKing.p.champ)}<div><div class="hc-t" title="그날 승 수 → MVP 횟수 → 활약 점수(KDA·딜 비중·킬관여·시야) 순으로 비교">👑 최근 내전(${lastDay.slice(5)}) MVP</div><div class="hc-n">${escapeHtml(dayKing.p.name)}</div><div class="hc-t">${dayKing.w}승 ${dayKing.g - dayKing.w}패 · MVP ${dayKing.mvp}회 · ${dayKing.k}/${dayKing.d}/${dayKing.a}</div></div><div class="hc-v" style="color:var(--gold2)">${dayKing.w}승</div></div>` : ''}
     </div>
@@ -9067,7 +9147,7 @@ function newsCardHtml() {
       <span class="nc-go">신문 펼치기 ›</span></button></div>`;
 }
 // ══ 📜 27 시즌 패치노트: 접속하면 팝업 (하루 동안 보지 않기) · 대시보드 맨 위 카드로 다시 열기 · 협곡일보 대신 ══
-const PATCH_ON = IS_ADMIN;                       // 관리자 링크에서 먼저 → 확인 후 모두에게
+const PATCH_ON = true;                           // 27 스플릿 1 패치노트 · 모두에게 (협곡일보 대신)
 const PATCH_HIDE_KEY = 'uipgg_patch27_hide';     // 값 = 다시 보여 줄 시각(ms)
 function patchHtml() {
   return `<button class="pn-x" onclick="closePatch()" aria-label="닫기">✕</button>
@@ -9399,12 +9479,12 @@ refreshDiscordButtons();
 function newMembersOn(day) {
   const keep = recMode, out = [];
   const pick = (kind, MIN, type) => {
-    const all = streakRuns(kind, MIN), seen = new Set();
-    const members = all.slice().sort((a, b) => (a.reached > b.reached ? 1 : a.reached < b.reached ? -1 : a.name.localeCompare(b.name))).filter(r => !seen.has(r.key) && seen.add(r.key));
+    const all = streakRuns(kind, MIN), seen = new Set(), S27 = isS27();
+    const members = all.slice().sort((a, b) => (a.reached > b.reached ? 1 : a.reached < b.reached ? -1 : a.name.localeCompare(b.name))).filter(r => S27 || (!seen.has(r.key) && seen.add(r.key)));
     members.forEach((r, i) => { if (r.reached === day) out.push({ ...r, type, gen: i + 1, MIN }); });
   };
   try {
-    if (keep === 'aram') { recMode = 'aram'; pick('w', ARAM_MEMBER_MIN, 'aram'); }
+    if (keep === 'aram') { recMode = 'aram'; pick('w', ARAM_MEMBER_MIN, 'aram'); if (isS27()) pick('l', ARAM_MEMBER_MIN, 'l'); }
     else { recMode = 'rift'; pick('w', MEMBER_MIN, 'w'); pick('l', MEMBER_MIN, 'l'); }
   } finally { recMode = keep; }
   return out;
@@ -9419,7 +9499,7 @@ function dkMemberHtml(list) {
       <div class="dk-hof-fr">${ch ? `<img class="dk-hof-art" src="${splashOf(ch)}" crossorigin="anonymous" alt="">` : '<span class="dk-hof-art"></span>'}<img class="dk-hof-f${r.type === 'aram' ? ' gray' : ''}" src="${t[3]}" alt=""></div>
       <div class="dk-hof-tx"><div class="dk-hof-lat">${t[0]}</div><div class="dk-hof-t">${t[1]}</div>
         <div class="dk-hof-nm"><small>${gen}</small><b>${escapeHtml(r.name)}</b></div>
-        <div class="dk-hof-st"><em>${r.n}${t[2]}</em> 달성 · ${r.start.slice(5).replace('.', '/')} – ${r.end.slice(5, 10).replace('.', '/')}</div>
+        <div class="dk-hof-st">${r.s27 ? `<em>${r.type === 'l' ? '💣 폭탄' : '⭐ 별'} ${TOKEN_GOAL}개</em> 모아 달성` : `<em>${r.n}${t[2]}</em> 달성 · ${r.start.slice(5).replace('.', '/')} – ${r.end.slice(5, 10).replace('.', '/')}`}</div>
         <div class="dk-hof-q">${t[4]}</div></div></div>`; }).join('');
 }
 async function dayCardBlob(g, d0, target) {
@@ -9541,7 +9621,7 @@ function ratingTableFrom(list, mode) {
   return withMatches(list, () => {
     const T = {};
     // 관리자: 의P 스코어(8가지 능력 + 승률, 평균 50)를 라인별로 · 평균 50과의 차이를 3배로 늘려 예전 점수와 같은 폭으로 맞춰요
-    const add = lane => rankRowsFor(lane, { nj: NJ_ON }).forEach(r => { const k = normName(r.name); (T[k] = T[k] || { name: r.name })[lane] = NJ_ON ? 50 + (r.score - 50) * NJ_BAL_SCALE : r.score; });
+    const add = lane => rankRowsFor(lane, { nj: NJ_ON }).forEach(r => { const k = normName(r.name), e = (T[k] = T[k] || { name: r.name }); e[lane] = NJ_ON ? 50 + (r.score - 50) * NJ_BAL_SCALE : r.score; e[lane + '_g'] = r.g; });
     add('ALL');
     if (mode === 'rift') ['TOP', 'JGL', 'MID', 'BOT', 'SPT'].forEach(add);
     return T;
@@ -9558,7 +9638,7 @@ function predictCurrent() {
   if (!_lastResult) return null;
   const pref = _assignMode || (_lastResult.showScore ? 'aram' : 'rift');               // 증바람 능력치 탭 → 칼바람 전적, 올 랜덤 → 협곡 전적
   // 협곡 탭은 협곡 전적만, 칼바람 탭은 칼바람 전적만 (서로 섞지 않아요)
-  const mode = pref, pr = predictWith(ratingTableFrom(matches.filter(m => modeOf(m) === pref), pref), _lastResult.t1, _lastResult.t2);
+  const mode = pref, pr = predictWith(balTable(pref), _lastResult.t1, _lastResult.t2);
   return { ...pr, mode };
 }
 function renderPrediction() {
