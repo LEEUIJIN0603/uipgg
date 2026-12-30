@@ -667,12 +667,15 @@
       background: repeating-linear-gradient(60deg, rgba(255,255,255,.03) 0 6px, transparent 6px 12px), linear-gradient(160deg, #1d2a40, #0c1320); }
     .lv-card.b .lv-back { box-shadow: inset 0 0 0 2px #3f7fe0, 0 0 14px rgba(70,140,255,.35); } .lv-card.r .lv-back { box-shadow: inset 0 0 0 2px #d84a4a, 0 0 14px rgba(230,70,70,.35); }
     .lv-back b { font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; color: #c9a24e; line-height: 1; } .lv-back i { font-style: normal; font-size: .7rem; font-weight: 800; color: #8fa0b8; }
-    .lv-front { transform: rotateY(180deg); background: #182233 center 15% / cover no-repeat; }
+    .lv-front { transform: rotateY(180deg); background: #182233; }
+    .lv-art { position: absolute; inset: -8px; background: center 15% / cover no-repeat; filter: blur(3px) brightness(.55) saturate(1.1); }
     .lv-card.b .lv-front { box-shadow: inset 0 0 0 2px #6aa6ff, 0 0 18px rgba(70,140,255,.5); } .lv-card.r .lv-front { box-shadow: inset 0 0 0 2px #ff6a6a, 0 0 18px rgba(230,70,70,.5); }
-    .lv-sh { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(4,8,14,.92) 85%); }
+    .lv-sh { position: absolute; inset: 0; background: radial-gradient(90% 60% at 50% 55%, rgba(4,8,14,.15), rgba(4,8,14,.7)); }
     .lv-ro { position: absolute; top: 6px; left: 6px; font-size: .6rem; font-weight: 800; padding: 1px 6px; border-radius: 4px; background: rgba(0,0,0,.6); color: #e6ebf2; }
-    .lv-nm { position: absolute; left: 6px; right: 6px; bottom: 20px; font-size: .74rem; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px #000; }
-    .lv-ch { position: absolute; left: 6px; right: 6px; bottom: 6px; font-size: .6rem; color: #c9a24e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lv-nm { position: absolute; inset: 22px 4px 22px; display: flex; align-items: center; justify-content: center; text-align: center; }
+    .lv-nm b { font-size: 1.02rem; font-weight: 900; line-height: 1.2; color: #fff; word-break: break-all; text-shadow: 0 0 10px rgba(0,0,0,.9), 0 2px 4px #000; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .lv-card.b .lv-nm b { text-shadow: 0 0 12px rgba(70,140,255,.8), 0 2px 4px #000; } .lv-card.r .lv-nm b { text-shadow: 0 0 12px rgba(255,80,80,.8), 0 2px 4px #000; }
+    .lv-ch { position: absolute; left: 4px; right: 4px; bottom: 6px; text-align: center; font-size: .56rem; color: #c9a24e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .lv-mid { position: relative; height: 54px; display: flex; align-items: center; justify-content: center; }
     .lv-vs { font-family: 'Bebas Neue', sans-serif; font-size: 3.4rem; line-height: 1; color: #fff; letter-spacing: 4px; z-index: 2;
       background: linear-gradient(180deg, #fff3c4, #f0b84a 60%, #b87a1e); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 18px rgba(255,190,70,.8)); }
@@ -682,7 +685,54 @@
     .lv-pred .b { color: #7fb2ff; } .lv-pred .r { color: #ff8a8a; }
     .lv-bar { flex: 1; height: 8px; border-radius: 6px; background: rgba(232,64,64,.55); overflow: hidden; } .lv-bar i { display: block; height: 100%; background: linear-gradient(90deg, #3f7fe0, #8fc0ff); transform-origin: left; }
     @media (max-width: 760px) { .lv-stage { min-height: 380px; gap: 10px; } .lv-row { gap: 5px; } .lv-title { font-size: 2.2rem; } .lv-vs { font-size: 2.6rem; }
-      .lv-nm { font-size: .6rem; bottom: 16px; left: 4px; right: 4px; } .lv-ch { font-size: .52rem; left: 4px; } .lv-ro { font-size: .5rem; padding: 0 4px; } .lv-back b { font-size: 1.7rem; } }
+      .lv-nm b { font-size: .68rem; } .lv-ch { font-size: .46rem; } .lv-ro { font-size: .5rem; padding: 0 4px; } .lv-back b { font-size: 1.7rem; } }
+    /* 🎴 카드팩 개봉 */
+    .gc-stage { position: relative; padding: 36px 0 4px; display: flex; flex-direction: column; gap: 8px; min-height: 480px; overflow: hidden; border-radius: 12px;
+      background: radial-gradient(60% 45% at 50% 45%, rgba(170,120,255,.16), transparent 70%); }
+    .gc-pack { position: absolute; left: 50%; top: 46%; width: 130px; height: 180px; margin: -90px 0 0 -65px; z-index: 5; }
+    .gc-pk-body, .gc-pk-top { position: absolute; left: 0; right: 0; border-radius: 10px; background: linear-gradient(135deg, #f7e3a0, #c8902c 35%, #8a5a14 55%, #f1cf78 75%, #b47a20); box-shadow: inset 0 0 0 2px rgba(255,240,190,.7), 0 10px 30px rgba(0,0,0,.6); }
+    .gc-pk-top { top: 0; height: 30px; border-radius: 10px 10px 2px 2px; z-index: 2; background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.15) 0 2px, transparent 2px 7px), linear-gradient(135deg, #f7e3a0, #c8902c); }
+    .gc-pk-body { top: 26px; bottom: 0; border-radius: 2px 2px 10px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+    .gc-pk-body span { font-family: 'Bebas Neue', sans-serif; font-size: 1.9rem; letter-spacing: 2px; color: #2a1802; text-shadow: 0 1px 0 rgba(255,255,255,.5); } .gc-pk-body small { font-size: .62rem; font-weight: 800; color: #3a2408; }
+    .gc-glow { position: absolute; inset: -30px; border-radius: 50%; opacity: 0; z-index: -1; background: radial-gradient(circle, rgba(255,220,130,.8), rgba(200,140,255,.35) 45%, transparent 70%); }
+    .gc-burst { position: absolute; left: 50%; top: 46%; width: 220px; height: 220px; margin: -110px; border-radius: 50%; opacity: 0; z-index: 6; pointer-events: none; background: radial-gradient(circle, #fff, rgba(255,215,120,.7) 30%, rgba(190,130,255,.3) 55%, transparent 70%); }
+    .gc-lab { font-family: 'Bebas Neue', sans-serif; letter-spacing: 3px; font-size: .9rem; padding: 0 8px; } .gc-lab.b { color: #7fb2ff; } .gc-lab.r { color: #ff8a8a; }
+    .gc-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 0 4px; }
+    .gc-card { perspective: 900px; aspect-ratio: 5 / 7; width: 100%; max-width: 112px; justify-self: center; }
+    .gc-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+    .gc-face { position: absolute; inset: 0; border-radius: 10px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .gc-back { display: flex; align-items: center; justify-content: center; background: repeating-conic-gradient(from 45deg, #1c2638 0 25%, #172030 0 50%) 0 0 / 14px 14px; box-shadow: inset 0 0 0 2px #c9a24e; }
+    .gc-back b { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; color: #c9a24e; letter-spacing: 1px; }
+    .gc-front { transform: rotateY(180deg); background: #182233; }
+    .gc-art { position: absolute; inset: -8px; background: center 15% / cover no-repeat; filter: blur(3px) brightness(.5); }
+    .gc-sh { position: absolute; inset: 0; background: radial-gradient(90% 60% at 50% 55%, transparent, rgba(4,8,14,.75)); }
+    .gc-tier { position: absolute; top: 5px; left: 0; right: 0; text-align: center; font-family: 'Bebas Neue', sans-serif; letter-spacing: 2px; font-size: .62rem; }
+    .gc-ro { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; font-size: .56rem; font-weight: 800; color: #c9d2de; }
+    .gc-nm { position: absolute; inset: 20px 4px 34px; display: flex; align-items: center; justify-content: center; text-align: center; }
+    .gc-nm b { font-size: .95rem; font-weight: 900; color: #fff; line-height: 1.2; word-break: break-all; text-shadow: 0 2px 6px #000; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .gc-sc { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-size: .58rem; font-weight: 800; color: #f3d58a; }
+    .gc-card.t-leg .gc-front { box-shadow: inset 0 0 0 2px #ffd77a, 0 0 22px rgba(255,200,80,.85); } .gc-card.t-leg .gc-tier { color: #ffd77a; text-shadow: 0 0 8px rgba(255,200,80,.9); }
+    .gc-card.t-leg.open { filter: drop-shadow(0 0 14px rgba(255,200,80,.7)); }
+    .gc-card.t-epic .gc-front { box-shadow: inset 0 0 0 2px #c08bff, 0 0 16px rgba(170,110,255,.6); } .gc-card.t-epic .gc-tier { color: #d6b4ff; }
+    .gc-card.t-rare .gc-front { box-shadow: inset 0 0 0 2px #7fb2ff; } .gc-card.t-rare .gc-tier { color: #a9c8ff; }
+    .gc-card.t-n .gc-front { box-shadow: inset 0 0 0 2px #8a95a5; } .gc-card.t-n .gc-tier { color: #b8c0cc; }
+    /* 🗺️ 협곡 낙하 */
+    .mp-stage { position: relative; padding: 36px 0 4px; display: flex; flex-direction: column; align-items: center; gap: 12px; overflow: hidden; perspective: 900px; }
+    .mp-map { position: relative; width: min(460px, 82vw); aspect-ratio: 1; border-radius: 12px; box-shadow: 0 0 0 1px rgba(200,170,110,.4), 0 18px 40px rgba(0,0,0,.55); }
+    .mp-map svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 12px; }
+    .mp-tok { position: absolute; width: 0; height: 0; z-index: 2; }
+    .mp-ring { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; border: 2px solid #fff; }
+    .mp-tok.b .mp-ring { border-color: #8fc0ff; } .mp-tok.r .mp-ring { border-color: #ff9a9a; }
+    .mp-pin { position: absolute; left: 0; top: 0; transform-origin: center; display: flex; align-items: center; gap: 5px; padding: 3px 9px 3px 3px; border-radius: 999px; white-space: nowrap; translate: -50% -50%;
+      background: rgba(8,14,24,.92); box-shadow: 0 4px 12px rgba(0,0,0,.6); }
+    .mp-tok.b .mp-pin { box-shadow: inset 0 0 0 2px #4f8fe8, 0 4px 12px rgba(0,0,0,.6); } .mp-tok.r .mp-pin { box-shadow: inset 0 0 0 2px #e05454, 0 4px 12px rgba(0,0,0,.6); }
+    .mp-av { width: 24px; height: 24px; border-radius: 50%; background: #2a3546 center 15% / cover; flex-shrink: 0; }
+    .mp-pin b { font-size: .8rem; font-weight: 900; color: #fff; max-width: 110px; overflow: hidden; text-overflow: ellipsis; } .mp-pin i { font-style: normal; font-size: .55rem; font-weight: 800; color: #9aa6b6; }
+    .mp-vs { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 3; font-family: 'Bebas Neue', sans-serif; font-size: 3.2rem; letter-spacing: 3px;
+      background: linear-gradient(180deg, #fff3c4, #f0b84a 60%, #b87a1e); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 16px rgba(255,190,70,.85)); }
+    .mp-stage .lv-pred { width: min(460px, 82vw); }
+    @media (max-width: 760px) { .gc-nm b { font-size: .64rem; } .gc-tier { font-size: .5rem; letter-spacing: .5px; } .gc-sc, .gc-ro { font-size: .46rem; } .gc-stage { min-height: 400px; } .gc-pack { transform: scale(.8); }
+      .mp-pin { padding: 2px 6px 2px 2px; gap: 3px; } .mp-av { width: 16px; height: 16px; } .mp-pin b { font-size: .6rem; max-width: 64px; } .mp-pin i { display: none; } .mp-vs { font-size: 2.3rem; } }
     .anim-modal-title {
       font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem;
       letter-spacing: 5px; color: var(--gold);
@@ -4067,6 +4117,8 @@
       <!-- 밴픽 드래프트 (올 랜덤) -->
       <!-- 🎬 롤 로딩 화면 VS (관리자 테스트) -->
       <div class="modal-section" id="modalLoad"><div class="lv-stage" id="lvStage"></div></div>
+      <div class="modal-section" id="modalGacha"><div class="gc-stage" id="gcStage"></div></div>
+      <div class="modal-section" id="modalMap"><div class="mp-stage" id="mpStage"></div></div>
 
       <div class="modal-section" id="modalDraft">
         <div class="ax-dr" id="axDr"><div class="ax-side b" id="axDrB"></div>
@@ -5645,6 +5697,18 @@ function sfx(kind) {
     o.connect(g).connect(out); o.start(t); o.stop(t + .9);
     const n = noise(.6), f = c.createBiquadFilter(), g2 = c.createGain(); f.type = 'lowpass'; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(200, t + .5); env(g2, .004, .8, .5);
     n.connect(f).connect(g2).connect(out); n.start(t); n.stop(t + .6);
+  } else if (kind === 'thud') {     // 쿵 (협곡에 착지)
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(48, t + .25); env(g, .004, .8, .3);
+    o.connect(g).connect(out); o.start(t); o.stop(t + .4);
+    const n = noise(.15), f = c.createBiquadFilter(), g2 = c.createGain(); f.type = 'lowpass'; f.frequency.value = 900; env(g2, .003, .35, .12); n.connect(f).connect(g2).connect(out); n.start(t); n.stop(t + .15);
+  } else if (kind === 'tear') {     // 카드팩 찢는 소리
+    const n = noise(.5), f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; f.Q.value = .8;
+    f.frequency.setValueAtTime(1200, t); f.frequency.linearRampToValueAtTime(5200, t + .35); g.gain.setValueAtTime(0.0001, t);
+    for (let i = 0; i < 8; i++) g.gain.setValueAtTime(Math.random() * .5 + .2, t + i * .045);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + .45); n.connect(f).connect(g).connect(out); n.start(t); n.stop(t + .5);
+  } else if (kind === 'legend') {   // 전설 카드 (화음)
+    [523, 659, 784, 1047].forEach((fq, i) => { const o = c.createOscillator(), g = c.createGain(), st = t + i * .09; o.type = 'triangle'; o.frequency.value = fq;
+      g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(.2, st + .02); g.gain.exponentialRampToValueAtTime(0.0001, st + 1.4); o.connect(g).connect(out); o.start(st); o.stop(st + 1.5); });
   } else if (kind === 'shine') {    // 반짝 (마지막 예측)
     [1320, 1760, 2640].forEach((fq, i) => { const o = c.createOscillator(), g = c.createGain(), st = t + i * .07; o.type = 'sine'; o.frequency.value = fq;
       g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(.18, st + .01); g.gain.exponentialRampToValueAtTime(0.0001, st + .9); o.connect(g).connect(out); o.start(st); o.stop(st + 1); });
@@ -5666,8 +5730,8 @@ function runLoadingVs(members, onDone) {
   const card = (m, side, i) => { const ch = lvMost(m.name), ci = ch ? champInfo(ch) : null;
     return `<div class="lv-card ${side}" data-i="${i}"><div class="lv-in">
       <div class="lv-face lv-back"><i>${POS_KO[m.role] || ''}</i><b>?</b></div>
-      <div class="lv-face lv-front"${ch ? ` style="background-image:url('${loadingArtOf(ch)}')"` : ''}><div class="lv-sh"></div><span class="lv-ro">${POS_KO[m.role] || ''}</span>
-        <div class="lv-nm">${escapeHtml(m.name)}</div><div class="lv-ch">${ci ? escapeHtml(ci.name) : '첫 출전'}</div></div></div></div>`; };
+      <div class="lv-face lv-front"><div class="lv-art"${ch ? ` style="background-image:url('${loadingArtOf(ch)}')"` : ''}></div><div class="lv-sh"></div><span class="lv-ro">${POS_KO[m.role] || ''}</span>
+        <div class="lv-nm"><b>${escapeHtml(m.name)}</b></div><div class="lv-ch">${ci ? '모스트 · ' + escapeHtml(ci.name) : '첫 출전'}</div></div></div></div>`; };
   stage.innerHTML = `<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>
     <div class="lv-title">MATCH FOUND<small>소환사의 협곡에 오신 것을 환영합니다</small></div>
     <div class="lv-row b">${t1.map((m, i) => card(m, 'b', i)).join('')}</div>
@@ -5683,20 +5747,21 @@ function runLoadingVs(members, onDone) {
     g.set(q('.lv-card.b'), { xPercent: -160, opacity: 0, rotate: -8 }); g.set(q('.lv-card.r'), { xPercent: 160, opacity: 0, rotate: 8 });
     g.set(q('.lv-vs'), { scale: 5, opacity: 0 }); g.set(q('.lv-pred'), { opacity: 0, y: 20 }); g.set(q('.lv-bar i'), { scaleX: 0 });
     at(() => sfx('riser'), 0);
-    tl.fromTo(q('.lv-title'), { scale: .6, opacity: 0, letterSpacing: '22px' }, { scale: 1, opacity: 1, letterSpacing: '8px', duration: .7, ease: 'back.out(2)' }, 0)
-      .to(q('.lv-title'), { opacity: 0, y: -20, duration: .35 }, 1.25);
-    tl.to(q('.lv-card.b'), { xPercent: 0, opacity: 1, rotate: 0, duration: .55, ease: 'power3.out', stagger: .09 }, 1.35)
-      .to(q('.lv-card.r'), { xPercent: 0, opacity: 1, rotate: 0, duration: .55, ease: 'power3.out', stagger: .09 }, 1.55);
-    at(() => sfx('whoosh'), 1.35); at(() => sfx('whoosh'), 1.6);
-    for (let i = 0; i < 5; i++) {   // 라인별로 블루 → 레드 순서로 한 장씩 공개
-      const s0 = 2.45 + i * .62;
-      [['b', 0], ['r', .24]].forEach(([sd, d]) => {
-        tl.to(stage.querySelector(`.lv-card.${sd}[data-i="${i}"] .lv-in`), { rotateY: 180, duration: .42, ease: 'power2.inOut' }, s0 + d)
-          .fromTo(stage.querySelector(`.lv-card.${sd}[data-i="${i}"]`), { y: 0 }, { y: -8, duration: .21, yoyo: true, repeat: 1, ease: 'power1.out' }, s0 + d);
-        at(() => sfx('flip'), s0 + d + .12);
+    tl.fromTo(q('.lv-title'), { scale: .6, opacity: 0, letterSpacing: '22px' }, { scale: 1, opacity: 1, letterSpacing: '8px', duration: .9, ease: 'back.out(2)' }, 0)
+      .to(q('.lv-title'), { opacity: 0, y: -20, duration: .5 }, 1.9);
+    tl.to(q('.lv-card.b'), { xPercent: 0, opacity: 1, rotate: 0, duration: .8, ease: 'power3.out', stagger: .16 }, 2.2)
+      .to(q('.lv-card.r'), { xPercent: 0, opacity: 1, rotate: 0, duration: .8, ease: 'power3.out', stagger: .16 }, 2.6);
+    at(() => sfx('whoosh'), 2.2); at(() => sfx('whoosh'), 2.65);
+    const F0 = 4.0, GAP = 1.15;
+    for (let i = 0; i < 5; i++) {   // 라인별로 블루 → 레드 순서로 한 장씩 공개 (천천히)
+      const s0 = F0 + i * GAP;
+      [['b', 0], ['r', .45]].forEach(([sd, d]) => {
+        tl.to(stage.querySelector(`.lv-card.${sd}[data-i="${i}"] .lv-in`), { rotateY: 180, duration: .55, ease: 'power2.inOut' }, s0 + d)
+          .fromTo(stage.querySelector(`.lv-card.${sd}[data-i="${i}"]`), { y: 0 }, { y: -10, duration: .27, yoyo: true, repeat: 1, ease: 'power1.out' }, s0 + d);
+        at(() => sfx('flip'), s0 + d + .15);
       });
     }
-    const vsAt = 2.45 + 5 * .62 + .25;
+    const vsAt = F0 + 5 * GAP + .4;
     tl.to(q('.lv-vs'), { scale: 1, opacity: 1, duration: .32, ease: 'expo.in' }, vsAt);
     at(() => { sfx('impact'); stage.classList.add('hit'); }, vsAt + .3);
     tl.fromTo(q('.lv-flash'), { opacity: .9, scale: .4 }, { opacity: 0, scale: 2.4, duration: .6, ease: 'power2.out', immediateRender: false }, vsAt + .3)
@@ -5704,10 +5769,122 @@ function runLoadingVs(members, onDone) {
     q('.lv-sparks i').forEach((el, i) => { const a = (i / 18) * Math.PI * 2 + Math.random() * .3, r = 90 + Math.random() * 90;
       tl.fromTo(el, { x: 0, y: 0, opacity: 1, scale: 1 }, { x: Math.cos(a) * r, y: Math.sin(a) * r * .6, opacity: 0, scale: .3, duration: .8, ease: 'power3.out', immediateRender: false }, vsAt + .3); });
     tl.to(q('.lv-pred'), { opacity: 1, y: 0, duration: .4, ease: 'power2.out' }, vsAt + .9)
-      .to(q('.lv-bar i'), { scaleX: 1, duration: .8, ease: 'power3.out' }, vsAt + 1.05);
-    at(() => sfx('shine'), vsAt + 1.1);
-    tl.to({}, { duration: .9 });
+      .to(q('.lv-bar i'), { scaleX: 1, duration: 1.1, ease: 'power3.out' }, vsAt + 1.1);
+    at(() => sfx('shine'), vsAt + 1.2);
+    tl.to({}, { duration: 1.6 });
   }).catch(() => { if (tk === _animToken) onDone(); });   // GSAP를 못 불러오면 바로 결과로
+}
+let _admMotion = 0;
+function lvScoreMap() {   // 의P 점수(화면 점수) — 카드 등급용
+  const M = {}; try { rankRowsFor('ALL', { nj: NJ_ON }).forEach(r => { M[normName(r.name)] = r.g >= 3 ? dSc(r.score) : null; }); } catch (e) {}
+  return M;
+}
+const lvTier = sc => sc == null ? ['n', '첫 출전'] : sc >= 80 ? ['leg', 'LEGENDARY'] : sc >= 72 ? ['epic', 'EPIC'] : ['rare', 'RARE'];
+// ══ 🎴 카드팩 개봉 (관리자 테스트) ══ 팩이 흔들리다 찢어지고 → 10장이 날아가 자리 잡고 → 한 장씩 공개 (의P 점수가 높을수록 금빛)
+function runGacha(members, onDone) {
+  const tk = _animToken, stage = document.getElementById('gcStage');
+  const ORD = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'], sortT = t => t.slice().sort((a, b) => ORD.indexOf(a.role) - ORD.indexOf(b.role));
+  const t1 = sortT(members.slice(0, 5)), t2 = sortT(members.slice(5)), SC = lvScoreMap();
+  let pr = null; try { pr = predictWith(balTable('rift'), t1, t2); } catch (e) {}
+  const pb = pr ? Math.round(pr.p * 100) : 50;
+  const card = (m, side, i) => { const ch = lvMost(m.name), sc = SC[normName(m.name)], [tc, tl] = lvTier(sc);
+    return `<div class="gc-card ${side} t-${tc}" data-side="${side}" data-i="${i}" data-t="${tc}"><div class="gc-in">
+      <div class="gc-face gc-back"><b>의P</b></div>
+      <div class="gc-face gc-front"><div class="gc-art"${ch ? ` style="background-image:url('${loadingArtOf(ch)}')"` : ''}></div><div class="gc-sh"></div>
+        <span class="gc-tier">${tl}</span><span class="gc-ro">${POS_KO[m.role] || ''}</span>
+        <div class="gc-nm"><b>${escapeHtml(m.name)}</b></div><div class="gc-sc">${sc != null ? '의P ' + sc.toFixed(1) : '기록 없음'}</div></div></div></div>`; };
+  stage.innerHTML = `<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>
+    <div class="gc-pack"><div class="gc-pk-top"></div><div class="gc-pk-body"><span>의P.GG</span><small>내전 카드팩 · 10장</small></div><div class="gc-glow"></div></div>
+    <div class="gc-burst"></div>
+    <div class="gc-lab b">블루팀</div><div class="gc-row b">${t1.map((m, i) => card(m, 'b', i)).join('')}</div>
+    <div class="gc-lab r">레드팀</div><div class="gc-row r">${t2.map((m, i) => card(m, 'r', i)).join('')}</div>
+    <div class="lv-pred"><span class="b">블루 ${pb}%</span><div class="lv-bar"><i style="width:${pb}%"></i></div><span class="r">${100 - pb}% 레드</span></div>`;
+  sfxCtx();
+  loadGsap().then(g => {
+    if (tk !== _animToken) return;
+    if (_lvTl) _lvTl.kill();
+    const q = sel => stage.querySelectorAll(sel), tl = _lvTl = g.timeline({ onComplete: () => { if (tk === _animToken) onDone(); } });
+    const at = (fn, pos) => tl.call(() => { if (tk === _animToken) fn(); }, null, pos);
+    const pack = stage.querySelector('.gc-pack'), sr = stage.getBoundingClientRect(), pr0 = pack.getBoundingClientRect();
+    const cards = [...q('.gc-card')];
+    cards.forEach(c => { const r = c.getBoundingClientRect(); g.set(c, { x: (pr0.left + pr0.width / 2) - (r.left + r.width / 2), y: (pr0.top + pr0.height / 2) - (r.top + r.height / 2), scale: .3, opacity: 0, rotate: g.utils.random(-30, 30) }); });
+    g.set(q('.gc-lab, .lv-pred'), { opacity: 0 }); g.set(q('.lv-bar i'), { scaleX: 0 });
+    tl.fromTo(pack, { scale: .2, opacity: 0, rotate: -12 }, { scale: 1, opacity: 1, rotate: 0, duration: .9, ease: 'back.out(1.8)' }, 0);
+    at(() => sfx('riser'), .9);
+    tl.to(pack, { rotate: 4, duration: .07, repeat: 21, yoyo: true, ease: 'none' }, .9)
+      .to(q('.gc-glow'), { opacity: 1, scale: 1.4, duration: 1.5, ease: 'power2.in' }, .9);
+    at(() => { sfx('tear'); }, 2.5);
+    tl.to(q('.gc-pk-top'), { y: -70, x: 40, rotate: 28, opacity: 0, duration: .6, ease: 'power2.out' }, 2.5);
+    at(() => sfx('impact'), 2.75);
+    tl.fromTo(q('.gc-burst'), { opacity: 1, scale: .2 }, { opacity: 0, scale: 3, duration: .8, ease: 'power2.out', immediateRender: false }, 2.75)
+      .to(pack, { scale: 1.3, opacity: 0, duration: .4, ease: 'power2.in' }, 2.8)
+      .to(cards, { x: 0, y: 0, scale: 1, opacity: 1, rotate: 0, duration: .9, ease: 'power3.out', stagger: .07 }, 2.9)
+      .to(q('.gc-lab'), { opacity: 1, duration: .4 }, 3.5);
+    at(() => sfx('whoosh'), 2.95); at(() => sfx('whoosh'), 3.3);
+    // 공개 순서: 라인별 블루 → 레드 · 전설은 한 박자 더 뜸 들이고 반짝
+    let tt = 4.4;
+    for (let i = 0; i < 5; i++) for (const sd of ['b', 'r']) {
+      const c = stage.querySelector(`.gc-card[data-side="${sd}"][data-i="${i}"]`), leg = c.dataset.t === 'leg', ep = c.dataset.t === 'epic';
+      if (leg) { tl.to(c, { scale: 1.12, duration: .5, ease: 'power1.inOut', yoyo: true, repeat: 1 }, tt); tl.to(c, { x: 3, duration: .05, repeat: 9, yoyo: true, ease: 'none' }, tt); tt += .55; }
+      tl.to(c.querySelector('.gc-in'), { rotateY: 180, duration: .5, ease: 'power2.inOut' }, tt);
+      at(() => { sfx(leg ? 'legend' : 'flip'); c.classList.add('open'); }, tt + .2);
+      tt += leg ? 1.0 : ep ? .7 : .55;
+    }
+    tl.to(q('.lv-pred'), { opacity: 1, duration: .4 }, tt + .2).to(q('.lv-bar i'), { scaleX: 1, duration: 1, ease: 'power3.out' }, tt + .35);
+    at(() => sfx('shine'), tt + .4);
+    tl.to({}, { duration: 1.5 });
+  }).catch(() => { if (tk === _animToken) onDone(); });
+}
+// ══ 🗺️ 협곡 낙하 (관리자 테스트) ══ 소환사의 협곡 미니맵 위로 10명이 한 명씩 떨어져 각자 라인에 꽂혀요
+const MP_POS = { b: { TOP: [14, 24], JGL: [26, 47], MID: [40, 62], SPT: [54, 80], BOT: [72, 90] }, r: { TOP: [30, 10], JGL: [50, 26], MID: [62, 40], SPT: [78, 56], BOT: [86, 72] } };
+function runMapDrop(members, onDone) {
+  const tk = _animToken, stage = document.getElementById('mpStage');
+  const ORD = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'], sortT = t => t.slice().sort((a, b) => ORD.indexOf(a.role) - ORD.indexOf(b.role));
+  const t1 = sortT(members.slice(0, 5)), t2 = sortT(members.slice(5));
+  let pr = null; try { pr = predictWith(balTable('rift'), t1, t2); } catch (e) {}
+  const pb = pr ? Math.round(pr.p * 100) : 50;
+  const tok = (m, sd) => { const [x, y] = MP_POS[sd][m.role] || [50, 50], ch = lvMost(m.name);
+    return `<div class="mp-tok ${sd}" data-side="${sd}" data-role="${m.role}" style="left:${x}%;top:${y}%"><div class="mp-ring"></div>
+      <div class="mp-pin"><span class="mp-av"${ch ? ` style="background-image:url('${loadingArtOf(ch)}')"` : ''}></span><b>${escapeHtml(m.name)}</b><i>${POS_KO[m.role] || ''}</i></div></div>`; };
+  stage.innerHTML = `<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>
+    <div class="mp-map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="mpG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#16324f"/><stop offset=".5" stop-color="#14261f"/><stop offset="1" stop-color="#3a1a1f"/></linearGradient></defs>
+      <rect width="100" height="100" rx="6" fill="url(#mpG)"/>
+      <path d="M8 100 L100 8" stroke="#2f6fa8" stroke-opacity=".55" stroke-width="7" fill="none"/>
+      <g class="mp-lanes" fill="none" stroke="#c9b48a" stroke-opacity=".5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <path class="ln-top" d="M8 92 L8 8 L92 8"/><path class="ln-mid" d="M8 92 L92 8"/><path class="ln-bot" d="M8 92 L92 92 L92 8"/></g>
+      <g fill="#203a2c" opacity=".8"><circle cx="28" cy="40" r="7"/><circle cx="40" cy="78" r="6"/><circle cx="72" cy="60" r="7"/><circle cx="60" cy="22" r="6"/></g>
+      <circle cx="8" cy="92" r="7" fill="#3f7fe0"/><circle cx="8" cy="92" r="11" fill="#3f7fe0" opacity=".25"/>
+      <circle cx="92" cy="8" r="7" fill="#d84a4a"/><circle cx="92" cy="8" r="11" fill="#d84a4a" opacity=".25"/></svg>
+      ${t1.map(m => tok(m, 'b')).join('')}${t2.map(m => tok(m, 'r')).join('')}
+      <div class="mp-vs">VS</div></div>
+    <div class="lv-pred"><span class="b">블루 ${pb}%</span><div class="lv-bar"><i style="width:${pb}%"></i></div><span class="r">${100 - pb}% 레드</span></div>`;
+  sfxCtx();
+  loadGsap().then(g => {
+    if (tk !== _animToken) return;
+    if (_lvTl) _lvTl.kill();
+    const q = sel => stage.querySelectorAll(sel), tl = _lvTl = g.timeline({ onComplete: () => { if (tk === _animToken) onDone(); } });
+    const at = (fn, pos) => tl.call(() => { if (tk === _animToken) fn(); }, null, pos);
+    g.set(q('.mp-pin'), { y: -420, opacity: 0, scale: 1.4 }); g.set(q('.mp-ring'), { scale: 0, opacity: 0 });
+    g.set(q('.mp-vs'), { scale: 4, opacity: 0 }); g.set(q('.lv-pred'), { opacity: 0 }); g.set(q('.lv-bar i'), { scaleX: 0 });
+    tl.fromTo(q('.mp-map'), { scale: .85, opacity: 0, rotateX: 35 }, { scale: 1, opacity: 1, rotateX: 0, duration: 1.1, ease: 'power3.out' }, 0);
+    at(() => sfx('riser'), .4);
+    tl.fromTo(q('.mp-lanes path'), { strokeDasharray: 260, strokeDashoffset: 260 }, { strokeDashoffset: 0, duration: 1.2, ease: 'power2.inOut', stagger: .15 }, .6);
+    let tt = 2.3;
+    ORD.forEach(role => ['b', 'r'].forEach(sd => {
+      const el = stage.querySelector(`.mp-tok[data-side="${sd}"][data-role="${role}"]`); if (!el) return;
+      tl.to(el.querySelector('.mp-pin'), { y: 0, opacity: 1, scale: 1, duration: .55, ease: 'bounce.out' }, tt);
+      at(() => sfx('thud'), tt + .32);
+      tl.fromTo(el.querySelector('.mp-ring'), { scale: .2, opacity: .9 }, { scale: 2.6, opacity: 0, duration: .7, ease: 'power2.out', immediateRender: false }, tt + .32);
+      tt += sd === 'r' ? .9 : .55;
+    }));
+    tl.to(q('.mp-vs'), { scale: 1, opacity: 1, duration: .35, ease: 'expo.in' }, tt + .2);
+    at(() => sfx('impact'), tt + .52);
+    tl.fromTo(q('.mp-map'), { x: 0 }, { x: 8, duration: .05, repeat: 7, yoyo: true, ease: 'none', clearProps: 'x' }, tt + .52)
+      .to(q('.lv-pred'), { opacity: 1, duration: .4 }, tt + 1.1).to(q('.lv-bar i'), { scaleX: 1, duration: 1, ease: 'power3.out' }, tt + 1.25);
+    at(() => sfx('shine'), tt + 1.3);
+    tl.to({}, { duration: 1.5 });
+  }).catch(() => { if (tk === _animToken) onDone(); });
 }
 function skipAnim() {
   if (_lvTl) { _lvTl.kill(); _lvTl = null; }
@@ -5756,9 +5933,11 @@ function startAnim(mode, btnId, members, resEl, rerollFn, showScore) {
     _lastRandMode = picked;
     _animDoneCallback = done;
 
-    if (IS_ADMIN) {   // 🎬 관리자 테스트: 롤 로딩 화면 VS
-      openModal('modalLoad', '▸ 매치 찾는 중...');
-      runLoadingVs(members, done);
+    if (IS_ADMIN) {   // 🎬 관리자 테스트: 새 모션 3가지를 차례대로 (로딩 화면 VS → 카드팩 개봉 → 협곡 낙하)
+      const mo = ['load', 'gacha', 'map'][_admMotion++ % 3];
+      if (mo === 'load') { openModal('modalLoad', '▸ 매치 찾는 중...'); runLoadingVs(members, done); }
+      else if (mo === 'gacha') { openModal('modalGacha', '▸ 카드팩 개봉 중...'); runGacha(members, done); }
+      else { openModal('modalMap', '▸ 협곡으로 떨어지는 중...'); runMapDrop(members, done); }
     } else if (picked === 'flip') {
       openModal('modalFlip', '▸ 카드를 뽑는 중...');
       runFlipAnimation('flipGridRand', 'progRand', 'progTxtRand', members, done);
