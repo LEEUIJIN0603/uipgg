@@ -4687,9 +4687,9 @@ function laneGaps(T, t1, t2) {
 const LANE_GAP_MAX = 25;
 function pickBalanced(gen, mode, tries, first) {
   const T = balTable(mode), cands = [];
-  // 27 스플릿 1: 덜 간 라인 우대 (27년 기준 5판 이상 · 평균 20%보다 덜 간 라인에 배정될수록 비용을 크게 깎아요)
+  // 27 스플릿 1: 덜 간 라인 우대 (27년 협곡 첫 판부터 · 평균 20%보다 덜 간 라인에 배정될수록 비용을 크게 깎아요)
   const PRI = mode === 'rift' && isS27(), shM = {}, shOf = n => (n in shM ? shM[n] : (shM[n] = laneShares(n)));
-  const priOf = r => !PRI || !r.t1[0] || !r.t1[0].role ? 0 : [...r.t1, ...r.t2].reduce((t, m) => { const sh = shOf(m.name); return !sh || sh.g < 5 ? t : t + Math.max(0, .2 - (sh.pos[m.role] || 0) / sh.g); }, 0);
+  const priOf = r => !PRI || !r.t1[0] || !r.t1[0].role ? 0 : [...r.t1, ...r.t2].reduce((t, m) => { const sh = shOf(m.name); return !sh ? t : t + Math.max(0, .2 - (sh.pos[m.role] || 0) / sh.g); }, 0);
   for (let i = 0; i < tries; i++) {
     const r = i === 0 && first ? first : gen();
     if (!r || r.error) continue;
