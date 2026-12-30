@@ -897,8 +897,6 @@
     .mt-table tr.pr.blue td { background: rgba(74,158,255,.07); } .mt-table tr.pr.red td { background: rgba(232,64,64,.07); }
     .mt-table tr.pr.win.blue td { background: rgba(74,158,255,.13); } .mt-table tr.pr.win.red td { background: rgba(232,64,64,.13); }
     .mt-table tr.pr td:first-child { border-radius: 8px 0 0 8px; } .mt-table tr.pr td:last-child { border-radius: 0 8px 8px 0; }
-    .mt-table tr.pr.blue td:first-child { box-shadow: inset 3px 0 0 var(--blue-team); }
-    .mt-table tr.pr.red td:first-child  { box-shadow: inset 3px 0 0 var(--red-team); }
     .mt-table .pos-ic { width: 20px; height: 20px; opacity: .8; vertical-align: middle; }
     .mt-ch { display: flex; align-items: center; gap: 5px; }
     .mt-sp { display: flex; flex-direction: column; gap: 2px; }
@@ -1673,8 +1671,8 @@
       .mt-table tr.pr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ch pl dmg" "ch kda gold" "it it cs";
                         gap: 3px 10px; align-items: center; padding: 8px 10px; margin-bottom: 5px; border-radius: 9px; }
       .mt-table tr.pr td { background: none !important; box-shadow: none !important; padding: 0; text-align: left; white-space: nowrap; }
-      .mt-table tr.pr.blue { background: rgba(74,158,255,.08); box-shadow: inset 3px 0 0 var(--blue-team); }
-      .mt-table tr.pr.red  { background: rgba(232,64,64,.08);  box-shadow: inset 3px 0 0 var(--red-team); }
+      .mt-table tr.pr.blue { background: rgba(74,158,255,.08); }
+      .mt-table tr.pr.red  { background: rgba(232,64,64,.08); }
       .mt-table tr.pr.win.blue { background: rgba(74,158,255,.14); } .mt-table tr.pr.win.red { background: rgba(232,64,64,.14); }
       .mt-table tr.pr td:nth-child(1), .mt-table tr.pr td:nth-child(8) { display: none; }
       .mt-table tr.pr td:nth-child(2) { grid-area: ch; }
