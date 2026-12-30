@@ -653,7 +653,7 @@
       position: relative;
     }
     /* 🎬 롤 로딩 화면 VS */
-    .lv-stage { position: relative; padding: 36px 0 4px; display: flex; flex-direction: column; gap: 14px; min-height: 470px; overflow: hidden; border-radius: 12px;
+    .lv-stage { position: relative; padding: 36px 0 4px; display: flex; flex-direction: column; gap: 14px; min-height: min(470px, calc(88vh - 150px)); overflow: hidden; border-radius: 12px;
       background: radial-gradient(70% 50% at 50% 50%, rgba(200,155,60,.12), transparent 70%), linear-gradient(180deg, rgba(30,80,170,.18), transparent 35%, transparent 65%, rgba(190,40,40,.18)); }
     .lv-snd { position: absolute; top: 2px; right: 6px; z-index: 6; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: rgba(10,16,26,.8); cursor: pointer; font-size: .95rem; }
     .lv-title { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none;
@@ -684,7 +684,7 @@
     .lv-pred { display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: .78rem; font-weight: 800; }
     .lv-pred .b { color: #7fb2ff; } .lv-pred .r { color: #ff8a8a; }
     .lv-bar { flex: 1; height: 8px; border-radius: 6px; background: rgba(232,64,64,.55); overflow: hidden; } .lv-bar i { display: block; height: 100%; background: linear-gradient(90deg, #3f7fe0, #8fc0ff); transform-origin: left; }
-    @media (max-width: 760px) { .lv-stage { min-height: 380px; gap: 10px; } .lv-row { gap: 5px; } .lv-title { font-size: 2.2rem; } .lv-vs { font-size: 2.6rem; }
+    @media (max-width: 760px) { .lv-stage { min-height: min(380px, calc(88vh - 140px)); gap: 10px; padding-top: 20px; } .lv-row { gap: 5px; } .lv-title { font-size: 2.2rem; } .lv-vs { font-size: 2.6rem; }
       .lv-nm b { font-size: .68rem; } .lv-ch { font-size: .46rem; } .lv-ro { font-size: .5rem; padding: 0 4px; } .lv-back b { font-size: 1.7rem; } }
     /* 🎴 카드팩 개봉 */
     .gc-stage { position: relative; padding: 36px 0 4px; display: flex; flex-direction: column; gap: 8px; min-height: 480px; overflow: hidden; border-radius: 12px;
@@ -735,7 +735,9 @@
       .mp-pin { padding: 2px 6px 2px 2px; gap: 3px; } .mp-av { width: 16px; height: 16px; } .mp-pin b { font-size: .6rem; max-width: 64px; } .mp-pin i { display: none; } .mp-vs { font-size: 2.3rem; } }
     /* 새 모션 공통: 배경 영상 · 끝난 화면 그대로 결과 */
     .lv-stage, .gc-stage { isolation: isolate; }
+    #modalResultSection.keep { position: relative; overflow: hidden; }   /* 캡처용 보드는 안 보이게 숨겨서 창 스크롤이 안 생기게 */
     #modalResultSection.keep .match-board { position: absolute; left: -10000px; top: 0; width: 680px; }
+    #modalResultSection.keep .modal-hint { font-size: .68rem; margin-bottom: 8px; }
     #modalResultSection.keep { margin-top: 16px; padding: 14px 14px 10px; border-radius: 14px; background: rgba(10,16,26,.55); border: 1px solid rgba(201,162,78,.28); }
     #modalResultSection.keep.active { animation: rsIn .7s cubic-bezier(.2,.8,.2,1) both; }
     @keyframes rsIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -754,6 +756,19 @@
     .lv-card.fin .lv-ro { display: none; }
     .lv-card.fin .lv-ch { left: auto; right: 10px; bottom: auto; top: 50%; translate: 0 -50%; max-width: 86px; text-align: right; font-size: .62rem; }
     .lv-card.fin .lv-art { background-position: center 22%; }
+    .lv-front.no-art { background: linear-gradient(150deg, #1d2b44, #0e1626); } .lv-card.r .lv-front.no-art { background: linear-gradient(150deg, #3a1c26, #160e14); }
+    .lv-wm { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; font-weight: 900; color: rgba(255,255,255,.07); pointer-events: none; }
+    .lv-card.fin .lv-wm { justify-content: flex-end; padding-right: 12px; font-size: 1.6rem; }
+    @media (max-height: 700px) { #modalResultSection.keep .modal-hint { display: none !important; } .anim-modal-title { margin-bottom: 10px !important; } }
+    #modalResultSection.keep .modal-hint { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    @media (max-width: 760px) {
+      #modalResultSection.keep { padding: 10px 10px 8px; margin-top: 10px; }
+      #modalResultSection.keep .modal-hint { font-size: .6rem; margin-bottom: 6px; }
+      #modalResultSection.keep .modal-action-row button { padding: 10px 6px !important; font-size: .88rem !important; letter-spacing: 1px !important; min-height: 0 !important; }
+      #modalResultSection.keep .modal-copy-row { flex-wrap: nowrap; gap: 4px; justify-content: space-between; margin-top: 6px; }
+      #modalResultSection.keep .modal-copy-row .btn-copy { font-size: .6rem !important; padding: 4px 2px !important; white-space: nowrap; }
+      .lv-card.fin .lv-ch { font-size: .44rem; max-width: 54px; }
+    }
     .final [data-side][data-role] { cursor: grab; touch-action: none; user-select: none; }
     .final [data-side][data-role].dragging { cursor: grabbing; opacity: .92; filter: drop-shadow(0 10px 18px rgba(0,0,0,.6)); }
     .final [data-side][data-role].drop-target { outline: 2px dashed #f3d58a; outline-offset: 2px; border-radius: 10px; }
@@ -5446,6 +5461,7 @@ function captureResultBlob() {
         const st = doc.createElement('style');
         st.textContent = '*{animation:none!important;transition:none!important}' +
                          '#matchBoard{margin:0!important;padding:16px 16px 4px!important;background:#1a2130!important;border:1px solid #2c3850!important;border-radius:14px!important}#mbBrand{display:flex!important}';
+        st.textContent += '#modalResultSection{position:static!important;overflow:visible!important}#modalResultSection .match-board{position:static!important;left:auto!important;width:680px!important}';   // 새 모션 화면에서 숨겨 둔 보드도 그대로 찍히게
         doc.head.appendChild(st);
         doc.querySelectorAll('#modalTeamsRow .role-row').forEach(r => r.classList.remove('dragging','drop-target','swapped'));
       }
@@ -5522,7 +5538,7 @@ function openModal(sectionId, title) {
 }
 
 function closeModal(keepLayer) {
-  if (!keepLayer) layerClose('assign');
+  if (!keepLayer) { layerClose('assign'); _lvIntroShown = false; }   // 창을 닫으면 다음엔 MATCH FOUND부터
   _keepStage = false; if (_lvTl) { _lvTl.kill(); _lvTl = null; }
   document.getElementById('animModal').classList.remove('open');
   _randSeen = new Set();                 // 창을 닫으면 '한 번씩 다 보기'를 처음부터
@@ -5754,9 +5770,9 @@ function sfx(kind) {
       g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(.18, st + .01); g.gain.exponentialRampToValueAtTime(0.0001, st + .9); o.connect(g).connect(out); o.start(st); o.stop(st + 1); });
   }
 }
-function lvMost(name) {           // 협곡에서 가장 많이 한 챔피언 (로딩 카드 그림)
+function lvMost(name, role) {     // 협곡에서 그 라인으로 가장 많이 한 챔피언 (로딩 카드 그림) · 그 라인 기록이 없으면 null
   const k = normName(name), cnt = {};
-  matches.forEach(m => { if (modeOf(m) !== 'rift') return; m.players.forEach(p => { if (normName(p.name) === k) cnt[p.champ] = (cnt[p.champ] || 0) + 1; }); });
+  matches.forEach(m => { if (modeOf(m) !== 'rift') return; m.players.forEach(p => { if (normName(p.name) === k && (!role || p.pos === role)) cnt[p.champ] = (cnt[p.champ] || 0) + 1; }); });
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
   return top ? top[0] : null;
 }
@@ -5767,12 +5783,12 @@ function runLoadingVs(members, onDone) {
   const t1 = sortT(members.slice(0, 5)), t2 = sortT(members.slice(5));
   let pr = null; try { pr = predictWith(balTable('rift'), t1, t2); } catch (e) {}
   const pb = pr ? Math.round(pr.p * 100) : 50;
-  const card = (m, side, i) => { const ch = lvMost(m.name), ci = ch ? champInfo(ch) : null;
+  const card = (m, side, i) => { const ch = lvMost(m.name, m.role), ci = ch ? champInfo(ch) : null, first = !ch && !lvMost(m.name);
     return `<div class="lv-card ${side}" data-side="${side}" data-i="${i}" data-role="${m.role}"><div class="lv-in">
       <div class="lv-face lv-back"><i>${POS_KO[m.role] || ''}</i><b>?</b></div>
-      <div class="lv-face lv-front"><div class="lv-art"${ch ? ` style="background-image:url('${loadingArtOf(ch)}')"` : ''}></div><div class="lv-sh"></div><span class="lv-ro">${POS_KO[m.role] || ''}</span>
-        <div class="lv-nm"><b>${escapeHtml(m.name)}</b></div><div class="lv-ch">${ci ? '모스트 · ' + escapeHtml(ci.name) : '첫 출전'}</div></div></div></div>`; };
-  _keepStage = true; stage.classList.remove('final'); stage.style.height = '';
+      <div class="lv-face lv-front${ch ? '' : ' no-art'}"><div class="lv-art"${ch ? ` style="background-image:url('${loadingArtOf(ch)}')"` : ''}></div>${ch ? '' : `<span class="lv-wm">${POS_KO[m.role] || ''}</span>`}<div class="lv-sh"></div><span class="lv-ro">${POS_KO[m.role] || ''}</span>
+        <div class="lv-nm"><b>${escapeHtml(m.name)}</b></div><div class="lv-ch">${ci ? '모스트 · ' + escapeHtml(ci.name) : first ? '🔰 첫 출전' : '🔰 이 라인 첫 판'}</div></div></div></div>`; };
+  _keepStage = true; stage.classList.remove('final'); stage.style.height = ''; stage.style.minHeight = '';
   stage.innerHTML = `${SFX_ENABLED ? `<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>` : ''}
     <div class="lv-title">MATCH FOUND<small>소환사의 협곡에 오신 것을 환영합니다</small></div>
     <div class="lv-row b">${t1.map((m, i) => card(m, 'b', i)).join('')}</div>
@@ -5788,9 +5804,13 @@ function runLoadingVs(members, onDone) {
     const at = (fn, pos) => tl.call(() => { if (tk === _animToken) fn(); }, null, pos);
     g.set(q('.lv-card.b'), { xPercent: -160, opacity: 0, rotate: -8 }); g.set(q('.lv-card.r'), { xPercent: 160, opacity: 0, rotate: 8 });
     g.set(q('.lv-vs'), { scale: 5, opacity: 0 }); g.set(q('.lv-pred'), { opacity: 0, y: 20 }); g.set(q('.lv-bar i'), { scaleX: 0 });
-    at(() => sfx('riser'), 0);
-    tl.fromTo(q('.lv-title'), { scale: .6, opacity: 0, letterSpacing: '22px' }, { scale: 1, opacity: 1, letterSpacing: '8px', duration: .9, ease: 'back.out(2)' }, 0)
-      .to(q('.lv-title'), { opacity: 0, y: -20, duration: .5 }, 1.9);
+    // MATCH FOUND: 창을 처음 열 때만 (다시 배정하기는 바로 카드부터) · 글자 크기 변화는 transform만 써서 끊김 없이
+    const intro = !_lvIntroShown; _lvIntroShown = true;
+    if (intro) {
+      at(() => sfx('riser'), 0);
+      tl.fromTo(q('.lv-title'), { scale: .7, opacity: 0 }, { scale: 1, opacity: 1, duration: 1, ease: 'power3.out', force3D: true }, 0)
+        .to(q('.lv-title'), { opacity: 0, scale: 1.06, duration: .6, ease: 'power2.in', force3D: true }, 1.9);
+    } else g.set(q('.lv-title'), { opacity: 0 });
     tl.to(q('.lv-card.b'), { xPercent: 0, opacity: 1, rotate: 0, duration: .8, ease: 'power3.out', stagger: .16 }, 2.2)
       .to(q('.lv-card.r'), { xPercent: 0, opacity: 1, rotate: 0, duration: .8, ease: 'power3.out', stagger: .16 }, 2.6);
     at(() => sfx('whoosh'), 2.2); at(() => sfx('whoosh'), 2.65);
@@ -5820,11 +5840,12 @@ function runLoadingVs(members, onDone) {
     tl.to(q('.lv-pred'), { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, vsAt + 3.0)
       .to(q('.lv-bar i'), { scaleX: 1, duration: 1.1, ease: 'power3.out' }, vsAt + 3.2);
     at(() => sfx('shine'), vsAt + 3.3);
+    if (!intro) tl.shiftChildren(-1.9, true, 0);   // 다시 배정: MATCH FOUND 없이 바로 카드부터
     tl.to({}, { duration: .8 });
   }).catch(() => { if (tk === _animToken) onDone(); });   // GSAP를 못 불러오면 바로 결과로
 }
 let _admMotion = 0;
-let _keepStage = false;
+let _keepStage = false, _lvIntroShown = false;
 const MOTION_SPEED = .78;   // 새 모션 전체 속도 (1 = 원래 · 낮을수록 느리게)   // 새 모션: 끝난 화면을 그대로 결과로 써요 (다음 화면으로 안 넘어가요)
 
 function lvScoreMap() {   // 의P 점수(화면 점수) — 카드 등급용
@@ -5894,11 +5915,16 @@ function runGacha(members, onDone) {
 }
 function teamSplit(g, stage, instant) {   // 카드 → 왼쪽 블루 · 가운데 라인 · 오른쪽 레드 (가로로 긴 카드로 바뀌며 이동)
   const sr = stage.getBoundingClientRect(), cards = [...stage.querySelectorAll('[data-side][data-role]')], rects = cards.map(c => c.getBoundingClientRect());
-  stage.style.height = sr.height + 'px';
+  stage.style.height = sr.height + 'px'; stage.style.minHeight = '0';
   const pred = stage.querySelector('.lv-pred'); if (pred) pred.classList.add('abs');
   cards.forEach((c, i) => { const r = rects[i]; g.set(c, { clearProps: 'transform' });
     Object.assign(c.style, { position: 'absolute', left: (r.left - sr.left) + 'px', top: (r.top - sr.top) + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', maxWidth: 'none', maxHeight: 'none', aspectRatio: 'auto', zIndex: 2 }); });
-  const W = sr.width, mob = W < 520, pad = 6, laneW = mob ? 40 : 64, colW = (W - laneW - pad * 2 - 12) / 2, rowH = mob ? 50 : 60, gap = mob ? 7 : 9, top0 = mob ? 62 : 70;
+  const W = sr.width, mob = W < 520, pad = 6, laneW = mob ? 40 : 64, colW = (W - laneW - pad * 2 - 12) / 2, gap = mob ? 7 : 9, top0 = mob ? 62 : 70;
+  // 창 안에 스크롤 없이 다 보이게: 아래 버튼 영역 자리까지 빼고 남는 높이에 맞춰 카드 높이를 정해요
+  const box = stage.closest('.anim-modal-box'), bs = getComputedStyle(box), br = box.getBoundingClientRect();
+  const maxH = Math.min(parseFloat(bs.maxHeight) || 1e9, window.innerHeight * .96), above = sr.top - br.top + box.scrollTop;
+  const resH = (mob ? 170 : 196) - (window.innerHeight <= 700 ? 34 : 0), availStage = maxH - above - resH - parseFloat(bs.paddingBottom || 0) - 22;
+  const rowH = Math.max(window.innerHeight <= 700 ? 28 : 34, Math.min(mob ? 50 : 60, Math.floor((availStage - top0 - 46) / 5 - gap)));
   const ORD = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'], xL = pad, xR = pad + colW + 6 + laneW + 6, xM = pad + colW + 6;
   const lab = document.createElement('div'); lab.className = 'gc-fin';
   lab.innerHTML = `<b class="b" style="left:${xL}px;width:${colW}px;top:${top0 - 26}px">블루팀</b><b class="vs" style="left:${xM}px;width:${laneW}px;top:${top0 - 28}px">VS</b><b class="r" style="left:${xR}px;width:${colW}px;top:${top0 - 26}px">레드팀</b>`
@@ -5919,10 +5945,11 @@ function stageSync() {
   const SC = lvScoreMap();
   [['b', _lastResult.t1], ['r', _lastResult.t2]].forEach(([sd, list]) => list.forEach(m => {
     const c = stage.querySelector(`[data-side="${sd}"][data-role="${m.role}"]`); if (!c) return;
-    const ch = lvMost(m.name), ci = ch ? champInfo(ch) : null, sc = SC[normName(m.name)], [tc, tl] = lvTier(sc);
+    const ch = lvMost(m.name, m.role), ci = ch ? champInfo(ch) : null, first = !ch && !lvMost(m.name), sc = SC[normName(m.name)], [tc, tl] = lvTier(sc);
     const nm = c.querySelector('.gc-nm b, .lv-nm b'); if (nm) nm.textContent = (m.moved ? '🔄 ' : '') + m.name;
     const art = c.querySelector('.gc-art, .lv-art'); if (art) art.style.backgroundImage = ch ? `url('${loadingArtOf(ch)}')` : '';
-    const lch = c.querySelector('.lv-ch'); if (lch) lch.textContent = ci ? '모스트 · ' + ci.name : '첫 출전';
+    const lch = c.querySelector('.lv-ch'); if (lch) lch.textContent = ci ? '모스트 · ' + ci.name : first ? '🔰 첫 출전' : '🔰 이 라인 첫 판';
+    const fr = c.querySelector('.lv-front'); if (fr) { fr.classList.toggle('no-art', !ch); let wm = fr.querySelector('.lv-wm'); if (!ch && !wm) { wm = document.createElement('span'); wm.className = 'lv-wm'; wm.textContent = POS_KO[m.role] || ''; fr.insertBefore(wm, fr.querySelector('.lv-sh')); } if (ch && wm) wm.remove(); }
     if (c.classList.contains('gc-card')) { c.className = c.className.replace(/\bt-\w+/, 't-' + tc); c.dataset.t = tc;
       const t = c.querySelector('.gc-tier'); if (t) t.textContent = tl; const s2 = c.querySelector('.gc-sc'); if (s2) s2.textContent = sc != null ? '의P ' + sc.toFixed(1) : '기록 없음'; }
   }));
