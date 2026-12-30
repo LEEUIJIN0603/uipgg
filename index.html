@@ -6010,7 +6010,7 @@ function runLoadingVs(members, onDone) {
           .to(cl, { opacity: 0, duration: .25 }, t0 + 1.35)
           .fromTo(nums, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(3)', stagger: .05 }, t0 + 1.3); }
     }
-    const vsAt = F0 + 4 * GAP + 1.9;
+    const vsAt = F0 + 4 * GAP + (LVB ? 4.0 : 1.9);   // 라인 그래프가 있으면 마지막(서폿) 줄다리기가 끝나고 잠깐 보여 준 뒤 VS
     tl.to(q('.lv-lvs'), { opacity: 0, duration: .35 }, vsAt - .4);   // VS 직전에 정리 (결과 화면 가운데에 다시 나와요)
     tl.to(q('.lv-vs'), { scale: 1, opacity: 1, duration: .32, ease: 'expo.in' }, vsAt);
     at(() => { sfx('impact'); stage.classList.add('hit'); }, vsAt + .3);
