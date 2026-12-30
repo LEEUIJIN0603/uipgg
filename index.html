@@ -2531,6 +2531,18 @@
     .dk-hof.l .dk-hof-st { color: #e4b9bf; } .dk-hof.l .dk-hof-st em { color: #ff8a98; } .dk-hof.l .dk-hof-q { color: #a9737b; }
     .dk-hof.aram .dk-hof-lat { color: #8fa6c2; } .dk-hof.aram .dk-hof-t { color: #eef5fc; text-shadow: 0 2px 0 #2c3d52, 0 0 16px rgba(180,215,255,.45); } .dk-hof.aram .dk-hof-nm small { color: #a9bdd3; }
     .dk-hof.aram .dk-hof-st { color: #c9d6e4; } .dk-hof.aram .dk-hof-st em { color: #dce9f6; } .dk-hof.aram .dk-hof-q { color: #8396ab; }
+    /* ⚔️ 공유 이미지: 판별 결과 */
+    .dk-box.dk-gm { background: rgba(240,201,106,.05); border: 1px solid rgba(240,201,106,.32); } .dk-box.dk-gm .dk-ch { color: #f3d58a; }
+    .dk-gi { width: 30px; height: 30px; border-radius: 7px; display: block; background: #2a2f3a; }
+    .dk-gh, .dk-gr { display: grid; grid-template-columns: 70px 1fr 74px 1fr; align-items: center; gap: 10px; }
+    .dk-gh { font-size: 12px; font-weight: 800; margin-bottom: 4px; } .dk-gh .w { color: #ffd77a; } .dk-gh .l { color: #9aa6b6; text-align: right; }
+    .dk-gr { padding: 8px 0; border-top: 1px solid rgba(255,255,255,.07); }
+    .dk-gn { font-size: 16px; font-weight: 900; color: #fff; display: flex; flex-direction: column; } .dk-gn small { font-size: 11px; color: #8a97a8; font-weight: 600; }
+    .dk-gs { display: flex; gap: 4px; } .dk-gs.l { justify-content: flex-end; } .dk-gs.l .dk-gi { filter: grayscale(.6) brightness(.8); }
+    .dk-gw { text-align: center; font-size: 17px; font-weight: 900; border-radius: 999px; padding: 4px 0; } .dk-gw i { font-style: normal; color: #8a97a8; margin: 0 4px; }
+    .dk-gw.w { background: rgba(255,200,80,.16); color: #ffd77a; } .dk-gw.l { background: rgba(150,160,180,.12); color: #c3cad6; }
+    .dk-gf { margin-top: 10px; text-align: center; font-size: 15px; color: #f3e2b4; } .dk-gf b { color: #ffd77a; font-size: 17px; }
+    .dk-noimg .dk-gi { visibility: hidden; }
     .dk-box { margin: 12px 34px 0; padding: 16px 18px; border-radius: 14px; }
     .dk-nwb { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: stretch; } .dk-nwb.noimg { grid-template-columns: 1fr; }
     .dk-nwp { position: relative; margin: 0; min-height: 190px; border-radius: 8px; overflow: hidden; border: 1px solid #4a5a70; background: #0b1018; }
@@ -10214,6 +10226,21 @@ async function dayCardBlob(g, d0, target) {
     ...g.records.map(r => '📈 ' + B(r)),
     ...g.upsets.map(u => `😱 ${gameNo(u.m)}번째 판 · 예측 <b>${u.pct}%</b>였던 ${u.w === 'blue' ? '블루팀' : '레드팀'} 역전승`)
   ];
+  // ⚔️ 판별 결과: 판마다 최종 승리팀 · 최종 패배팀이 한 챔피언과 그 판 승패 (최종 승패가 없으면 블루 · 레드 기준)
+  const ORDg = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'], wonSet = new Set(g.won.map(r => normName(r.name))), bySide = !wonSet.size;
+  const gIcon = (p, m) => `<img class="dk-gi" src="${DD_BASE}${ddVer(m)}/img/champion/${encodeURIComponent(champInfo(p.champ).id)}.png" crossorigin="anonymous" alt="">`;
+  const lane = (a, b) => ORDg.indexOf(a.pos) - ORDg.indexOf(b.pos);
+  const games = dayMs.map((m, i) => {
+    const fwTeam = bySide ? 'blue' : (m.players.filter(p => p.team === 'blue' && wonSet.has(normName(p.name))).length >= 3 ? 'blue' : 'red');
+    const fw = m.players.filter(p => p.team === fwTeam).sort(lane), fl = m.players.filter(p => p.team !== fwTeam).sort(lane);
+    return { m, i: i + 1, win: !!(fw[0] && fw[0].win), fw, fl, min: Math.round(m.len / 60) };
+  });
+  const GW = games.filter(x => x.win).length, GL = games.length - GW;
+  const gHtml = games.length < 2 ? '' : `<div class="dk-box dk-gm"><div class="dk-ch">⚔️ 판별 결과 <small>${bySide ? `블루팀 기준 ${GW}승 ${GL}패` : `최종 승리팀 기준 ${GW}승 ${GL}패`}</small></div>
+      <div class="dk-gh"><span></span><span class="w">${bySide ? '🔵 블루팀' : '🏆 최종 승리팀'}</span><span></span><span class="l">${bySide ? '🔴 레드팀' : '💀 최종 패배팀'}</span></div>
+      ${games.map(x => `<div class="dk-gr"><span class="dk-gn">${x.i}판<small>${x.min}분</small></span><span class="dk-gs">${x.fw.map(p => gIcon(p, x.m)).join('')}</span>
+        <span class="dk-gw ${x.win ? 'w' : 'l'}">${x.win ? '승' : '패'}<i>:</i>${x.win ? '패' : '승'}</span><span class="dk-gs l">${x.fl.map(p => gIcon(p, x.m)).join('')}</span></div>`).join('')}
+      <div class="dk-gf">${bySide ? '🤝 무승부' : `🏆 최종 승리 · <b>${GW}승 ${GL}패</b>${GL === 0 && games.length >= 3 ? ' · 🧹 스윕!' : ''}`}</div></div>`;
   const xHtml = lines.length ? `<div class="dk-box dk-ex"><div class="dk-ch">📢 그 밖의 변동</div>${lines.map(l => `<div class="dk-ln">${l}</div>`).join('')}</div>` : '';
   const nf = null;   // 📰 협곡일보는 없앴어요 (공유 이미지에서도 빼서 더 빨리 만들어요)
   const nwHtml = nf ? `<div class="dk-box dk-nw"><div class="dk-nwm"><b>협곡 일보</b><small>제 ${nf.no}호 · 1면</small></div>
@@ -10229,6 +10256,7 @@ async function dayCardBlob(g, d0, target) {
       ${mvp ? `<div class="dk-mvp">${icon(mvp.p.name, 'dk-mv')}<div><span>👑 오늘의 MVP</span><b>${escapeHtml(mvp.p.name)}</b><em>${mvp.w}승 ${mvp.g - mvp.w}패 · KDA ${mvpKda} · MVP ${mvp.mvp}회</em></div></div>` : ''}
     </div>
     ${dkMemberHtml(newMembersOn(g.day || dayKey(dayMs[0])))}
+    ${gHtml}
     <div class="dk-wl${g.drew.length ? ' three' : ''}">${people(g.won, '🏆 최종 승리', 'w')}${people(g.lost, '💀 최종 패배', 'l')}${people(g.drew, '🤝 무승부', 'd')}</div>
     ${nwHtml}${stHtml}${tHtml}${xHtml}
     <div class="dk-ft"><span>${escapeHtml(location.host + location.pathname.replace(/index\.html$/, ''))} · ${target === 'discord' ? '↓ 아래 버튼을 누르면 사이트로 이동해요' : '자세한 기록은 사이트에서 ↗'}</span>${brandLogo()}</div>
