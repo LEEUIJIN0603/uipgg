@@ -787,24 +787,29 @@
     .kb-chip i:hover { background: rgba(255,255,255,.1); color: #fff; }
     .kb-chip.on { border-color: #f3d58a; color: #1a1206; background: linear-gradient(90deg, #ffe39a, #d9a63c); } .kb-chip.on i { color: #5a3e0c; }
     .kb-cmp { margin-left: auto; border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .74rem; font-weight: 900; color: #1a1206; background: linear-gradient(90deg, #ffe39a, #d9a63c); cursor: pointer; }
-    .kc-ov { position: absolute; inset: 0; z-index: 30; background: #0d131d; border-radius: 16px; overflow-y: auto; padding: 18px; animation: fadeUp .25s ease; }
+    .kc-ov { position: absolute; inset: 0; z-index: 30; background: #0d131d; border-radius: 16px; overflow: hidden; box-sizing: border-box; padding: 16px 18px; --kc-pad: 9px; --kc-fs: 1rem; --kc-gap: 12px; animation: kcIn .25s ease; }
+    @keyframes kcIn { from { opacity: 0; } to { opacity: 1; } }
     .kc-box { max-width: 900px; margin: 0 auto; }
     .kc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; } .kc-top b { color: #f3d58a; font-size: 1.05rem; letter-spacing: 2px; }
     .kc-top button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #3a4658; background: #121a27; color: #d9e0ea; cursor: pointer; }
     .kc-who { display: inline-block; font-size: .78rem; font-weight: 800; color: #8fc7ff; background: rgba(70,110,200,.14); border: 1px solid rgba(110,160,255,.35); border-radius: 999px; padding: 4px 12px; margin-bottom: 10px; } .kc-who b { color: #fff; }
-    .kc-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-    .kc-cols.two { grid-template-columns: 1fr; gap: 14px; }
+    .kc-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--kc-gap); }
+    .kc-cols.two { grid-template-columns: 1fr; }
+    .kc-pb { display: none; font: 700 .66rem Arial, sans-serif; color: #9aa6b6; margin-left: 4px; } @media (max-width: 760px) { .kc-cols:not(.two) .kc-pb { display: inline; } .kc-cols:not(.two) .kc-w { display: none; } }
+    @media (max-width: 760px) { .kc-ov { padding: 12px 10px; } .kc-cols:not(.two) { grid-template-columns: 1fr 1fr; } .kc-cols:not(.two) .kc-col { padding: 8px 6px; }
+      .kc-cols:not(.two) .kc-hd, .kc-cols:not(.two) .kc-row { grid-template-columns: 1fr 26px 1fr; } .kc-cols:not(.two) .kc-row span { padding: var(--kc-pad) 5px; font-size: calc(var(--kc-fs) * .74); }
+      .kc-cols:not(.two) .kc-row em { font-size: .56rem; } .kc-cols:not(.two) .kc-h span { display: none; } .kc-cols:not(.two) .kc-col button { font-size: .68rem; } }
     .kc-col { border-radius: 14px; padding: 12px 14px; background: #141c2a; } .kc-col.on { box-shadow: inset 0 0 0 1.5px #f3d58a; }
     .kc-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .kc-h b { color: #f3d58a; font-size: .95rem; } .kc-h span { font-size: .74rem; color: #9aa6b6; flex: 1; text-align: right; font-weight: 700; }
     .kc-h i { font-style: normal; cursor: pointer; color: #8a97a8; font-size: .8rem; padding: 2px 6px; } .kc-h i:hover { color: #fff; }
     .kc-hd, .kc-row { display: grid; grid-template-columns: 1fr 48px 1fr; } .kc-hd { font-size: .7rem; font-weight: 900; letter-spacing: 1px; margin-bottom: 4px; padding: 0 10px; } .kc-hd .b { color: #7fb2ff; } .kc-hd .r { color: #ff8a8a; text-align: right; }
     .kc-row { align-items: center; } .kc-row:nth-child(odd) { background: rgba(255,255,255,.025); } .kc-row { border-radius: 8px; }
     .kc-row em { font-style: normal; font-size: .7rem; font-weight: 800; color: #c9a24e; text-align: center; }
-    .kc-row span { padding: 8px 10px; font-size: .92rem; font-weight: 800; color: #eef2f8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kc-row span { padding: var(--kc-pad) 10px; font-size: calc(var(--kc-fs) * .92); font-weight: 800; color: #eef2f8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .kc-row span.b { border-left: 3px solid rgba(79,143,232,.7); } .kc-row span.r { text-align: right; border-right: 3px solid rgba(224,84,84,.7); }
     .kc-row span.diff { color: #ffd77a; } .kc-row span.b.diff::after { content: ' ●'; font-size: .5rem; vertical-align: middle; } .kc-row span.r.diff::before { content: '● '; font-size: .5rem; vertical-align: middle; }
-    .kc-cols.two .kc-row span { padding: 8px 14px; font-size: 1.02rem; } .kc-cols.two .kc-col { padding: 10px 14px; } .kc-cols.two .kc-col button { margin-top: 4px; padding: 8px; } .kc-cols.two .kc-row em { font-size: .8rem; } .kc-cols.two .kc-hd, .kc-cols.two .kc-row { grid-template-columns: 1fr 64px 1fr; }
-    .kc-col button { width: 100%; margin-top: 6px; border: 0; border-radius: 9px; padding: 9px; font: inherit; font-weight: 900; font-size: .8rem; color: #0a1630; background: linear-gradient(90deg, #8fc0ff, #4f8fe8); cursor: pointer; }
+    .kc-cols.two .kc-row span { padding: var(--kc-pad) 14px; font-size: var(--kc-fs); } .kc-cols.two .kc-col { padding: 10px 14px; } .kc-cols.two .kc-col button { margin-top: 4px; padding: calc(var(--kc-pad) - 1px); } .kc-cols.two .kc-row em { font-size: .8rem; } .kc-cols.two .kc-hd, .kc-cols.two .kc-row { grid-template-columns: 1fr 64px 1fr; }
+    .kc-col button { width: 100%; margin-top: 6px; border: 0; border-radius: 9px; padding: var(--kc-pad); font: inherit; font-weight: 900; font-size: .8rem; color: #0a1630; background: linear-gradient(90deg, #8fc0ff, #4f8fe8); cursor: pointer; }
     .kc-col.on button { background: #2a3546; color: #c9d2de; }
     .kc-note { font-size: .68rem; color: #8a97a8; margin-top: 10px; } .kc-note b { color: #f3d58a; }
     .anim-modal-title {
@@ -6009,24 +6014,34 @@ function keepDel(id) {
   if (was && _keepHist.length) { _lastResult = _keepHist[_keepHist.length - 1].res; renderResultCards(); }
   keepBarRender(); if (document.getElementById('keepCmp')) keepCmpOpen();
 }
+// 비교 화면은 절대 스크롤 없이: 창 높이에 맞을 때까지 줄 간격 · 글자 크기를 줄이고, 그래도 넘치면 전체를 살짝 축소
+function keepCmpFit(o) {
+  const box = o.querySelector('.kc-box'), cs = getComputedStyle(o), avail = o.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2;
+  const steps = [[9, 1.02, 12], [7, .96, 10], [6, .9, 8], [5, .84, 6], [4, .78, 5], [3, .72, 4]];
+  for (const [pad, fs, gap] of steps) {
+    o.style.setProperty('--kc-pad', pad + 'px'); o.style.setProperty('--kc-fs', fs + 'rem'); o.style.setProperty('--kc-gap', gap + 'px');
+    if (box.scrollHeight <= avail) { box.style.transform = ''; return; }
+  }
+  const k = avail / box.scrollHeight; box.style.transformOrigin = 'top center'; box.style.transform = `scale(${k})`;
+}
 function keepCmpClose() { const o = document.getElementById('keepCmp'); if (o) o.remove(); }
 function keepCmpOpen() {
   keepCmpClose(); if (_keepHist.length < 2) return;
-  const ORD = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'], base = _keepHist[0].res;
+  const ORD = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'];
   const at = (r, sd, role) => ((sd === 'b' ? r.t1 : r.t2).find(m => m.role === role) || {}).name || '';
   const col = k => { const r = k.res, pb = keepPred(r);
-    return `<div class="kc-col${r === _lastResult ? ' on' : ''}"><div class="kc-h"><b>📌 배정 ${k.id}</b><span>블루 ${pb}% : ${100 - pb}% 레드</span><i onclick="keepDel('${k.id}')" title="지우기">✕</i></div>
+    return `<div class="kc-col${r === _lastResult ? ' on' : ''}"><div class="kc-h"><b>📌 <span class="kc-w">배정 </span>${k.id} <small class="kc-pb">${pb}:${100 - pb}</small></b><span>블루 ${pb}% : ${100 - pb}% 레드</span><i onclick="keepDel('${k.id}')" title="지우기">✕</i></div>
       <div class="kc-hd"><span class="b">블루팀</span><span></span><span class="r">레드팀</span></div>
-      ${ORD.map(role => { const b = at(r, 'b', role), rd = at(r, 'r', role), db = k.res !== base && b !== at(base, 'b', role), dr = k.res !== base && rd !== at(base, 'r', role);
-        return `<div class="kc-row"><span class="b${db ? ' diff' : ''}">${escapeHtml(b)}</span><em>${POS_KO[role]}</em><span class="r${dr ? ' diff' : ''}">${escapeHtml(rd)}</span></div>`; }).join('')}
+      ${ORD.map(role => `<div class="kc-row"><span class="b">${escapeHtml(at(r, 'b', role))}</span><em>${POS_KO[role]}</em><span class="r">${escapeHtml(at(r, 'r', role))}</span></div>`).join('')}
       <button onclick="keepShow('${k.id}'); keepCmpClose();">${r === _lastResult ? '✔ 지금 보는 배정' : '✔ 이 배정으로 결정'}</button></div>`; };
   const who = keepChooser();
   const o = document.createElement('div'); o.id = 'keepCmp'; o.className = 'kc-ov';
   o.innerHTML = `<div class="kc-box"><div class="kc-top"><b>⚖️ 배정 비교</b><button onclick="keepCmpClose()">✕</button></div>
     ${who.length ? `<div class="kc-who">🧊 연패 혜택 · <b>${who.map(escapeHtml).join(', ')}</b> 님이 하나를 골라요</div>` : ''}
     <div class="kc-cols${_keepHist.length === 2 ? ' two' : ''}">${_keepHist.map(col).join('')}</div>
-    <div class="kc-note"><b>금색 이름</b> = 배정 ${_keepHist[0].id}와 달라진 자리 · 고르면 그 배정으로 복사·캡처·디스코드가 나가요</div></div>`;
+    </div>`;
   const bx = document.querySelector('#animModal .anim-modal-box'); bx.scrollTop = 0; bx.appendChild(o);
+  keepCmpFit(o);
 }
 function stageSync() {
   const stage = document.querySelector('.modal-section.active .final'); if (!stage || !_lastResult) return;
