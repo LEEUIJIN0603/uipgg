@@ -6184,7 +6184,7 @@ function startAnim(mode, btnId, members, resEl, rerollFn, showScore) {
     _lastRandMode = picked;
     _animDoneCallback = done;
 
-    if (IS_ADMIN) {   // 🎬 관리자 테스트: 롤 로딩 화면 VS
+    if (IS_ADMIN || isS27()) {   // 🎬 롤 로딩 화면 VS · 관리자는 지금부터, 일반 페이지는 27 스플릿 1(2027.01.01)부터 자동
       openModal('modalLoad', '▸ 매치 찾는 중...'); runLoadingVs(members, done);   // 카드팩 · 협곡 낙하는 뺐어요
     } else if (picked === 'flip') {
       openModal('modalFlip', '▸ 카드를 뽑는 중...');
