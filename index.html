@@ -733,6 +733,24 @@
     .mp-stage .lv-pred { width: min(460px, 82vw); }
     @media (max-width: 760px) { .gc-nm b { font-size: .64rem; } .gc-tier { font-size: .5rem; letter-spacing: .5px; } .gc-sc, .gc-ro { font-size: .46rem; } .gc-stage { min-height: 400px; } .gc-pack { transform: scale(.8); }
       .mp-pin { padding: 2px 6px 2px 2px; gap: 3px; } .mp-av { width: 16px; height: 16px; } .mp-pin b { font-size: .6rem; max-width: 64px; } .mp-pin i { display: none; } .mp-vs { font-size: 2.3rem; } }
+    /* 새 모션 공통: 배경 영상 · 끝난 화면 그대로 결과 */
+    .lv-stage, .gc-stage { isolation: isolate; }
+    .st-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; filter: saturate(1.1) blur(1px); }
+    .st-dim { position: absolute; inset: 0; z-index: -1; background: radial-gradient(80% 70% at 50% 50%, rgba(8,12,20,.45), rgba(8,12,20,.85)); }
+    #modalResultSection.keep .modal-hint, #modalResultSection.keep #btnModalRestore { display: none; }
+    #modalResultSection.keep .match-board { position: absolute; left: -10000px; top: 0; width: 680px; }
+    #modalResultSection.keep { margin-top: 12px; }
+    .lv-pred.abs { position: absolute; left: 10px; right: 10px; bottom: 10px; }
+    .gc-fin { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+    .gc-fin b { position: absolute; text-align: center; font-family: 'Bebas Neue', 'Noto Sans KR', sans-serif; letter-spacing: 3px; font-size: 1rem; } .gc-fin b.b { color: #7fb2ff; } .gc-fin b.r { color: #ff8a8a; }
+    .gc-fin span { position: absolute; display: flex; align-items: center; justify-content: center; font-size: .74rem; font-weight: 800; color: #c9a24e; }
+    .gc-card.fin .gc-tier { top: 4px; left: 10px; right: auto; text-align: left; font-size: .52rem; }
+    .gc-card.fin .gc-nm { inset: 12px 68px 2px 10px; justify-content: flex-start; text-align: left; }
+    .gc-card.fin .gc-nm b { font-size: 1.05rem; -webkit-line-clamp: 1; white-space: nowrap; display: block; overflow: hidden; text-overflow: ellipsis; }
+    .gc-card.fin .gc-ro { display: none; }
+    .gc-card.fin .gc-sc { left: auto; right: 10px; bottom: auto; top: 50%; translate: 0 -50%; font-size: .74rem; }
+    .gc-card.fin .gc-art { background-position: center 22%; }
+    @media (max-width: 760px) { .gc-card.fin .gc-nm { inset: 12px 52px 2px 8px; } .gc-card.fin .gc-nm b { font-size: .78rem; } .gc-card.fin .gc-sc { font-size: .56rem; right: 6px; } .gc-card.fin .gc-tier { font-size: .44rem; left: 8px; } }
     .anim-modal-title {
       font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem;
       letter-spacing: 5px; color: var(--gold);
@@ -5495,6 +5513,7 @@ function openModal(sectionId, title) {
 
 function closeModal(keepLayer) {
   if (!keepLayer) layerClose('assign');
+  _keepStage = false; if (_lvTl) { _lvTl.kill(); _lvTl = null; }
   document.getElementById('animModal').classList.remove('open');
   _randSeen = new Set();                 // 창을 닫으면 '한 번씩 다 보기'를 처음부터
   _animSkipData = null;
@@ -5520,9 +5539,10 @@ function showResultInModal(t1, t2, rerollFn, showScore) {
   if (typeof refreshDiscordButtons === 'function') refreshDiscordButtons();
   setCapBtn('📸', '캡쳐', '');
 
-  // 애니 영역 숨기고 결과 영역 표시
-  document.getElementById('animSections').style.display = 'none';
+  // 애니 영역 숨기고 결과 영역 표시 (새 모션은 끝난 화면을 그대로 두고 아래에 버튼만)
+  document.getElementById('animSections').style.display = _keepStage ? 'block' : 'none';
   document.getElementById('animSkipBtn').style.display  = 'none';
+  document.getElementById('modalResultSection').classList.toggle('keep', _keepStage);
   document.getElementById('animModalTitle').textContent = rerollFn ? '▸ 팀 배정 완료' : '▸ 승률 측정 결과';
 
   document.getElementById('modalTeamsRow').classList.remove('no-anim');
@@ -5673,6 +5693,7 @@ function sfxCtx() {
 }
 function sfxToggle(btn) { SFX.on = !SFX.on; try { localStorage.setItem('uipgg_sfx', SFX.on ? '1' : '0'); } catch (e) {} if (btn) btn.textContent = SFX.on ? '🔊' : '🔇'; if (SFX.on) sfxCtx(); }
 function sfx(kind) {
+  if (SFX.skip) return;
   const c = sfxCtx(); if (!c) return;
   const t = c.currentTime, out = c.createGain(); out.gain.value = .6; out.connect(c.destination);
   const noise = dur => { const b = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = c.createBufferSource(); n.buffer = b; return n; };
@@ -5732,7 +5753,8 @@ function runLoadingVs(members, onDone) {
       <div class="lv-face lv-back"><i>${POS_KO[m.role] || ''}</i><b>?</b></div>
       <div class="lv-face lv-front"><div class="lv-art"${ch ? ` style="background-image:url('${loadingArtOf(ch)}')"` : ''}></div><div class="lv-sh"></div><span class="lv-ro">${POS_KO[m.role] || ''}</span>
         <div class="lv-nm"><b>${escapeHtml(m.name)}</b></div><div class="lv-ch">${ci ? '모스트 · ' + escapeHtml(ci.name) : '첫 출전'}</div></div></div></div>`; };
-  stage.innerHTML = `<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>
+  _keepStage = true;
+  stage.innerHTML = `${bgVid()}<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>
     <div class="lv-title">MATCH FOUND<small>소환사의 협곡에 오신 것을 환영합니다</small></div>
     <div class="lv-row b">${t1.map((m, i) => card(m, 'b', i)).join('')}</div>
     <div class="lv-mid"><div class="lv-vs">VS</div><div class="lv-flash"></div><div class="lv-sparks">${Array.from({ length: 18 }, () => '<i></i>').join('')}</div></div>
@@ -5775,6 +5797,9 @@ function runLoadingVs(members, onDone) {
   }).catch(() => { if (tk === _animToken) onDone(); });   // GSAP를 못 불러오면 바로 결과로
 }
 let _admMotion = 0;
+let _keepStage = false;   // 새 모션: 끝난 화면을 그대로 결과로 써요 (다음 화면으로 안 넘어가요)
+const BG_VID = 'https://cdn.pixabay.com/video/2020/04/26/37255-413536427_large.mp4';   // 테스트 배경 영상 (Pixabay · 무료) → 확정되면 사이트에 파일로 올려요
+const bgVid = () => `<video class="st-vid" src="${BG_VID}" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video><div class="st-dim"></div>`;
 function lvScoreMap() {   // 의P 점수(화면 점수) — 카드 등급용
   const M = {}; try { rankRowsFor('ALL', { nj: NJ_ON }).forEach(r => { M[normName(r.name)] = r.g >= 3 ? dSc(r.score) : null; }); } catch (e) {}
   return M;
@@ -5793,7 +5818,8 @@ function runGacha(members, onDone) {
       <div class="gc-face gc-front"><div class="gc-art"${ch ? ` style="background-image:url('${loadingArtOf(ch)}')"` : ''}></div><div class="gc-sh"></div>
         <span class="gc-tier">${tl}</span><span class="gc-ro">${POS_KO[m.role] || ''}</span>
         <div class="gc-nm"><b>${escapeHtml(m.name)}</b></div><div class="gc-sc">${sc != null ? '의P ' + sc.toFixed(1) : '기록 없음'}</div></div></div></div>`; };
-  stage.innerHTML = `<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>
+  _keepStage = true; stage.style.height = '';
+  stage.innerHTML = `${bgVid()}<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>
     <div class="gc-pack"><div class="gc-pk-top"></div><div class="gc-pk-body"><span>의P.GG</span><small>내전 카드팩 · 10장</small></div><div class="gc-glow"></div></div>
     <div class="gc-burst"></div>
     <div class="gc-lab b">블루팀</div><div class="gc-row b">${t1.map((m, i) => card(m, 'b', i)).join('')}</div>
@@ -5830,10 +5856,32 @@ function runGacha(members, onDone) {
       at(() => { sfx(leg ? 'legend' : 'flip'); c.classList.add('open'); }, tt + .2);
       tt += leg ? 1.0 : ep ? .7 : .55;
     }
-    tl.to(q('.lv-pred'), { opacity: 1, duration: .4 }, tt + .2).to(q('.lv-bar i'), { scaleX: 1, duration: 1, ease: 'power3.out' }, tt + .35);
-    at(() => sfx('shine'), tt + .4);
-    tl.to({}, { duration: 1.5 });
+    // 다 뽑으면 카드가 스스로 움직여 왼쪽 블루 · 오른쪽 레드로 갈라서요 (라인은 가운데) → 이 화면이 그대로 결과
+    tt += .5;
+    at(() => gcFinal(g, stage, SFX.skip), tt);
+    tl.to(q('.lv-pred'), { opacity: 1, duration: .4 }, tt + 1.3).to(q('.lv-bar i'), { scaleX: 1, duration: 1, ease: 'power3.out' }, tt + 1.45);
+    at(() => sfx('shine'), tt + 1.5);
+    tl.to({}, { duration: .8 });
   }).catch(() => { if (tk === _animToken) onDone(); });
+}
+function gcFinal(g, stage, instant) {
+  const sr = stage.getBoundingClientRect(), cards = [...stage.querySelectorAll('.gc-card')], rects = cards.map(c => c.getBoundingClientRect());
+  stage.style.height = sr.height + 'px';
+  const pred = stage.querySelector('.lv-pred'); pred.classList.add('abs');
+  cards.forEach((c, i) => { const r = rects[i]; g.set(c, { clearProps: 'transform' });
+    Object.assign(c.style, { position: 'absolute', left: (r.left - sr.left) + 'px', top: (r.top - sr.top) + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', maxWidth: 'none', aspectRatio: 'auto', zIndex: 2 }); });
+  const W = sr.width, mob = W < 520, pad = 6, laneW = mob ? 40 : 64, colW = (W - laneW - pad * 2 - 12) / 2, rowH = mob ? 50 : 60, gap = mob ? 7 : 9, top0 = mob ? 62 : 70;
+  const ORD = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'], xL = pad, xR = pad + colW + 6 + laneW + 6, xM = pad + colW + 6;
+  const lab = document.createElement('div'); lab.className = 'gc-fin';
+  lab.innerHTML = `<b class="b" style="left:${xL}px;width:${colW}px;top:${top0 - 26}px">블루팀</b><b class="r" style="left:${xR}px;width:${colW}px;top:${top0 - 26}px">레드팀</b>`
+    + ORD.map((r, i) => `<span style="left:${xM}px;width:${laneW}px;top:${top0 + i * (rowH + gap)}px;height:${rowH}px">${POS_KO[r]}</span>`).join('');
+  stage.appendChild(lab);
+  const sub = g.timeline();
+  sub.to(stage.querySelectorAll('.gc-lab'), { opacity: 0, duration: .3 }, 0);
+  cards.forEach(c => { const sd = c.dataset.side, i = +c.dataset.i;
+    sub.to(c, { left: sd === 'b' ? xL : xR, top: top0 + i * (rowH + gap), width: colW, height: rowH, duration: 1, ease: 'power3.inOut', onStart: () => c.classList.add('fin') }, .1 + i * .07 + (sd === 'r' ? .04 : 0)); });
+  sub.fromTo(lab.children, { opacity: 0 }, { opacity: 1, duration: .4, stagger: .04 }, .7);
+  if (instant) sub.progress(1); else { sfx('whoosh'); setTimeout(() => sfx('whoosh'), 250); }
 }
 // ══ 🗺️ 협곡 낙하 (관리자 테스트) ══ 소환사의 협곡 미니맵 위로 10명이 한 명씩 떨어져 각자 라인에 꽂혀요
 const MP_POS = { b: { TOP: [14, 24], JGL: [26, 47], MID: [40, 62], SPT: [54, 80], BOT: [72, 90] }, r: { TOP: [30, 10], JGL: [50, 26], MID: [62, 40], SPT: [78, 56], BOT: [86, 72] } };
@@ -5887,7 +5935,7 @@ function runMapDrop(members, onDone) {
   }).catch(() => { if (tk === _animToken) onDone(); });
 }
 function skipAnim() {
-  if (_lvTl) { _lvTl.kill(); _lvTl = null; }
+  if (_lvTl) { SFX.skip = true; try { if (_keepStage) _lvTl.progress(1); else _lvTl.kill(); } catch (e) {} SFX.skip = false; _lvTl = null; }
   if (!_animSkipData) return;
   const { t1, t2, rerollFn, showScore, btnId } = _animSkipData;
   document.getElementById(btnId).disabled = false;
@@ -5908,6 +5956,7 @@ function startAnim(mode, btnId, members, resEl, rerollFn, showScore) {
   const t2 = members.slice(5);
 
   _animSkipData = { t1, t2, rerollFn, showScore, btnId };
+  _keepStage = false;
   const myToken = ++_animToken;
 
   function done() {
