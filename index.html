@@ -1792,6 +1792,17 @@
     .rec-loading { display: flex; align-items: center; justify-content: center; gap: 10px; }
     .ld-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(200,155,60,.25); border-top-color: var(--gold); animation: ldSpin .8s linear infinite; flex-shrink: 0; }
     @keyframes ldSpin { to { transform: rotate(360deg); } }
+    .s27-hero { position: relative; overflow: hidden; text-align: center; padding: 34px 20px 28px; border-radius: 16px; border: 1px solid rgba(240,201,106,.4); background: radial-gradient(120% 90% at 50% 0%, rgba(240,201,106,.16), transparent 60%), var(--panel); }
+    .s27-hero small { display: inline-block; padding: 3px 12px; border-radius: 999px; background: linear-gradient(180deg, #f3d58a, #d9ad4f); color: #1a1408; font-weight: 900; font-size: .66rem; letter-spacing: .14em; }
+    .s27-hero h2 { margin: 12px 0 6px; font-size: 1.7rem; color: #fff; text-shadow: 0 0 18px rgba(240,201,106,.45); } .s27-d { margin: 0; color: #b9c4d2; font-size: .88rem; } .s27-d b { color: #ffd77a; } .s27-sep { font-style: normal; }
+    .s27-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 22px auto 0; max-width: 720px; }
+    .s27-steps div { padding: 14px 6px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px; align-items: center; }
+    .s27-steps i { font-style: normal; font-size: 1.5rem; } .s27-steps b { color: #f0f4fa; font-size: .84rem; } .s27-steps span { color: #8a97a8; font-size: .7rem; }
+    .s27-w { margin: 20px 0 0; color: #dfe6f0; font-size: .9rem; }
+    .s27-btns { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+    .s27-btns button { padding: 11px 20px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,.04); color: #e6ebf2; font-weight: 800; font-family: inherit; cursor: pointer; font-size: .86rem; }
+    .s27-btns button.g { border: 0; background: linear-gradient(180deg, #f3d58a, #d9ad4f); color: #1a1408; }
+    @media (max-width: 760px) { .s27-hero { padding: 26px 14px 22px; } .s27-hero h2 { font-size: 1.35rem; } .s27-steps { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 16px; } .s27-steps div { padding: 9px 4px; } .s27-steps i { font-size: 1.15rem; } .s27-d span { display: block; margin-top: 2px; } .s27-sep { display: none; } .s27-w { font-size: .84rem; } .s27-btns button { flex: 1 1 140px; } }
     .db-empty { text-align: center; color: var(--muted); padding: 50px 10px; font-size: .9rem; line-height: 1.9; background: var(--panel); border: 1px dashed var(--border); border-radius: 14px; }
     @media (max-width: 900px) { .db-row, .db-row3 { grid-template-columns: 1fr; } }
 
@@ -7455,7 +7466,7 @@ function renderMatchList() {
     box.innerHTML = recLoading() ? loadingHtml('rec-empty') : IS_ADMIN ? `<div class="rec-empty">아직 ${MODE_NAME[recMode]} 경기가 없어요.<br>
       오른쪽 위 <b>📂 리플레이 올리기</b>를 누르거나, 리플레이 파일(.rofl)을 이 화면에 끌어다 놓으세요.<br>
       <small>롤 클라이언트 경기 기록에서 리플레이를 받으면 <b>문서\\League of Legends\\Replays</b> 폴더에 저장돼요</small></div>`
-      : `<div class="rec-empty">아직 ${MODE_NAME[recMode]} 경기 기록이 없어요.<br>내전 기록이 올라오면 여기에 나와요.</div>`;
+      : `<div class="rec-empty">${emptyHead()}<br>내전 기록이 올라오면 여기에 나와요.</div>`;
     return;
   }
   // 같은 날 경기끼리 묶기 (최근 날짜가 위, 그날 안에서도 최근 판이 위 → 1번째 판은 맨 아래)
@@ -7863,7 +7874,7 @@ function renderRank() {
       `<button class="rk-btn${k === 'total' ? ' total' : ''}${lane === 'ALL' && recSort === k ? ' active' : ''}" onclick="setRankSort('${k}')" title="${k === 'total' ? '' : '한 번 더 누르면 낮은 순 ↔ 높은 순'}">${k === 'total' ? '🏅 ' : ''}${t}${lane === 'ALL' && recSort === k && k !== 'total' ? (recSortAsc ? ' ↑' : ' ↓') : ''}</button>`).join('') +
     (recMode === 'rift' ? '<span class="rk-sep" title="라인별은 그 라인으로 뛴 판만 모아 종합 점수로 순위를 매겨요"></span>' + RK_LANES.filter(([k]) => k !== 'ALL').map(([k, t]) =>
       `<button class="rk-btn rk-lane${lane === k ? ' active' : ''}" onclick="setRankLane('${k}')" title="${t} 라인 종합 점수 순위">${ICONS[k] ? `<img src="${ICONS[k]}" alt="" onerror="this.remove()">` : ''}${t}</button>`).join('') : '') + '</div>';
-  if (!modeMatches().length) { box.innerHTML = recLoading() ? loadingHtml('rec-empty') : `<div class="rec-empty">아직 ${MODE_NAME[recMode]} 경기 기록이 없어요.<br>${IS_ADMIN ? '왼쪽 <b>전적</b> 메뉴에서 리플레이 파일을 올리면 순위가 나와요.' : '내전 기록이 올라오면 순위가 나와요.'}</div>`; return; }
+  if (!modeMatches().length) { box.innerHTML = recLoading() ? loadingHtml('rec-empty') : `<div class="rec-empty">${emptyHead()}<br>${IS_ADMIN ? '왼쪽 <b>전적</b> 메뉴에서 리플레이 파일을 올리면 순위가 나와요.' : '내전 기록이 올라오면 순위가 나와요.'}</div>`; return; }
 
   const rows = rankRowsFor(lane, { nj: NJ_ON }); _njPopRows = [];
   if (!rows.length) { box.innerHTML = `<div class="rec-empty">${RK_LANES.find(x => x[0] === lane)[1]} 라인으로 뛴 기록이 아직 없어요.</div>`; return; }
@@ -8008,7 +8019,7 @@ function renderTier() {
   bar.innerHTML = '<div class="ct-seg">' + segs.map(([k, t]) => `<button class="${k === 'ARAM' ? 'aram' : ''}${cur === k ? ' on' : ''}" onclick="setCtSeg('${k}')">${t}</button>`).join('') + '</div>'
     + `<div class="ct-msort">${[['tier', '티어'], ['wr', '승률'], ['pick', '픽률'], ['g', '판수'], ['kda', 'KDA']].map(([k, t]) => `<button class="rk-btn${ctSort === k ? ' active' : ''}" onclick="setCtSort('${k}')">${t}${ctSort === k ? (ctAsc ? ' ↑' : ' ↓') : ''}</button>`).join('')}</div>`
     + `<div class="ct-min">티어 기준 <select onchange="setCtMin(+this.value)">${[1, 2, 3, 5].map(v => `<option value="${v}"${ctMin === v ? ' selected' : ''}>${v}판 이상</option>`).join('')}</select></div>`;
-  if (!modeMatches().length) { box.innerHTML = recLoading() ? loadingHtml('rec-empty') : `<div class="rec-empty">아직 ${MODE_NAME[recMode]} 경기 기록이 없어요.</div>`; return; }
+  if (!modeMatches().length) { box.innerHTML = recLoading() ? loadingHtml('rec-empty') : `<div class="rec-empty">${emptyHead()}</div>`; return; }
   const { rows, games } = tierRows(lane);
   if (!rows.length) { box.innerHTML = '<div class="rec-empty">이 라인으로 뛴 기록이 아직 없어요.</div>'; return; }
   const key = { tier: r => -r.tier * 1000 + r.score, wr: r => r.wr * 1000 + r.g, pick: r => r.pick * 1000 + r.wr, g: r => r.g * 1000 + r.wr, kda: r => r.kda, dpm: r => r.dpm }[ctSort];
@@ -8220,7 +8231,7 @@ let _smList = [];
 function renderSummoners() {
   const box = document.getElementById('smGrid');
   if (!box) return;
-  if (!modeMatches().length) { box.innerHTML = recLoading() ? loadingHtml('rec-empty', 'grid-column:1/-1') : `<div class="rec-empty" style="grid-column:1/-1">아직 ${MODE_NAME[recMode]} 경기 기록이 없어요.<br>${IS_ADMIN ? '왼쪽 <b>전적</b> 메뉴에서 리플레이 파일을 올리면 소환사 카드가 나와요.' : '내전 기록이 올라오면 소환사 카드가 나와요.'}</div>`; return; }
+  if (!modeMatches().length) { box.innerHTML = recLoading() ? loadingHtml('rec-empty', 'grid-column:1/-1') : `<div class="rec-empty" style="grid-column:1/-1">${emptyHead()}<br>${IS_ADMIN ? '왼쪽 <b>전적</b> 메뉴에서 리플레이 파일을 올리면 소환사 카드가 나와요.' : '내전 기록이 올라오면 소환사 카드가 나와요.'}</div>`; return; }
   const rows = summonerStats();
   const titleMap = computeTitles().byKey;
   const totalDays = new Set(modeMatches().map(dayKey)).size;
@@ -8604,7 +8615,7 @@ function renderHall() {
 }
 function _renderHall(box) {
   const ms = modeMatches().sort((a, b) => (a.date || 0) - (b.date || 0));
-  if (!ms.length) { box.innerHTML = recLoading() ? loadingHtml('db-empty') : `<div class="db-empty">아직 ${MODE_NAME[recMode]} 경기 기록이 없어요.</div>`; return; }
+  if (!ms.length) { box.innerHTML = recLoading() ? loadingHtml('db-empty') : `<div class="db-empty">${emptyHead()}</div>`; return; }
   const HALL_HIDE = ['dmg', 'cs', 'gold', 'taken'];                                  // 명예의 전당에서는 빼는 항목 (기록 경신 알림에는 그대로)
   const recs = HALL_RECORDS.filter(r => !HALL_HIDE.includes(r.k)).map(r => {
     const hist = [];
@@ -9081,12 +9092,22 @@ function calGo(day) {
 }
 
 // ══════════════════ 대시보드 ══════════════════
+// 27 스플릿 1이 막 시작돼서 기록이 하나도 없을 때의 안내
+const emptyHead = () => isS27() ? `🌱 27 스플릿 1 첫 ${MODE_NAME[recMode]} 경기를 기다리고 있어요.` : `아직 ${MODE_NAME[recMode]} 경기 기록이 없어요.`;
+function goAssign() { const btn = [...document.querySelectorAll('.nav-btn')].find(x => (x.getAttribute('onclick') || '').includes("'assign'")); switchPage('assign', btn); window.scrollTo(0, 0); }
+function s27OpenHtml() {
+  return `<div class="s27-hero"><small>SEASON 2027 · SPLIT 1</small><h2>🎉 27 스플릿 1 개막</h2><p class="s27-d">2027년 1월 1일 ~ 6월 30일<i class="s27-sep"> · </i><span>모든 기록이 <b>0부터</b> 새로 시작해요</span></p>
+    <div class="s27-steps"><div><i>🏆</i><b>순위 · 칭호</b><span>첫 경기부터</span></div><div><i>🔥</i><b>연승 · 연패</b><span>세트 단위</span></div><div><i>⭐</i><b>별 · 💣 폭탄</b><span>5연승 · 5연패마다</span></div><div><i>🏛️</i><b>명예의 전당</b><span>새로 도전</span></div></div>
+    <p class="s27-w">첫 내전 기록이 올라오면 여기부터 채워져요. 27년 첫 승은 누가 가져갈까요? ⚔️</p>
+    <div class="s27-btns"><button onclick="openPatch()">📜 패치노트 보기</button><button class="g" onclick="goAssign()">⚔️ 팀 배정 하러 가기</button></div></div>`;
+}
 function renderDashboard() {
   const box = document.getElementById('dashBody');
   if (!box) return;
   const ms = modeMatches().sort((a, b) => (a.date || 0) - (b.date || 0));
   if (!ms.length) {
-    box.innerHTML = recLoading() ? loadingHtml('db-empty') : `<div class="db-empty">아직 ${MODE_NAME[recMode]} 경기 기록이 없어요.<br>${IS_ADMIN ? '왼쪽 <b>전적</b> 메뉴에서 리플레이 파일을 올리면 대시보드가 채워져요.' : '내전 기록이 올라오면 대시보드가 채워져요.'}</div>`;
+    if (!recLoading() && isS27() && !IS_ADMIN) { box.innerHTML = (PATCH_ON ? patchCardHtml() : '') + s27OpenHtml(); if (PATCH_ON) setTimeout(maybeShowPatch, 700); return; }   // 27 개막: 기록이 없어도 패치노트 팝업 + 개막 안내
+    box.innerHTML = recLoading() ? loadingHtml('db-empty') : `<div class="db-empty">${emptyHead()}<br>${IS_ADMIN ? '왼쪽 <b>전적</b> 메뉴에서 리플레이 파일을 올리면 대시보드가 채워져요.' : '내전 기록이 올라오면 대시보드가 채워져요.'}</div>`;
     return;
   }
   const days = [...new Set(ms.map(dayKey))];
