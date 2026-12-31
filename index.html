@@ -660,6 +660,7 @@
       font-family: 'Bebas Neue', sans-serif; font-size: 3rem; letter-spacing: 8px; color: #f3d58a; text-shadow: 0 0 30px rgba(240,190,80,.7); }
     .lv-title small { font-family: 'Noto Sans KR', sans-serif; font-size: .8rem; letter-spacing: 1px; color: #c9d2de; text-shadow: none; margin-top: 4px; }
     .lv-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 0 4px; }
+    .anim-modal-box.lv-noscroll { overflow: hidden !important; }
     .lv-card { perspective: 900px; aspect-ratio: 308 / 560; max-height: 200px; justify-self: center; width: 100%; max-width: 112px; }
     .lv-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
     .lv-face { position: absolute; inset: 0; border-radius: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
@@ -693,7 +694,7 @@
     .lv-bsp { position: absolute; top: 50%; width: 0; height: 0; pointer-events: none; } .lv-bsp i { position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%; background: #fff1b8; box-shadow: 0 0 6px #ffc94a; opacity: 0; }
     .lv-pred.won-b .b, .lv-pred.won-r .r { color: #fff; text-shadow: 0 0 6px currentColor, 0 0 14px #ffd060, 0 0 28px #ffb020; } .lv-pred.won-b .b em, .lv-pred.won-r .r em { margin: 0 4px; }
     .lv-pred.won-b .lv-bar i { box-shadow: 0 0 12px #6aa8ff, 0 0 24px rgba(90,150,255,.6); } .lv-pred.won-r .lv-bar { box-shadow: 0 0 12px rgba(255,90,90,.85), 0 0 24px rgba(255,80,80,.5); } .lv-pred.won-b .b em, .lv-pred.won-r .r em { font-weight: 900; }
-    .lv-map:has(img) { filter: brightness(.85); -webkit-mask: none; mask: none; }
+    .lv-map:has(img) { filter: blur(2.5px) brightness(.8); -webkit-mask: none; mask: none; }
     .lv-map img { width: auto; height: auto; max-width: min(94%, 512px); max-height: 94%; flex: none; opacity: .5; border-radius: 10px; -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); mask-composite: intersect; }
     .lv-map svg { height: 115%; width: auto; aspect-ratio: 1; flex: none; opacity: .55; transform: perspective(900px) rotateX(48deg) rotateZ(-45deg); }
     @media (max-width: 760px) { .lv-stage { min-height: min(380px, calc(88vh - 140px)); gap: 10px; padding-top: 20px; } .lv-row { gap: 5px; } .lv-title { font-size: 2.2rem; } .lv-vs { font-size: 2.6rem; }
@@ -835,7 +836,7 @@
     .kc-note { font-size: .68rem; color: #8a97a8; margin-top: 10px; } .kc-note b { color: #f3d58a; }
     /* 팀 배정 창 크게 (PC) — 카드 · 글자 · 버튼을 함께 키워요 */
     @media (min-width: 761px) {
-      .lv-card { max-width: 140px; max-height: 250px; } .lv-row { gap: 12px; }
+      .lv-card { max-width: 140px; max-height: min(250px, calc((100vh - 400px) / 2)); } .lv-row { gap: 12px; }
       .lv-nm b { font-size: 1.2rem; } .lv-ch { font-size: .66rem; } .lv-ro { font-size: .7rem; } .lv-back b { font-size: 2.8rem; } .lv-back i { font-size: .82rem; }
       .lv-title { font-size: 3.6rem; } .lv-title small { font-size: .95rem; } .lv-vs { font-size: 4rem; }
       .lv-card.fin .lv-nm { inset: 0 120px 0 14px; } .lv-card.fin .lv-nm b { font-size: 1.28rem; } .lv-card.fin .lv-ch { font-size: .76rem; max-width: 110px; right: 14px; }
@@ -6115,7 +6116,9 @@ function teamSplit(g, stage, instant) {   // 카드 → 왼쪽 블루 · 가운�
   cards.forEach(c => { const sd = c.dataset.side, i = slotIdx(c.dataset.role);
     sub.to(c, { left: sd === 'b' ? xL : xR, top: top0 + i * (rowH + gap), width: colW, height: rowH, duration: 1.1, ease: 'power3.inOut', onStart: () => c.classList.add('fin') }, .1 + i * .09 + (sd === 'r' ? .05 : 0)); });
   sub.fromTo(lab.children, { opacity: 0 }, { opacity: 1, duration: .45, stagger: .04 }, .8);
-  sub.to(stage, { height: top0 + 5 * (rowH + gap) + 46, duration: .8, ease: 'power2.inOut' }, .6);   // 남는 아래 공간 줄이기
+  // 카드가 자리 잡는 동안엔 창에 스크롤바가 잠깐도 안 생기게 (높이가 줄어드는 중이라 넘칠 수 있어요)
+  box.classList.add('lv-noscroll');
+  sub.to(stage, { height: top0 + 5 * (rowH + gap) + 46, duration: .8, ease: 'power2.inOut', onComplete: () => setTimeout(() => box.classList.remove('lv-noscroll'), 900) }, .6);   // 남는 아래 공간 줄이기
   sub.call(() => { stage.classList.add('final'); stageDragInit(stage); });
   if (instant) sub.progress(1); else { sfx('whoosh'); setTimeout(() => sfx('whoosh'), 300); }
 }
