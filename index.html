@@ -772,6 +772,12 @@
     .lv-card.fin .lv-ro { display: none; }
     .lv-card.fin .lv-ch { left: auto; right: 10px; bottom: auto; top: 50%; translate: 0 -50%; max-width: 86px; text-align: right; font-size: .62rem; }
     .lv-card.fin .lv-art { background-position: center 22%; }
+    /* 🔎 선명한 카드 (B): 흐림 없이, 이름 칸과 아래쪽만 어둡게 */
+    .lv-stage.sharp .lv-art { inset: 0; filter: brightness(.85) saturate(1.1); }
+    .lv-stage.sharp .lv-sh { background: linear-gradient(180deg, rgba(4,8,14,.35) 0, transparent 22%, transparent 38%, rgba(4,8,14,.55) 50%, rgba(4,8,14,.55) 62%, transparent 74%, transparent 78%, rgba(4,8,14,.85) 100%); }
+    .lv-stage.sharp .lv-card.b .lv-nm b { text-shadow: 0 0 6px #000, 0 0 14px rgba(70,140,255,.9), 0 2px 4px #000; } .lv-stage.sharp .lv-card.r .lv-nm b { text-shadow: 0 0 6px #000, 0 0 14px rgba(255,80,80,.9), 0 2px 4px #000; }
+    .lv-stage.sharp .lv-card.fin .lv-art { filter: brightness(.75) saturate(1.1); }
+    .lv-stage.sharp .lv-card.fin .lv-sh { background: linear-gradient(90deg, rgba(4,8,14,.8) 0, rgba(4,8,14,.35) 45%, rgba(4,8,14,.3) 60%, rgba(4,8,14,.75) 100%); }
     .lv-front.no-art { background: linear-gradient(150deg, #1d2b44, #0e1626); } .lv-card.r .lv-front.no-art { background: linear-gradient(150deg, #3a1c26, #160e14); }
     .lv-wm { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; font-weight: 900; color: rgba(255,255,255,.07); pointer-events: none; }
     .lv-card.fin .lv-wm { justify-content: flex-end; padding-right: 12px; font-size: 1.6rem; }
@@ -5933,7 +5939,7 @@ function runLoadingVs(members, onDone) {
       <div class="lv-face lv-back"><i>${POS_KO[m.role] || ''}</i><b>?</b></div>
       <div class="lv-face lv-front${ch ? '' : ' no-art'}"><div class="lv-art"${ch ? ` style="background-image:url('${loadingArtOf(ch)}')"` : ''}></div><div class="lv-sh"></div><span class="lv-ro">${POS_KO[m.role] || ''}</span>
         <div class="lv-nm"><b>${escapeHtml(m.name)}</b></div><div class="lv-ch">${ci ? '모스트 · ' + escapeHtml(ci.name) : first ? '🔰 첫 출전' : '🔰 이 라인 첫 판'}</div></div></div></div>`; };
-  _keepStage = true; stage.classList.remove('final'); stage.style.height = ''; stage.style.minHeight = '';
+  _keepStage = true; stage.classList.remove('final'); stage.classList.toggle('sharp', IS_ADMIN);   // 관리자: 선명한 챔피언 카드(B) stage.style.height = ''; stage.style.minHeight = '';
   stage.innerHTML = `${SFX_ENABLED ? `<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>` : ''}
     ${aram || !IS_ADMIN ? '' : `<div class="lv-map"><img src="${DD_BASE}${DD.ver || '16.21.1'}/img/map/map11.png" alt="" onerror="this.outerHTML=RIFT_SVG"></div>`}<div class="lv-title">MATCH FOUND<small>${aram ? '칼바람 나락에 오신 것을 환영합니다' : '소환사의 협곡에 오신 것을 환영합니다'}</small></div>
     <div class="lv-row b">${t1.map((m, i) => card(m, 'b', i)).join('')}</div>
