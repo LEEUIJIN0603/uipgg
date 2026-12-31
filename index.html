@@ -5926,6 +5926,8 @@ const RIFT_SVG = `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" 
 <g fill="none" stroke="#c9b48a" stroke-linecap="round" opacity=".85"><path d="M48 352 L40 40 L352 40" stroke-width="16"/><path d="M48 352 L360 360 L360 48" stroke-width="16"/><path d="M60 340 L340 60" stroke-width="16"/></g>
 <rect width="400" height="400" fill="url(#rfB)"/><rect width="400" height="400" fill="url(#rfR)"/>
 <circle cx="44" cy="356" r="26" fill="#3b6fd8" opacity=".9"/><circle cx="356" cy="44" r="26" fill="#d84848" opacity=".9"/></svg>`;
+// 번개 승률 · 협곡 미니맵 · 선명한 카드: 관리자는 지금부터, 일반 페이지는 27 스플릿 1(2027.01.01)부터 자동
+const lvNew = () => IS_ADMIN || isS27();
 function runLoadingVs(members, onDone) {
   const tk = _animToken, stage = document.getElementById('lvStage');
   const ORD = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'];
@@ -5939,13 +5941,13 @@ function runLoadingVs(members, onDone) {
       <div class="lv-face lv-back"><i>${POS_KO[m.role] || ''}</i><b>?</b></div>
       <div class="lv-face lv-front${ch ? '' : ' no-art'}"><div class="lv-art"${ch ? ` style="background-image:url('${loadingArtOf(ch)}')"` : ''}></div><div class="lv-sh"></div><span class="lv-ro">${POS_KO[m.role] || ''}</span>
         <div class="lv-nm"><b>${escapeHtml(m.name)}</b></div><div class="lv-ch">${ci ? '모스트 · ' + escapeHtml(ci.name) : first ? '🔰 첫 출전' : '🔰 이 라인 첫 판'}</div></div></div></div>`; };
-  _keepStage = true; stage.classList.remove('final'); stage.classList.toggle('sharp', IS_ADMIN); stage.style.height = ''; stage.style.minHeight = '';   // sharp = 관리자: 선명한 챔피언 카드(B) · 높이는 지난 결과 화면 값 지우기
+  _keepStage = true; stage.classList.remove('final'); stage.classList.toggle('sharp', lvNew()); stage.style.height = ''; stage.style.minHeight = '';   // sharp = 관리자: 선명한 챔피언 카드(B) · 높이는 지난 결과 화면 값 지우기
   stage.innerHTML = `${SFX_ENABLED ? `<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>` : ''}
-    ${aram || !IS_ADMIN ? '' : `<div class="lv-map"><img src="${DD_BASE}${DD.ver || '16.21.1'}/img/map/map11.png" alt="" onerror="this.outerHTML=RIFT_SVG"></div>`}<div class="lv-title">MATCH FOUND<small>${aram ? '칼바람 나락에 오신 것을 환영합니다' : '소환사의 협곡에 오신 것을 환영합니다'}</small></div>
+    ${aram || !lvNew() ? '' : `<div class="lv-map"><img src="${DD_BASE}${DD.ver || '16.21.1'}/img/map/map11.png" alt="" onerror="this.outerHTML=RIFT_SVG"></div>`}<div class="lv-title">MATCH FOUND<small>${aram ? '칼바람 나락에 오신 것을 환영합니다' : '소환사의 협곡에 오신 것을 환영합니다'}</small></div>
     <div class="lv-row b">${t1.map((m, i) => card(m, 'b', i)).join('')}</div>
     <div class="lv-mid"><div class="lv-vs">VS</div><div class="lv-flash"></div><div class="lv-sparks">${Array.from({ length: 18 }, () => '<i></i>').join('')}</div></div>
     <div class="lv-row r">${t2.map((m, i) => card(m, 'r', i)).join('')}</div>
-    <div class="lv-pred"><span class="b">블루 <em>${pb}</em>%</span><div class="lv-bar"><i style="width:${pb}%"></i>${IS_ADMIN ? `<b class="lv-bolt"><svg viewBox="0 0 20 60" preserveAspectRatio="none"><polyline points="10,0 4,18 14,26 6,40 13,48 9,60"/></svg></b><b class="lv-boom" style="left:${pb}%"></b><b class="lv-bsp" style="left:${pb}%">${'<i></i>'.repeat(14)}</b>` : ''}</div><span class="r"><em>${100 - pb}</em>% 레드</span></div>`;
+    <div class="lv-pred"><span class="b">블루 <em>${pb}</em>%</span><div class="lv-bar"><i style="width:${pb}%"></i>${lvNew() ? `<b class="lv-bolt"><svg viewBox="0 0 20 60" preserveAspectRatio="none"><polyline points="10,0 4,18 14,26 6,40 13,48 9,60"/></svg></b><b class="lv-boom" style="left:${pb}%"></b><b class="lv-bsp" style="left:${pb}%">${'<i></i>'.repeat(14)}</b>` : ''}</div><span class="r"><em>${100 - pb}</em>% 레드</span></div>`;
   if (SFX_ENABLED) sfxCtx();   // 클릭한 순간에 소리 준비 (휴대폰은 첫 터치 때만 소리를 켤 수 있어요)
   loadGsap().then(g => {
     if (tk !== _animToken) return;
@@ -5991,7 +5993,7 @@ function runLoadingVs(members, onDone) {
     tl.to(q('.lv-mid'), { opacity: 0, scale: .6, duration: .5, ease: 'power2.in' }, vsAt + 1.4);
     at(() => teamSplit(g, stage, SFX.skip), vsAt + 1.6);
     // ⚡ 팀 승률: 가운데 번개가 블루 · 레드 사이에서 밀고 당기다가 결과에 멈춰요
-    if (!IS_ADMIN) tl.to(q('.lv-pred'), { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, vsAt + 3.0).to(q('.lv-bar i'), { scaleX: 1, duration: 1.1, ease: 'power3.out' }, vsAt + 3.2);
+    if (!lvNew()) tl.to(q('.lv-pred'), { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, vsAt + 3.0).to(q('.lv-bar i'), { scaleX: 1, duration: 1.1, ease: 'power3.out' }, vsAt + 3.2);
     else {
     const barI = stage.querySelector('.lv-bar i'), bolt = stage.querySelector('.lv-bolt'), poly = bolt.querySelector('polyline'), nb = stage.querySelector('.lv-pred .b em'), nr = stage.querySelector('.lv-pred .r em');
     const zig = () => { let pts = [], y = 0, x = 10; while (y < 60) { pts.push(`${x.toFixed(1)},${y}`); y += 6 + Math.random() * 8; x = 10 + (Math.random() - .5) * 16; } pts.push(`10,60`); poly.setAttribute('points', pts.join(' ')); };
@@ -6201,7 +6203,7 @@ function stageSync() {
   try { const pr = predictWith(balTable(vsMode()), _lastResult.t1, _lastResult.t2), pb = Math.round(pr.p * 100);
     const P = stage.querySelector('.lv-pred'); if (P) { P.querySelector('.b').innerHTML = `블루 <em>${pb}</em>%`; P.querySelector('.r').innerHTML = `<em>${100 - pb}</em>% 레드`; P.querySelector('.lv-bar i').style.width = pb + '%';
       // 자리를 바꿔 승률이 달라지면 빛나는 쪽도 다시 정해요 (50:50이면 둘 다 꺼짐)
-      if (IS_ADMIN) { P.classList.remove('won-b', 'won-r'); if (pb !== 50) P.classList.add(pb > 50 ? 'won-b' : 'won-r'); const w = P.querySelector(pb > 50 ? '.b em' : '.r em'); if (w && pb !== 50) w.style.transform = 'scale(1.5)'; } } } catch (e) {}
+      if (lvNew()) { P.classList.remove('won-b', 'won-r'); if (pb !== 50) P.classList.add(pb > 50 ? 'won-b' : 'won-r'); const w = P.querySelector(pb > 50 ? '.b em' : '.r em'); if (w && pb !== 50) w.style.transform = 'scale(1.5)'; } } } catch (e) {}
 }
 // 카드를 끌어 다른 카드 위에 놓으면 서로 자리가 바뀌어요 (라인은 그대로) — 기존 결과 화면과 같은 규칙
 function stageDragInit(stage) {
@@ -9934,6 +9936,10 @@ function patchHtml() {
     <div class="pn-c"><h4>🧭 라인 배정</h4><ul>
       <li>27년에 한 라인을 <b>25% 넘게</b> 갔다면, 그 라인에는 한동안 배정되지 않아요.</li>
       <li>대신 <b>덜 간 라인</b>에 먼저 배정돼요. 다섯 라인을 고르게 돌게 돼요!</li></ul></div>
+    <div class="pn-c wide"><h4>🎬 새 팀 배정 화면 <em>NEW</em></h4><ul>
+      <li>롤 로딩 화면처럼 <b>라인마다 블루 · 레드 카드가 한 장씩</b> 뒤집혀요. 카드에는 그 라인 <b>모스트 챔피언</b>이 나와요.</li>
+      <li>마지막엔 <span class="g">⚡ 번개</span>가 두 팀 승률을 놓고 다투다가 결과가 정해져요.</li>
+      <li>결과 화면에서 카드를 <b>끌어서 자리를 바꿀</b> 수 있고, 다시 배정한 결과는 창을 닫기 전까지 남아서 <b>비교</b>할 수 있어요.</li></ul></div>
   </div>
   <div class="pn-ft"><label><input type="checkbox" id="pnHide"> 일주일 동안 보지 않기</label><button class="pn-ok" onclick="closePatch()">확인</button></div>`;
 }
@@ -9954,7 +9960,7 @@ function closePatch(fromBack) {
 }
 function patchCardHtml() {
   return `<div class="db-sec"><button class="pn-card" onclick="openPatch()"><span class="pc-ico">📜</span>
-    <span class="pc-t"><small>PATCH NOTE · 2027.01.01 ~ 06.30</small><b>의P.GG 27 스플릿 1 패치노트</b><span>세트 방식 · 별과 폭탄 · 스윕 보너스 · 연패 혜택 · 라인 배정</span></span>
+    <span class="pc-t"><small>PATCH NOTE · 2027.01.01 ~ 06.30</small><b>의P.GG 27 스플릿 1 패치노트</b><span>세트 방식 · 별과 폭탄 · 스윕 보너스 · 연패 혜택 · 라인 배정 · 새 팀 배정 화면</span></span>
     <span class="pc-go">다시 보기 ›</span></button></div>`;
 }
 let _patchShown = false;
