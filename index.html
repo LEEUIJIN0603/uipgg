@@ -693,7 +693,8 @@
     .lv-bsp { position: absolute; top: 50%; width: 0; height: 0; pointer-events: none; } .lv-bsp i { position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%; background: #fff1b8; box-shadow: 0 0 6px #ffc94a; opacity: 0; }
     .lv-pred.won-b .b, .lv-pred.won-r .r { color: #fff; text-shadow: 0 0 6px currentColor, 0 0 14px #ffd060, 0 0 28px #ffb020; } .lv-pred.won-b .b em, .lv-pred.won-r .r em { margin: 0 4px; }
     .lv-pred.won-b .lv-bar i { box-shadow: 0 0 12px #6aa8ff, 0 0 24px rgba(90,150,255,.6); } .lv-pred.won-r .lv-bar { box-shadow: 0 0 12px rgba(255,90,90,.85), 0 0 24px rgba(255,80,80,.5); } .lv-pred.won-b .b em, .lv-pred.won-r .r em { font-weight: 900; }
-    .lv-map img { height: 105%; width: auto; aspect-ratio: 1; flex: none; opacity: .6; transform: perspective(900px) rotateX(48deg) rotateZ(-45deg); }
+    .lv-map:has(img) { filter: brightness(.85); -webkit-mask: none; mask: none; }
+    .lv-map img { width: auto; height: auto; max-width: min(94%, 512px); max-height: 94%; flex: none; opacity: .5; border-radius: 10px; -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); mask-composite: intersect; }
     .lv-map svg { height: 115%; width: auto; aspect-ratio: 1; flex: none; opacity: .55; transform: perspective(900px) rotateX(48deg) rotateZ(-45deg); }
     @media (max-width: 760px) { .lv-stage { min-height: min(380px, calc(88vh - 140px)); gap: 10px; padding-top: 20px; } .lv-row { gap: 5px; } .lv-title { font-size: 2.2rem; } .lv-vs { font-size: 2.6rem; }
       .lv-nm b { font-size: .68rem; } .lv-ch { font-size: .46rem; } .lv-ro { font-size: .5rem; padding: 0 4px; } .lv-back b { font-size: 1.7rem; } }
@@ -6189,7 +6190,9 @@ function stageSync() {
       const t = c.querySelector('.gc-tier'); if (t) t.textContent = tl; const s2 = c.querySelector('.gc-sc'); if (s2) s2.textContent = sc != null ? '의P ' + sc.toFixed(1) : '기록 없음'; }
   }));
   try { const pr = predictWith(balTable(vsMode()), _lastResult.t1, _lastResult.t2), pb = Math.round(pr.p * 100);
-    const P = stage.querySelector('.lv-pred'); if (P) { P.querySelector('.b').textContent = `블루 ${pb}%`; P.querySelector('.r').textContent = `${100 - pb}% 레드`; P.querySelector('.lv-bar i').style.width = pb + '%'; } } catch (e) {}
+    const P = stage.querySelector('.lv-pred'); if (P) { P.querySelector('.b').innerHTML = `블루 <em>${pb}</em>%`; P.querySelector('.r').innerHTML = `<em>${100 - pb}</em>% 레드`; P.querySelector('.lv-bar i').style.width = pb + '%';
+      // 자리를 바꿔 승률이 달라지면 빛나는 쪽도 다시 정해요 (50:50이면 둘 다 꺼짐)
+      if (IS_ADMIN) { P.classList.remove('won-b', 'won-r'); if (pb !== 50) P.classList.add(pb > 50 ? 'won-b' : 'won-r'); const w = P.querySelector(pb > 50 ? '.b em' : '.r em'); if (w && pb !== 50) w.style.transform = 'scale(1.5)'; } } } catch (e) {}
 }
 // 카드를 끌어 다른 카드 위에 놓으면 서로 자리가 바뀌어요 (라인은 그대로) — 기존 결과 화면과 같은 규칙
 function stageDragInit(stage) {
