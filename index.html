@@ -5962,7 +5962,7 @@ function runLoadingVs(members, onDone) {
         <div class="lv-nm"><b>${escapeHtml(m.name)}</b></div><div class="lv-ch">${ci ? '모스트 · ' + escapeHtml(ci.name) : first ? '🔰 첫 출전' : '🔰 이 라인 첫 판'}</div></div></div></div>`; };
   _keepStage = true; stage.classList.remove('final'); stage.classList.toggle('sharp', lvNew()); stage.style.height = ''; stage.style.minHeight = '';   // sharp = 관리자: 선명한 챔피언 카드(B) · 높이는 지난 결과 화면 값 지우기
   stage.innerHTML = `${SFX_ENABLED ? `<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>` : ''}
-    ${aram || !lvNew() ? '' : `<div class="lv-map"><img src="${DD_BASE}${DD.ver || '16.21.1'}/img/map/map11.png" alt="" onerror="this.outerHTML=RIFT_SVG"></div>`}<div class="lv-title">MATCH FOUND<small>${aram ? '칼바람 나락에 오신 것을 환영합니다' : '소환사의 협곡에 오신 것을 환영합니다'}</small></div>
+    <div class="lv-title">MATCH FOUND<small>${aram ? '칼바람 나락에 오신 것을 환영합니다' : '소환사의 협곡에 오신 것을 환영합니다'}</small></div>
     <div class="lv-row b">${t1.map((m, i) => card(m, 'b', i)).join('')}</div>
     <div class="lv-mid"><div class="lv-vs">VS</div><div class="lv-flash"></div><div class="lv-sparks">${Array.from({ length: 18 }, () => '<i></i>').join('')}</div></div>
     <div class="lv-row r">${t2.map((m, i) => card(m, 'r', i)).join('')}</div>
