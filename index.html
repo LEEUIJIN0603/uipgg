@@ -684,6 +684,17 @@
     .lv-pred { display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: .78rem; font-weight: 800; }
     .lv-pred .b { color: #7fb2ff; } .lv-pred .r { color: #ff8a8a; }
     .lv-bar { flex: 1; height: 8px; border-radius: 6px; background: rgba(232,64,64,.55); overflow: hidden; } .lv-bar i { display: block; height: 100%; background: linear-gradient(90deg, #3f7fe0, #8fc0ff); transform-origin: left; }
+    .lv-stage .lv-bar { position: relative; overflow: visible; } .lv-stage .lv-bar i { border-radius: 6px 0 0 6px; } .lv-pred em { font-style: normal; display: inline-block; font-variant-numeric: tabular-nums; }
+    .lv-bolt { position: absolute; top: 50%; left: 50%; width: 28px; height: 52px; margin: -26px 0 0 -14px; opacity: 0; pointer-events: none; filter: drop-shadow(0 0 3px #fff6c8) drop-shadow(0 0 8px #ffc94a) drop-shadow(0 0 16px rgba(255,190,60,.8)); }
+    .lv-bolt svg { width: 100%; height: 100%; overflow: visible; } .lv-bolt polyline { fill: none; stroke: #fffbe6; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+    .lv-map { position: absolute; inset: 0; z-index: 4; opacity: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; overflow: hidden; filter: blur(2.5px) brightness(.8);
+      -webkit-mask: radial-gradient(50% 50% at 50% 50%, #000 35%, transparent 80%); mask: radial-gradient(50% 50% at 50% 50%, #000 35%, transparent 80%); }
+    .lv-boom { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2px solid #ffe7a0; box-shadow: 0 0 12px #ffd060, inset 0 0 8px #fff3c4; opacity: 0; pointer-events: none; }
+    .lv-bsp { position: absolute; top: 50%; width: 0; height: 0; pointer-events: none; } .lv-bsp i { position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%; background: #fff1b8; box-shadow: 0 0 6px #ffc94a; opacity: 0; }
+    .lv-pred.won-b .b, .lv-pred.won-r .r { color: #fff; text-shadow: 0 0 6px currentColor, 0 0 14px #ffd060, 0 0 28px #ffb020; } .lv-pred.won-b .b em, .lv-pred.won-r .r em { margin: 0 4px; }
+    .lv-pred.won-b .lv-bar i { box-shadow: 0 0 12px #6aa8ff, 0 0 24px rgba(90,150,255,.6); } .lv-pred.won-r .lv-bar { box-shadow: 0 0 12px rgba(255,90,90,.85), 0 0 24px rgba(255,80,80,.5); } .lv-pred.won-b .b em, .lv-pred.won-r .r em { font-weight: 900; }
+    .lv-map img { height: 105%; width: auto; aspect-ratio: 1; flex: none; opacity: .6; transform: perspective(900px) rotateX(48deg) rotateZ(-45deg); }
+    .lv-map svg { height: 115%; width: auto; aspect-ratio: 1; flex: none; opacity: .55; transform: perspective(900px) rotateX(48deg) rotateZ(-45deg); }
     @media (max-width: 760px) { .lv-stage { min-height: min(380px, calc(88vh - 140px)); gap: 10px; padding-top: 20px; } .lv-row { gap: 5px; } .lv-title { font-size: 2.2rem; } .lv-vs { font-size: 2.6rem; }
       .lv-nm b { font-size: .68rem; } .lv-ch { font-size: .46rem; } .lv-ro { font-size: .5rem; padding: 0 4px; } .lv-back b { font-size: 1.7rem; } }
     /* 🎴 카드팩 개봉 */
@@ -5899,6 +5910,14 @@ function lvMost(name, role, mode = 'rift') {     // 그 라인(칼바람은 전�
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
   return top ? top[0] : null;
 }
+// 🗺️ 소환사의 협곡 느낌 배경 (직접 그린 간단한 지도: 블루 기지 왼쪽 아래 · 레드 기지 오른쪽 위 · 3라인 · 강 · 정글)
+const RIFT_SVG = `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="rfB" cx="12%" cy="88%" r="30%"><stop offset="0" stop-color="#4f8cff" stop-opacity=".9"/><stop offset="1" stop-color="#4f8cff" stop-opacity="0"/></radialGradient><radialGradient id="rfR" cx="88%" cy="12%" r="30%"><stop offset="0" stop-color="#ff5a5a" stop-opacity=".9"/><stop offset="1" stop-color="#ff5a5a" stop-opacity="0"/></radialGradient></defs>
+<rect width="400" height="400" fill="#1d3a2a"/>
+<g fill="#24503a">${[[70,90,60,40],[140,60,50,35],[60,170,45,55],[150,150,55,40],[230,110,45,50],[300,170,50,45],[250,240,55,40],[180,280,50,45],[320,300,45,40],[110,250,40,45],[260,320,50,30],[90,320,40,30]].map(([x, y, w, h]) => `<ellipse cx="${x}" cy="${y}" rx="${w / 2}" ry="${h / 2}"/>`).join('')}</g>
+<path d="M0 60 Q120 150 200 200 T400 340 L400 380 Q280 300 200 230 T0 100Z" fill="#2c6f86" opacity=".75"/>
+<g fill="none" stroke="#c9b48a" stroke-linecap="round" opacity=".85"><path d="M48 352 L40 40 L352 40" stroke-width="16"/><path d="M48 352 L360 360 L360 48" stroke-width="16"/><path d="M60 340 L340 60" stroke-width="16"/></g>
+<rect width="400" height="400" fill="url(#rfB)"/><rect width="400" height="400" fill="url(#rfR)"/>
+<circle cx="44" cy="356" r="26" fill="#3b6fd8" opacity=".9"/><circle cx="356" cy="44" r="26" fill="#d84848" opacity=".9"/></svg>`;
 function runLoadingVs(members, onDone) {
   const tk = _animToken, stage = document.getElementById('lvStage');
   const ORD = ['TOP', 'JGL', 'MID', 'BOT', 'SPT'];
@@ -5914,11 +5933,11 @@ function runLoadingVs(members, onDone) {
         <div class="lv-nm"><b>${escapeHtml(m.name)}</b></div><div class="lv-ch">${ci ? '모스트 · ' + escapeHtml(ci.name) : first ? '🔰 첫 출전' : '🔰 이 라인 첫 판'}</div></div></div></div>`; };
   _keepStage = true; stage.classList.remove('final'); stage.style.height = ''; stage.style.minHeight = '';
   stage.innerHTML = `${SFX_ENABLED ? `<button class="lv-snd" onclick="sfxToggle(this)" title="효과음 켜기/끄기">${SFX.on ? '🔊' : '🔇'}</button>` : ''}
-    <div class="lv-title">MATCH FOUND<small>${aram ? '칼바람 나락에 오신 것을 환영합니다' : '소환사의 협곡에 오신 것을 환영합니다'}</small></div>
+    ${aram || !IS_ADMIN ? '' : `<div class="lv-map"><img src="${DD_BASE}${DD.ver || '16.21.1'}/img/map/map11.png" alt="" onerror="this.outerHTML=RIFT_SVG"></div>`}<div class="lv-title">MATCH FOUND<small>${aram ? '칼바람 나락에 오신 것을 환영합니다' : '소환사의 협곡에 오신 것을 환영합니다'}</small></div>
     <div class="lv-row b">${t1.map((m, i) => card(m, 'b', i)).join('')}</div>
     <div class="lv-mid"><div class="lv-vs">VS</div><div class="lv-flash"></div><div class="lv-sparks">${Array.from({ length: 18 }, () => '<i></i>').join('')}</div></div>
     <div class="lv-row r">${t2.map((m, i) => card(m, 'r', i)).join('')}</div>
-    <div class="lv-pred"><span class="b">블루 ${pb}%</span><div class="lv-bar"><i style="width:${pb}%"></i></div><span class="r">${100 - pb}% 레드</span></div>`;
+    <div class="lv-pred"><span class="b">블루 <em>${pb}</em>%</span><div class="lv-bar"><i style="width:${pb}%"></i>${IS_ADMIN ? `<b class="lv-bolt"><svg viewBox="0 0 20 60" preserveAspectRatio="none"><polyline points="10,0 4,18 14,26 6,40 13,48 9,60"/></svg></b><b class="lv-boom" style="left:${pb}%"></b><b class="lv-bsp" style="left:${pb}%">${'<i></i>'.repeat(14)}</b>` : ''}</div><span class="r"><em>${100 - pb}</em>% 레드</span></div>`;
   if (SFX_ENABLED) sfxCtx();   // 클릭한 순간에 소리 준비 (휴대폰은 첫 터치 때만 소리를 켤 수 있어요)
   loadGsap().then(g => {
     if (tk !== _animToken) return;
@@ -5933,8 +5952,10 @@ function runLoadingVs(members, onDone) {
     if (intro) {
       at(() => sfx('riser'), 0);
       tl.fromTo(q('.lv-title'), { scale: .7, opacity: 0 }, { scale: 1, opacity: 1, duration: 1, ease: 'power3.out', force3D: true }, 0)
-        .to(q('.lv-title'), { opacity: 0, scale: 1.06, duration: .6, ease: 'power2.in', force3D: true }, 1.9);
-    } else g.set(q('.lv-title'), { opacity: 0 });
+        .to(q('.lv-title'), { opacity: 0, scale: 1.06, duration: .6, ease: 'power2.in', force3D: true }, 1.9)
+        .fromTo(q('.lv-map'), { opacity: 0, scale: 1.15 }, { opacity: 1, scale: 1, duration: 1.4, ease: 'power2.out' }, 0)
+        .to(q('.lv-map'), { opacity: 0, duration: .8, ease: 'power2.in' }, 1.9);
+    } else g.set(q('.lv-title, .lv-map'), { opacity: 0 });
     tl.to(q('.lv-card.b'), { xPercent: 0, opacity: 1, rotate: 0, duration: .8, ease: 'power3.out', stagger: .16 }, 2.2)
       .to(q('.lv-card.r'), { xPercent: 0, opacity: 1, rotate: 0, duration: .8, ease: 'power3.out', stagger: .16 }, 2.6);
     at(() => sfx('whoosh'), 2.2); at(() => sfx('whoosh'), 2.65);
@@ -5961,11 +5982,35 @@ function runLoadingVs(members, onDone) {
     // VS 다음엔 카드가 왼쪽 블루 · 오른쪽 레드로 갈라서요 → 이 화면이 그대로 결과
     tl.to(q('.lv-mid'), { opacity: 0, scale: .6, duration: .5, ease: 'power2.in' }, vsAt + 1.4);
     at(() => teamSplit(g, stage, SFX.skip), vsAt + 1.6);
-    tl.to(q('.lv-pred'), { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, vsAt + 3.0)
-      .to(q('.lv-bar i'), { scaleX: 1, duration: 1.1, ease: 'power3.out' }, vsAt + 3.2);
+    // ⚡ 팀 승률: 가운데 번개가 블루 · 레드 사이에서 밀고 당기다가 결과에 멈춰요
+    if (!IS_ADMIN) tl.to(q('.lv-pred'), { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, vsAt + 3.0).to(q('.lv-bar i'), { scaleX: 1, duration: 1.1, ease: 'power3.out' }, vsAt + 3.2);
+    else {
+    const barI = stage.querySelector('.lv-bar i'), bolt = stage.querySelector('.lv-bolt'), poly = bolt.querySelector('polyline'), nb = stage.querySelector('.lv-pred .b em'), nr = stage.querySelector('.lv-pred .r em');
+    const zig = () => { let pts = [], y = 0, x = 10; while (y < 60) { pts.push(`${x.toFixed(1)},${y}`); y += 6 + Math.random() * 8; x = 10 + (Math.random() - .5) * 16; } pts.push(`10,60`); poly.setAttribute('points', pts.join(' ')); };
+    const pv = { v: 50 }, setV = () => { const v = Math.max(3, Math.min(97, pv.v)); barI.style.width = v + '%'; bolt.style.left = v + '%'; const r = Math.round(v); nb.textContent = r; nr.textContent = 100 - r; if (Math.random() < .5) zig(); };
+    const sway = [63, 37, 58, 42, 54, 47], kf = sway.map((x, i) => ({ v: x, duration: .2 + i * .02, ease: 'power2.inOut' })).concat([{ v: pb, duration: .55, ease: 'power3.out' }]);
+    g.set(barI, { scaleX: 1 });
+    tl.to(q('.lv-pred'), { opacity: 1, y: 0, duration: .45, ease: 'power2.out' }, vsAt + 3.0)
+      .call(() => { pv.v = 50; setV(); }, null, vsAt + 3.0)
+      .fromTo(bolt, { opacity: 0, scaleY: .3 }, { opacity: 1, scaleY: 1, duration: .18, ease: 'power2.out' }, vsAt + 3.25)
+      .to(pv, { keyframes: kf, onUpdate: setV }, vsAt + 3.35)
+      .fromTo(bolt.querySelector('svg'), { opacity: 1 }, { opacity: .35, duration: .06, repeat: 23, yoyo: true, ease: 'none', immediateRender: false }, vsAt + 3.35)
+      .fromTo(q('.lv-bar'), { y: 0 }, { y: 1.5, duration: .04, repeat: 29, yoyo: true, ease: 'none', clearProps: 'y' }, vsAt + 3.35)
+      .to(bolt, { scaleY: 1.8, scaleX: 2, opacity: 0, duration: .45, ease: 'power2.out' }, vsAt + 5.0)
+      .fromTo(q('.lv-pred em'), { scale: 1.6 }, { scale: 1, duration: .4, ease: 'back.out(3)', immediateRender: false }, vsAt + 4.98);
+    // 💥 확정 순간: 경계에서 충격파 · 불꽃 · 이긴 쪽 숫자 크게 + 빛
+    const win = pb > 50 ? 'b' : pb < 50 ? 'r' : '', wEm = win ? stage.querySelector(`.lv-pred .${win} em`) : null;
+    tl.fromTo(q('.lv-boom'), { opacity: 1, scale: .2 }, { opacity: 0, scale: 7, duration: .7, ease: 'power2.out', immediateRender: false }, vsAt + 5.0)
+      .fromTo(q('.lv-pred'), { y: 0 }, { y: -3, duration: .05, repeat: 5, yoyo: true, ease: 'none', clearProps: 'y', immediateRender: false }, vsAt + 5.0)
+      .fromTo(q('.lv-bar'), { filter: 'brightness(2.4)' }, { filter: 'brightness(1)', duration: .6, ease: 'power2.out', immediateRender: false }, vsAt + 5.0);
+    q('.lv-bsp i').forEach((el, i) => { const ang = (i / 14) * Math.PI * 2 + Math.random() * .4, r = 30 + Math.random() * 45;
+      tl.fromTo(el, { x: 0, y: 0, opacity: 1, scale: 1 }, { x: Math.cos(ang) * r, y: Math.sin(ang) * r * .7, opacity: 0, scale: .2, duration: .65, ease: 'power3.out', immediateRender: false }, vsAt + 5.0); });
+    if (wEm) { at(() => stage.querySelector('.lv-pred').classList.add('won-' + win), vsAt + 5.0);
+      tl.fromTo(wEm, { scale: 2.8 }, { scale: 1.5, duration: .6, ease: 'elastic.out(1.1, .45)', immediateRender: false }, vsAt + 5.02); }
+    }
     at(() => sfx('shine'), vsAt + 3.3);
     if (!intro) tl.shiftChildren(-1.9, true, 0);   // 다시 배정: MATCH FOUND 없이 바로 카드부터
-    tl.to({}, { duration: .8 });
+    tl.to({}, { duration: 1.2 });
   }).catch(() => { if (tk === _animToken) onDone(); });   // GSAP를 못 불러오면 바로 결과로
 }
 let _admMotion = 0;
