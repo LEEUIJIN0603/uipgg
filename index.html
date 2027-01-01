@@ -8465,6 +8465,8 @@ function titleWho(x) {
   return x.winners.map(w => w.name).join(x.t.duo ? ' & ' : ', ');
 }
 // 칭호별 1등 계산 → [{t, winners:[row], val, text}]
+const DUO_MIN_GAMES = 10;
+const titleGames = () => modeMatches().length;
 function computeTitles() {
   // 칭호는 소환사 협곡 전적으로만 집계 · 노출 (칼바람 탭에서는 칭호 없음)
   if (recMode !== 'rift') return { titles: [], byKey: {}, rows: [] };
@@ -8482,7 +8484,7 @@ function computeTitles() {
     if (t.rift && recMode !== 'rift') return;
     if (t.duo) {
       const { list, name } = duoStats();
-      if (!list.length) { out.push({ t }); return; }
+      if (!list.length || (S27 && rows.length && titleGames() < DUO_MIN_GAMES)) { out.push({ t, wait: DUO_MIN_GAMES }); return; }   // 27: 시즌 10판이 쌓인 뒤부터 (초반엔 모두가 공동 1등이라)
       const maxPg = Math.max(...list.map(d => d.g));
       const pool = list.filter(d => d.g >= Math.min(3, maxPg));
       pool.sort((a, b) => t.duo === 'best' ? (b.w / b.g - a.w / a.g || b.g - a.g) : (a.w / a.g - b.w / b.g || b.g - a.g));
@@ -9231,7 +9233,7 @@ function renderDashboard() {
         ${c.from ? `<span class="tf">${escapeHtml(c.from)}</span><span class="ta">→</span>` : '<span class="tnew">NEW</span>'}<span class="tt2">${escapeHtml(c.to)}</span></button>`).join('')}</div>`
         : '<div class="tchg-none">🛡 변동 없음 · 모든 1등이 왕좌를 지켰어요</div>'}</div>` : ''}`
     : '<div class="hot-none">아직 1등이 정해진 칭호가 없어요</div>'}
-    ${notYet.length ? `<div class="db-note">⏳ 아직 1등이 없는 칭호: ${notYet.map(x => x.t.ico + ' ' + x.t.name).join(' · ')}</div>` : ''}
+    ${notYet.length ? `<div class="db-note">⏳ 아직 1등이 없는 칭호: ${notYet.map(x => x.t.ico + ' ' + x.t.name + (x.wait ? ` (시즌 ${x.wait}판부터)` : '')).join(' · ')}</div>` : ''}
     ${missingX && IS_ADMIN ? '<div class="db-note">※ 일부 칭호(카나비 정신, 금방 가요~, 철거반장 등)는 예전에 올린 경기에 기록이 없어요. 리플레이를 한 번 더 올리면 채워져요.</div>' : ''}</div>`;
 
   // ④ 챔피언 / 한 판 기록 / 최근 내전
@@ -9467,7 +9469,7 @@ function dayDigest(day) {
   });
   out.hot.sort((a, b) => b.n - a.n); out.cold.sort((a, b) => b.n - a.n); out.broke.sort((a, b) => b.n - a.n); out.ended.sort((a, b) => b.n - a.n);
   // 칭호 왕좌 변동 (그 전날까지 → 그날까지) · 소환사 협곡만
-  if (before.length && recMode === 'rift') {
+  if ((before.length || isS27()) && recMode === 'rift') {   // 27: 시즌 첫날은 받은 칭호가 모두 NEW
     const tb = withMatches(before, () => computeTitles().titles), ta = withMatches(upTo, () => computeTitles().titles);
     const sig = x => (x && !x.tie && x.winners && x.winners.length) ? x.winners.map(w => w.key).sort().join('|') : '';
     const names = titleWho;
@@ -10557,7 +10559,7 @@ function titleChanges() {
   if (recMode !== 'rift') return null;
   const ms = modeMatches().sort((a, b) => (a.date || 0) - (b.date || 0));
   const days = [...new Set(ms.map(dayKey))];
-  if (days.length < 2) return null;
+  if (!days.length || (days.length < 2 && !isS27())) return null;   // 27: 시즌 첫날은 받은 칭호가 모두 '새 칭호'
   const last = days[days.length - 1];
   const before = withMatches(ms.filter(m => dayKey(m) !== last), () => computeTitles().titles);
   const after = computeTitles().titles;
