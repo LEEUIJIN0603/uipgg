@@ -7895,6 +7895,7 @@ function renderRank() {
   rows.forEach(r => { r.out = (totalG[r.name + '#' + r.tag] || 0) < RANK_MIN; });
   const inRows = rows.filter(r => !r.out), outRows = rows.filter(r => r.out);
   inRows.forEach((r, i) => { r.rank = i > 0 && kf(r) === kf(inRows[i - 1]) ? inRows[i - 1].rank : i + 1; });   // 동점 = 같은 순위, 다음은 인원만큼 건너뛰기
+  if (kf0 === keyOf.total) outRows.sort((a, b) => b.g - a.g || b.wr - a.wr || a.name.localeCompare(b.name, 'ko'));   // 종합 정렬일 때 순위 외는 숨은 점수 순서가 아니라 판수 → 승률 → 이름(가나다) 순 (다른 정렬은 고른 기준대로)
   outRows.forEach(r => { r.rank = 99; });
   rows.length = 0; rows.push(...inRows, ...outRows);
 
